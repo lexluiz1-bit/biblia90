@@ -679,6 +679,14 @@ body[data-tab=hoje] .t-plano,body[data-tab=hoje] .t-estudo,body[data-tab=plano] 
 html:not(.nomap) #autoBtn{bottom:calc(var(--tabh) + var(--ph) + 12px + 54px + env(safe-area-inset-bottom))!important}
 body.focus #toTop,body.focus #autoBtn,body.focus #focusBtn,body.focus #mapBtn,body.focus #legBtn{bottom:calc(var(--ph) + 12px + env(safe-area-inset-bottom))!important}
 body:not([data-tab=hoje]) #focusBtn,body:not([data-tab=hoje]) #autoBtn{display:none!important}
+mark.owsel{background:color-mix(in srgb,var(--accent) 28%,transparent);color:inherit;border-radius:4px;padding:0 1px}
+#termSheet.orig .tmfoot{display:none}#termSheet:not(.orig) .tmofoot{display:none}
+#tmWord.tmorig{font-family:"Noto Serif Hebrew","SBL Hebrew","Noto Serif",serif;font-size:26px}
+#termSheet .otr{font-style:italic;color:var(--muted);margin:-2px 0 6px}
+#termSheet .ogs{font-weight:400;color:var(--muted)}
+#termSheet .opre{font-size:13.5px;margin:2px 0 8px;color:var(--muted)}#termSheet .opre b{color:var(--ink)}
+.borig{-webkit-user-select:text;user-select:text;cursor:pointer}
+
 .tvlx{float:right;font-style:normal;font-size:10px;color:var(--muted);padding:0 3px}
 
 .tvpal{display:flex;gap:6px;justify-content:center;padding:5px 0 2px;max-height:0;overflow:hidden;opacity:0;transition:.25s}.tvpal.show{max-height:30px;opacity:1}.tvpal i{width:14px;height:14px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line)}
@@ -5437,6 +5445,64 @@ function podMockPlay(){ const bar=document.querySelector("#tStep #pmBar"), tx=do
   TOUR.splice(ti>=0?ti+1:TOUR.length-1,0,()=>({i:"🎧",h:"Modo podcast",p:"Ouça a leitura com a tela bloqueada, como um podcast. Ligue o modo podcast e o app baixa uma voz offline (uma vez só) e grava o dia sozinho, em segundo plano, enquanto você usa o app. A barrinha na tela inicial mostra onde está: baixando, gravando qual capítulo ou pronto. Depois é só dar ▶ e bloquear a tela: os controles aparecem na tela de bloqueio e no fone, passa de um capítulo para o outro sozinho e tocar num versículo começa dali.",
     html:`${podMockHTML()}${tourToggle("podOn","Modo podcast","grava em segundo plano · toca com a tela bloqueada")}`,
     after:()=>{ tourToggles(); podMockPlay(); }}));
+}
+// ---------- toque duplo numa palavra do texto original: dicionário hebraico/aramaico/grego em português ----------
+const OLEX={he:null,gr:null,p:{}};
+function olexLoad(L){ if(OLEX[L]) return Promise.resolve(OLEX[L]); if(OLEX.p[L]) return OLEX.p[L];
+  return OLEX.p[L]=fetch(`lex/lex-${L}.json`).then(r=>{ if(!r.ok) throw new Error("sem dicionário"); return r.json(); }).then(d=>OLEX[L]=d).catch(e=>{ OLEX.p[L]=null; throw e; }); }
+function olexHeb(w,vow){ let o=""; for(const ch of w.normalize("NFD")){ const c=ch.codePointAt(0); if((c>=0x5D0&&c<=0x5EA)||(vow&&((c>=0x5B0&&c<=0x5BC)||c===0x5C1||c===0x5C2||c===0x5C7))) o+=ch; } return o.normalize("NFC"); }
+function olexGrk(w){ return [...w.toLowerCase().normalize("NFD")].filter(ch=>(ch>="α"&&ch<="ω")||ch==="ς").join("").replace(/ς/g,"σ"); }
+function olexFind(d,L,w){ let i;
+  if(L==="he"){ i=d.f[olexHeb(w,true)]; if(i==null&&d.k) i=d.k[olexHeb(w,false)]; }
+  else i=d.f[olexGrk(w)];
+  return i==null?null:d.c[i].split(" ").map(x=>({s:x.replace("*",""),main:x.endsWith("*"),e:d.s[x.replace("*","")]})).filter(x=>x.e); }
+function oWordAt(x,y){ let node,off;
+  if(document.caretRangeFromPoint){ const r=document.caretRangeFromPoint(x,y); if(!r) return null; node=r.startContainer; off=r.startOffset; }
+  else if(document.caretPositionFromPoint){ const p=document.caretPositionFromPoint(x,y); if(!p) return null; node=p.offsetNode; off=p.offset; }
+  if(!node||node.nodeType!==3) return null;
+  const t=node.textContent, isL=ch=>ch&&/[\p{L}\p{M}]/u.test(ch); if(!isL(t[off])&&isL(t[off-1])) off--;
+  let a=off,z=off; while(a>0&&isL(t[a-1])) a--; while(z<t.length&&isL(t[z])) z++;
+  return z>a?{w:t.slice(a,z),node,a,z}:null; }
+function oMarkClear(){ document.querySelectorAll("mark.owsel").forEach(m=>{ const p=m.parentNode; p.replaceChild(document.createTextNode(m.textContent),m); p.normalize(); }); }
+function oMark(r){ oMarkClear(); try{ const rg=document.createRange(); rg.setStart(r.node,r.a); rg.setEnd(r.node,r.z); const m=document.createElement("mark"); m.className="owsel"; rg.surroundContents(m); }catch(e){} }
+const oFmt=g=>{ g=String(g||""); const k=g.indexOf(": "); return k>0?`${esc(g.slice(0,k))} <span class="ogs">(${esc(g.slice(k+2))})</span>`:esc(g); };
+async function showOrigWord(r,box){
+  const row=box.closest(".brow"), v=row&&row.querySelector(".v"); const q=v?QUEUE.find(z=>z.el===v):null; const lab=q?q.label:"";
+  const lang=box.getAttribute("lang")||"he", L=lang==="grc"?"gr":"he", rtl=box.getAttribute("dir")==="rtl";
+  oMark(r);
+  $("tmWord").textContent=r.w; $("tmWord").setAttribute("dir",rtl?"rtl":"ltr"); $("tmWord").classList.add("tmorig");
+  $("tmRef").textContent=lab; $("tmLang").textContent=L==="gr"?"Grego":(lang==="arc"?"Aramaico":"Hebraico"); $("tmNote").textContent="";
+  const body=$("tmBody"); body.innerHTML='<p class="small">Abrindo o dicionário…</p>'; $("termSheet").classList.add("open"); $("termSheet").classList.add("orig");
+  let d; try{ d=await olexLoad(L); }catch(e){ body.innerHTML='<p class="small">Não consegui abrir o dicionário agora. Tente de novo com internet.</p>'; return; }
+  const parts=olexFind(d,L,r.w);
+  if(!parts||!parts.length){ body.innerHTML=`<p class="small">Esta forma não está no dicionário${L==="gr"&&box.closest(".brow.cap")?" (os livros que só existem em grego, como Tobias e Sabedoria, ainda não têm a análise palavra por palavra)":""}. Veja no interlinear do versículo.</p>`; }
+  else {
+    const main=parts.filter(x=>x.main);
+    const pr=parts.filter(x=>!x.main), idx=parts.findIndex(x=>x.main);
+    const before=pr.filter(x=>parts.indexOf(x)<idx), after=pr.filter(x=>parts.indexOf(x)>idx);
+    let h="";
+    if(before.length) h+=`<div class="opre">Começa com: ${before.map(x=>`<b>${esc(x.e[3])}</b>`).join(" + ")}</div>`;
+    main.forEach(x=>{ const e=x.e; h+=`<div class="tmb"><div class="tml">${esc(e[2]||"palavra")}</div><div class="tmw" ${rtl?'dir="rtl" lang="he"':'lang="grc"'}>${esc(e[0])}</div><div class="otr">${esc(e[1])}</div><div class="tmt">${oFmt(e[3])}</div>${e[4]?`<p class="small">Aparece cerca de ${e[4]} vezes na Bíblia · Strong ${esc(x.s.replace(/^([HG])0*(\d+).*/,"$1$2"))}</p>`:""}</div>`; });
+    if(after.length) h+=`<div class="opre">Termina com: ${after.map(x=>`<b>${esc(x.e[3])}</b>`).join(" + ")}</div>`;
+    body.innerHTML=h;
+  }
+  const p=parseLabel(lab); const il=p?interlinear(p.b,p.c,String(p.v0||1)):null;
+  $("tmLinks").innerHTML=il?extA(il,"🔎 Interlinear deste versículo","btn ghost sm"):"";
+}
+{ const sh=$("termSheet"), foot=[...sh.querySelectorAll(".panel > p.small")].pop(); if(foot) foot.classList.add("tmfoot");
+  const of=document.createElement("p"); of.className="small tmofoot"; of.textContent="Dicionário: dados do STEPBible.org (CC BY 4.0), com os significados traduzidos para o português. O significado mostra o sentido básico da palavra; no versículo ela pode ter um matiz próprio."; sh.querySelector(".panel").appendChild(of);
+  const close=()=>{ sh.classList.remove("open"); };
+  const obs=new MutationObserver(()=>{ if(!sh.classList.contains("open")&&sh.classList.contains("orig")){ sh.classList.remove("orig"); oMarkClear(); $("tmWord").classList.remove("tmorig"); $("tmWord").removeAttribute("dir"); } }); obs.observe(sh,{attributes:true,attributeFilter:["class"]});
+  // a busca do português (showTerm) volta ao modo normal
+  const _st=showTerm; showTerm=function(){ if(sh.classList.contains("orig")) sh.classList.remove("orig"); $("tmWord").classList.remove("tmorig"); $("tmWord").removeAttribute("dir"); oMarkClear(); return _st.apply(this,arguments); };
+  const R=$("reader"); let lp=null, lpT=null, lpDone=false;
+  R.addEventListener("dblclick",e=>{ const box=e.target.closest(".borig"); if(!box) return; const r=oWordAt(e.clientX,e.clientY); if(!r) return; e.preventDefault(); e.stopPropagation(); window.getSelection()?.removeAllRanges(); showOrigWord(r,box); },true);
+  R.addEventListener("pointerdown",e=>{ const box=e.target.closest(".borig"); if(!box||e.button>0) return; lp={x:e.clientX,y:e.clientY,box}; lpDone=false; clearTimeout(lpT);
+    lpT=setTimeout(()=>{ const r=oWordAt(lp.x,lp.y); if(!r) return; lpDone=true; if(navigator.vibrate) try{ navigator.vibrate(15); }catch(_){} showOrigWord(r,lp.box); },520); },true);
+  const cn=e=>{ if(lp&&e.type==="pointermove"&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)<10) return; clearTimeout(lpT); };
+  R.addEventListener("pointermove",cn,true); R.addEventListener("pointerup",cn,true); R.addEventListener("pointercancel",cn,true);
+  R.addEventListener("click",e=>{ if(lpDone&&e.target.closest(".borig")){ e.stopPropagation(); e.preventDefault(); lpDone=false; } },true);
+  R.addEventListener("contextmenu",e=>{ if(e.target.closest(".borig")) e.preventDefault(); });
 }
 </script>
 </body>
