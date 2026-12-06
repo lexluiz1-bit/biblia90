@@ -5494,6 +5494,12 @@ html body #player #pMeta,html body.pmini #player #pMeta{display:none!important}
 .shtn{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px}
 .shtn button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:50%;width:30px;height:30px;cursor:pointer}
 #shtD{display:flex;gap:4px}#shtD i{width:6px;height:6px;border-radius:50%;background:var(--line)}#shtD i.on{background:var(--accent)}
+.tdata{display:grid;gap:8px;margin:10px 0 4px;text-align:left}
+.tdata>div{padding:9px 11px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--accent) 5%,transparent)}
+.tdata>div.warn{background:color-mix(in srgb,#e8b50c 14%,transparent)}
+.tdata b{display:block;font-size:13.5px;margin-bottom:2px}.tdata span{font-size:12.5px;color:var(--muted);line-height:1.35}
+#shModal .shtd{margin:6px 0 10px;border:1px solid var(--line);border-radius:12px;padding:6px 10px}
+#shModal .shtd summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:13.5px}
 #instBar{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 86px);z-index:60;display:none;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.2);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 #instBar.show{display:flex}#instBar img{width:36px;height:36px;border-radius:9px}#instBar div{flex:1;font-size:13px;line-height:1.3}#instBar small{color:var(--muted)}
 </style>
@@ -5567,7 +5573,8 @@ function shOpen(){
   let m=$("shModal"); if(!m){ m=document.createElement("div"); m.id="shModal"; document.body.appendChild(m); }
   const on=!!SHL.url();
   m.innerHTML=`<div class="shm"><button class="shx" id="shX" aria-label="Fechar">✕</button><h3>📊 Vincular a minha planilha</h3>
-  <p class="small">Com uma planilha sua do Google, os dias lidos, anotações, marcações, estudos e preferências ficam guardados nela e você usa em outro aparelho (abrindo este mesmo arquivo lá e vinculando a mesma planilha). Faz uma vez só, leva uns 3 minutos.</p>
+  <p class="small">Com uma planilha sua do Google, os dias lidos, anotações, marcações, estudos e preferências ficam guardados nela e você usa em outro aparelho (abrindo o app lá e vinculando a mesma planilha). Faz uma vez só, leva uns 3 minutos.</p>
+  ${on?"":`<details class="shtd" open><summary>Veja como fazer (9 passos)</summary>${shTutHTML()}</details>`}
   ${on?`<div class="shok">✓ Planilha vinculada. <a href="${esc(SHL.link()||"#")}" target="_blank" rel="noopener">Abrir planilha</a></div>`:""}
   <ol class="shsteps">
    <li><b>Faça a sua cópia da planilha</b> (já vem com o código) e cole aqui o link da <b>sua cópia</b>.<div class="shr"><a class="btn" href="https://docs.google.com/spreadsheets/d/1-cuAcNfcxlGRsoeO7nQ4hxsctP3FH5X6ONZskFGpGqw/copy" target="_blank" rel="noopener">📄 Fazer minha cópia</a><a class="lnk" href="https://sheets.new" target="_blank" rel="noopener">ou criar uma em branco</a></div><input id="shLinkIn" placeholder="https://docs.google.com/spreadsheets/d/…" value="${esc(SHL.link())}"></li>
@@ -5579,8 +5586,9 @@ function shOpen(){
   <p class="small" id="shMsg"></p>
   <p class="small" style="opacity:.75">O link /exec funciona como uma chave: quem tiver ele consegue mexer na planilha. Não compartilhe.</p></div>`;
   m.classList.add("open");
+  tvClear(); if($("shtV")) shTutPlay();
   $("shCode").textContent=SH_CODE;
-  $("shX").onclick=()=>m.classList.remove("open"); m.onclick=e=>{ if(e.target===m) m.classList.remove("open"); };
+  const shClose=()=>{ m.classList.remove("open"); tvClear(); }; $("shX").onclick=shClose; m.onclick=e=>{ if(e.target===m) shClose(); };
   $("shSee").onclick=()=>{ const c=$("shCode"); c.hidden=!c.hidden; };
   $("shCopy").onclick=async()=>{ try{ await navigator.clipboard.writeText(SH_CODE); toast("Código copiado ✓"); }catch(e){ const c=$("shCode"); c.hidden=false; const r=document.createRange(); r.selectNodeContents(c); const s=getSelection(); s.removeAllRanges(); s.addRange(r); toast("Selecionei o código: copie com Ctrl+C ou segure e copie"); } };
   $("shGo").onclick=async()=>{ const msg=$("shMsg"), u=$("shUrlIn").value.trim(), l=$("shLinkIn").value.trim();
@@ -5602,8 +5610,11 @@ document.addEventListener("click",e=>{ const b=e.target.closest('[data-act="shee
 { const t=document.querySelector('.tile[data-act="sheet"] span'); if(t) t.textContent="Vincular a sua planilha"; }
 // tour
 try{ const k=TOUR.findIndex(f=>{ try{ return f().h==="Progresso na planilha"; }catch(e){ return false; } });
-  if(k>=0) TOUR[k]=()=>({i:"📊",h:"Progresso na planilha",p:"Quer guardar os dias lidos, anotações e estudos numa planilha sua do Google, para usar em outro aparelho? Vincule uma planilha: leva uns 3 minutos, uma vez só. Se preferir, pule: tudo fica salvo neste aparelho.",
-    html:`<div class="tact"><button class="btn ghost" id="tSync">📊 Vincular a minha planilha</button><span class="small" id="tSyncInfo">${SHL.url()?"Planilha vinculada ✓":""}</span></div>`,after:()=>{ $("tSync").onclick=shOpen; }}); }catch(e){}
+  if(k>=0) TOUR[k]=()=>({i:"📱",h:"Seus dados ficam no seu celular",p:"Tudo o que você faz no app fica guardado no próprio celular, dentro do app: funciona sem internet e sem criar conta. Só você tem acesso.",
+    html:`<div class="tdata"><div><b>📱 Fica no celular</b><span>dias lidos · notas · marcações · estudos · preferências · a Bíblia que você carregar</span></div>
+      <div class="warn"><b>⚠ Cuidado</b><span>Se você limpar os dados do Chrome ou desinstalar o app, isso se apaga.</span></div>
+      <div><b>📊 Quer uma cópia na nuvem?</b><span>Vincule uma planilha sua do Google (opcional): serve de cópia de segurança e para usar em outro aparelho. O passo a passo aparece quando você tocar no botão.</span></div></div>
+      <div class="tact"><button class="btn ghost" id="tSync">📊 Vincular minha planilha</button><span class="small">${SHL.url()?"Planilha vinculada ✓":""}</span></div>`,after:()=>{ $("tSync").onclick=shOpen; }}); }catch(e){}
 setTimeout(()=>{ try{ setSync("",false); }catch(e){} },300);
 // ---- tutorial no fim do tour: ligar a planilha, passo a passo ----
 const SHT=[
@@ -5624,10 +5635,7 @@ function shTutPlay(){ let i=0, on=true; const V=$("shtV"); if(!V) return;
   $("shtPv").onclick=()=>{ i=(i-1+SHT.length)%SHT.length; draw(); loop(); }; $("shtNx").onclick=()=>{ i=(i+1)%SHT.length; draw(); loop(); };
   $("shtPP").onclick=()=>{ on=!on; $("shtPP").textContent=on?"⏸":"▶"; loop(); };
   TVSTOP.push(()=>{ on=false; }); draw(); loop(); }
-try{ const fin=TOUR.findIndex(f=>{ try{ return f().h==="Tudo pronto!"; }catch(e){ return false; } });
-  TOUR.splice(fin>=0?fin:TOUR.length,0,()=>({i:"🔗",h:"Ligar a sua planilha",p:"Passo a passo para guardar o seu progresso numa planilha sua do Google (opcional, uma vez só, uns 3 minutos). Dá para fazer agora ou depois, em ☰ › Planilha Google.",
-    html:shTutHTML()+`<div class="tact"><button class="btn" id="tShGo">📊 Vincular agora</button><span class="small">${SHL.url()?"Planilha vinculada ✓":""}</span></div>`,
-    after:()=>{ shTutPlay(); $("tShGo").onclick=shOpen; }})); }catch(e){}
+
 
 // ---------- app instalável (Android) ----------
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")) window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
