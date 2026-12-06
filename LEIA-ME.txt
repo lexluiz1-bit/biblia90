@@ -1,0 +1,22 @@
+BÍBLIA EM 90 DIAS · app para Android (instalável pelo Chrome)
+
+COMO PUBLICAR (grátis, uns 5 minutos)
+1. Descompacte este .zip no computador. Vai aparecer a pasta "site".
+2. Entre em app.netlify.com e crie uma conta grátis (pode entrar com o Google).
+3. Vá em "Sites" › "Add new site" › "Deploy manually".
+4. Arraste a pasta "site" inteira para a área indicada e espere subir.
+5. O Netlify dá um endereço (tipo https://nome-qualquer.netlify.app). Em "Site configuration" › "Change site name" dá para trocar por um nome melhor, como https://biblia90.netlify.app
+6. Pronto: mande esse link para quem quiser.
+
+COMO INSTALAR NO ANDROID
+1. Abra o link no Chrome.
+2. Toque em "Instalar" no aviso que aparece no app, ou no menu ⋮ › "Instalar app" (ou "Adicionar à tela inicial").
+3. O ícone "Bíblia 90" aparece junto dos outros apps. Abre em tela cheia e funciona sem internet depois do primeiro uso.
+
+PARA ATUALIZAR
+Arraste a pasta nova em "Deploys" no mesmo site do Netlify. Quem já instalou recebe a versão nova ao abrir o app com internet.
+
+OBSERVAÇÕES
+- A Bíblia Ave Maria não vem junto (direitos autorais): cada pessoa carrega o PDF da sua Bíblia na abertura, ou lê nas traduções livres que já vêm no app.
+- A planilha é opcional: cada pessoa liga a sua, em ☰ › Planilha Google (o tour mostra o passo a passo no final).
+- O modo podcast baixa a voz offline (uns 90 MB) só quando a pessoa liga o modo.
