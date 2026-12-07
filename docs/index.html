@@ -6307,6 +6307,10 @@ doSearch=async function(live){
     const idbd={}; try{ for(const k of await idbKeys()){ if(typeof k!=="string") continue; if((media&&MEDIA(k))||(big&&BIG(k))){ const v=await idbGet(k); if(v!=null) idbd[k]=await enc(v); } } }catch(e){}
     return {app:"biblia90",v:1,date:new Date().toISOString(),ls,idb:idbd}; }
   const fname=()=>`biblia90-backup-${todayISO()}.json`;
+  let DLNS; const dlns=async()=>{ if(DLNS!==undefined) return DLNS; DLNS=null; try{ if(window.claude&&claude.use) DLNS=await Promise.race([claude.use("downloads"),new Promise(r=>setTimeout(()=>r(null),3000))]); }catch(e){ DLNS=null; } return DLNS; };
+  try{ if(window.claude&&claude.use) dlns(); }catch(e){}
+  async function saveFile(name,blob){ const ns=await dlns(); if(ns){ try{ await ns.save({filename:name,data:blob}); return true; }catch(e){ if(e&&e.code==="declined") return false; toast(e&&e.code==="host_unavailable"?"Este app não salva arquivos; abra num navegador.":"Não foi possível salvar o arquivo."); return false; } }
+    const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },4000); return true; }
   const rem=()=>LS.get("remTime","07:00");
   function bkDraw(){ const last=LS.get("bkLast",""); $("bkH").textContent="Backup dos dados";
     $("bkB").innerHTML=`<p class="small">Seu progresso, marcações, anotações, estudos, planos e preferências ficam guardados neste aparelho. Baixe um arquivo de backup de vez em quando: se trocar de celular, limpar o navegador ou reinstalar o app, é só restaurar.</p>
@@ -6318,7 +6322,7 @@ doSearch=async function(live){
       <div class="row bkrow"><label class="btn ghost" for="bkFile">📂 Escolher arquivo</label><input type="file" id="bkFile" accept=".json,application/json" hidden></div><div id="bkConf"></div>`;
     const get=async()=>{ $("bkSt").textContent="Preparando…"; const d=await makeBackup($("bkMedia").checked,$("bkBig").checked); return new Blob([JSON.stringify(d)],{type:"application/json"}); };
     const done=()=>{ LS.set("bkLast",new Date().toISOString()); $("bkSt").textContent="Backup pronto ✓ · "+new Date().toLocaleDateString("pt-BR"); };
-    $("bkDown").onclick=async()=>{ const bl=await get(); const a=document.createElement("a"); a.href=URL.createObjectURL(bl); a.download=fname(); document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },4000); done(); };
+    $("bkDown").onclick=async()=>{ const bl=await get(); if(await saveFile(fname(),bl)) done(); else $("bkSt").textContent="Backup não salvo."; };
     if($("bkShare")) $("bkShare").onclick=async()=>{ const bl=await get(); const f=new File([bl],fname(),{type:"application/json"}); try{ if(navigator.canShare({files:[f]})){ await navigator.share({files:[f],title:"Backup Bíblia em 90 dias"}); done(); } else $("bkSt").textContent="Este aparelho não envia arquivos; use Baixar backup."; }catch(e){ $("bkSt").textContent="Envio cancelado."; } };
     $("bkFile").onchange=async e=>{ const f=e.target.files[0]; if(!f) return; let d; try{ d=JSON.parse(await f.text()); }catch(x){ d=null; }
       if(!d||d.app!=="biblia90"||!d.ls){ $("bkConf").innerHTML='<p class="small late">Esse arquivo não é um backup do app.</p>'; return; }
@@ -6344,7 +6348,8 @@ doSearch=async function(live){
       window.open(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(T)}&details=${encodeURIComponent(D)}&dates=${a}/${b}&ctz=${encodeURIComponent(tz)}&recur=${encodeURIComponent("RRULE:FREQ=DAILY")}`,"_blank"); };
     $("remI").onclick=()=>{ LS.set("remTime",$("remT").value); const [a,b]=parts();
       const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Biblia90//PT","CALSCALE:GREGORIAN","BEGIN:VEVENT","UID:b90-"+Date.now()+"@biblia90","DTSTAMP:"+new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z","DTSTART:"+a,"DTEND:"+b,"RRULE:FREQ=DAILY","SUMMARY:"+T,"DESCRIPTION:"+D.replace(/,/g,"\\,"),...(url?["URL:"+url]:[]),"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+T,"TRIGGER:PT0M","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
-      const a2=document.createElement("a"); a2.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"})); a2.download="lembrete-leitura-biblia.ics"; document.body.appendChild(a2); a2.click(); setTimeout(()=>{ URL.revokeObjectURL(a2.href); a2.remove(); },4000); }; }
+      const a2=document.createElement("a"); a2.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"})); a2.download="lembrete-leitura-biblia.ics"; document.body.appendChild(a2); a2.click(); setTimeout(()=>{ URL.revokeObjectURL(a2.href); a2.remove(); },4000); };
+    dlns().then(ns=>{ if(ns&&$("remI")){ $("remI").remove(); const n=document.createElement("p"); n.className="small"; n.textContent="Para usar outra agenda (iPhone, Samsung…), abra o app instalado pelo link do GitHub: lá aparece a opção do arquivo .ics."; $("remG").after(n); } }); }
   window.bkOpen=()=>{ bkDraw(); openSheet("bkSheet"); }; window.remOpen=()=>{ remDraw(); openSheet("bkSheet"); };
   // menu lateral e aba Plano
   const ref=document.querySelector('.ditem[data-act="sheet"]');
