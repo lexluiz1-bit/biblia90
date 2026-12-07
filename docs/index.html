@@ -679,6 +679,11 @@ body[data-tab=hoje] .t-plano,body[data-tab=hoje] .t-estudo,body[data-tab=plano] 
 html:not(.nomap) #autoBtn{bottom:calc(var(--tabh) + var(--ph) + 12px + 54px + env(safe-area-inset-bottom))!important}
 body.focus #toTop,body.focus #autoBtn,body.focus #focusBtn,body.focus #mapBtn,body.focus #legBtn{bottom:calc(var(--ph) + 12px + env(safe-area-inset-bottom))!important}
 body:not([data-tab=hoje]) #focusBtn,body:not([data-tab=hoje]) #autoBtn{display:none!important}
+html body #pdots{width:118px;gap:0;justify-content:space-evenly;padding:0 6px}
+html body #pdots i{position:relative;width:9px;height:9px;cursor:pointer}
+html body #pdots i.on{width:12px;height:12px}
+html body #pdots i::after{content:"";position:absolute;left:-14px;right:-14px;top:-15px;bottom:-15px}
+
 html body #player .side.r2{display:none}
 html body.dialbig #player .side.r2{display:flex!important;grid-column:3!important;justify-content:flex-end;align-items:center;gap:6px;height:auto!important;align-self:center!important;margin:0!important}
 
@@ -5816,6 +5821,21 @@ function pbMockPlay(){ const V=document.querySelector("#tStep #tv[data-k=plan]")
     fld.after(f); f.querySelectorAll("button").forEach(b=>b.onclick=()=>dialSet(b.dataset.v==="1",true)); dialSet(LS.get("dialBig",false),true); }
   // tour: dica no final
   try{ const k=TOUR.findIndex(f=>{ try{ return f().h==="Tudo pronto!"; }catch(e){ return false; } }); if(k>=0){ const f0=TOUR[k]; TOUR[k]=()=>{ const s=f0(); s.p=s.p.replace("Na roda do player você troca entre Plano, Hoje e Estudo.","Na roda do player você troca entre Plano, Hoje e Estudo (toque no centro dela para ampliar ou reduzir)."); return s; }; } }catch(e){}
+}
+// ---------- player recolhido: tocar numa bolinha troca de aba; tocar na bolinha da aba atual (ou segurar) abre o player ----------
+{ const pd=$("pdots");
+  if(pd){ const T=["plano","hoje","estudo"], N=["Plano","Hoje","Estudo"];
+    pd.querySelectorAll("i").forEach((d,k)=>{ d.setAttribute("role","button"); d.setAttribute("aria-label",N[k]); d.title=N[k]; });
+    pd.setAttribute("aria-label","Abas e player");
+    const old=pd.onclick; pd.onclick=null;
+    let lpT=null, lp=false;
+    pd.addEventListener("pointerdown",()=>{ lp=false; clearTimeout(lpT); lpT=setTimeout(()=>{ lp=true; if(navigator.vibrate) try{ navigator.vibrate(12); }catch(_){} document.body.classList.remove("pcol"); LS.set("dockCol",false); },520); });
+    ["pointerup","pointercancel","pointerleave"].forEach(t=>pd.addEventListener(t,()=>clearTimeout(lpT)));
+    pd.addEventListener("click",e=>{ e.stopPropagation(); if(lp){ lp=false; return; }
+      const d=e.target.closest("i"), cur=T.indexOf(TAB);
+      if(d&&+d.dataset.v!==cur){ setTab(T[+d.dataset.v]); return; }
+      document.body.classList.remove("pcol"); LS.set("dockCol",false); });
+  }
 }
 </script>
 </body>
