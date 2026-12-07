@@ -679,6 +679,9 @@ body[data-tab=hoje] .t-plano,body[data-tab=hoje] .t-estudo,body[data-tab=plano] 
 html:not(.nomap) #autoBtn{bottom:calc(var(--tabh) + var(--ph) + 12px + 54px + env(safe-area-inset-bottom))!important}
 body.focus #toTop,body.focus #autoBtn,body.focus #focusBtn,body.focus #mapBtn,body.focus #legBtn{bottom:calc(var(--ph) + 12px + env(safe-area-inset-bottom))!important}
 body:not([data-tab=hoje]) #focusBtn,body:not([data-tab=hoje]) #autoBtn{display:none!important}
+html body #player .dial{grid-row:1/span 2!important;grid-column:2!important;align-self:end!important;margin-bottom:calc(-10px - env(safe-area-inset-bottom))!important}
+html body #player .pnow{grid-column:1!important;justify-content:flex-start}
+
 body{--dialw:76px;--dialh:42px}
 body.dialbig{--dialw:clamp(132px,40vw,230px);--dialh:calc(var(--dialw) * .5536)}
 body.dialbig:not(.pcol){--ph:calc(54px + var(--dialh) - 42px)!important}
