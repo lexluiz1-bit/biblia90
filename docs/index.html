@@ -5289,7 +5289,7 @@ async function podGenerate(fromCh){
         const gr=G[next]; podStatus(`Gravando ${gr.label}…`);
         await podMake(gr,p=>{ podStatus(`Gravando ${gr.label}… ${Math.round(p*100)}%`); podPaintProg(next,p); });
         podPaintProg(next,1);
-        if(POD.waiting===next){ POD.waiting=null; podPlayCh(next,POD.wantIdx); }
+        if(POD.waiting===next){ POD.waiting=null; podPlayCh(next,POD.wantIdx,true); }
       }
       podStatus("Episódio do dia pronto ✓ toca com a tela bloqueada"); podPaintList();
     }catch(e){ if(String(e.message)!=="parado") podStatus("Não consegui gravar: "+(e.message||e)); }
@@ -5311,43 +5311,60 @@ async function podPaintList(){
 // ---- player com <audio>: toca como podcast, com controles na tela de bloqueio ----
 function podAudio(){
   if(POD.au) return POD.au; const a=document.createElement("audio"); a.id="podAudio"; a.preload="auto"; a.setAttribute("playsinline",""); document.body.appendChild(a); POD.au=a;
-  a.addEventListener("timeupdate",()=>{ const gr=POD.groups[POD.ch], d=gr&&POD.cache[gr.key]; if(!d) return; const t=a.currentTime+.05; let cur=gr.idx[0];
+  a.addEventListener("timeupdate",()=>{ if(a._fill) return; const L=POD.chain||[]; if(!L.length) return; const T=a.currentTime;
+    let k=0; for(let j=0;j<L.length;j++) if(L[j].t0<=T+.01) k=j; const it=L[k]; if(POD.ch!==it.c) POD.ch=it.c;
+    const gr=POD.groups[it.c], d=gr&&POD.cache[gr.key]; if(!d) return; const t=T-it.t0+.05; let cur=gr.idx[0];
     for(const i of gr.idx){ if(d.starts[i]!=null&&d.starts[i]<=t) cur=i; } if(cur!==pos){ pos=cur; if(!document.hidden){ try{ mark(cur); }catch(e){} } else { try{ savePos(cur); }catch(e){} } }
-    try{ if(navigator.mediaSession&&a.duration) navigator.mediaSession.setPositionState({duration:a.duration,playbackRate:a.playbackRate,position:Math.min(a.currentTime,a.duration)}); }catch(e){} });
-  a.addEventListener("ended",()=>{ const n=POD.ch+1; if(n<POD.groups.length) podPlayCh(n,null); else { playing=false; $("play").textContent="▶"; try{ finishDay(); }catch(e){} } });
-  a.addEventListener("play",()=>{ playing=true; $("play").textContent="❚❚"; }); a.addEventListener("pause",()=>{ if(!a.ended){ playing=false; $("play").textContent="▶"; } });
+    try{ if(navigator.mediaSession&&a.duration&&isFinite(a.duration)) navigator.mediaSession.setPositionState({duration:a.duration,playbackRate:a.playbackRate,position:Math.min(a.currentTime,a.duration)}); }catch(e){} });
+  a.addEventListener("ended",()=>{ if(a._fill) return; const L=POD.chain||[], last=L.length?L[L.length-1].c:POD.ch, n=last+1; if(n<POD.groups.length) podPlayCh(n,null,true); else { podFillStop(); playing=false; $("play").textContent="▶"; try{ finishDay(); }catch(e){} } });
+  a.addEventListener("play",()=>{ playing=true; $("play").textContent="❚❚"; }); a.addEventListener("pause",()=>{ if(!a.ended&&!a._switch){ playing=false; $("play").textContent="▶"; if(a._fill){ POD.waiting=null; podFillStop(); } } });
   if("mediaSession" in navigator){ const ms=navigator.mediaSession;
     const H={ play:()=>a.play(), pause:()=>a.pause(), stop:()=>a.pause(), previoustrack:()=>{ const G=POD.groups, cc=G[POD.ch]?G[POD.ch].chap:0; let t=G.findIndex(g=>g.chap===cc); if(t===POD.ch&&a.currentTime<4) t=G.findIndex(g=>g.chap===cc-1); podPlayCh(Math.max(0,t),null); }, nexttrack:()=>{ const G=POD.groups, cc=G[POD.ch]?G[POD.ch].chap:0; const t=G.findIndex(g=>g.chap===cc+1); if(t>=0) podPlayCh(t,null); },
       seekbackward:e=>{ a.currentTime=Math.max(0,a.currentTime-(e&&e.seekOffset||10)); }, seekforward:e=>{ a.currentTime=Math.min(a.duration||1e9,a.currentTime+(e&&e.seekOffset||10)); }, seekto:e=>{ if(e&&e.seekTime!=null) a.currentTime=e.seekTime; } };
     Object.entries(H).forEach(([k,f])=>{ try{ ms.setActionHandler(k,f); }catch(e){} }); }
   return a;
 }
-async function podPlayCh(c,idx){
+// som quase mudo para manter o player vivo (tela bloqueada) enquanto o próximo trecho é gravado
+let PODFILL=null;
+function podFillUrl(){ if(PODFILL) return PODFILL; const sr=8000, n=sr*2, b=new ArrayBuffer(44+n*2), v=new DataView(b); const w=(o,t)=>{ for(let i=0;i<t.length;i++) v.setUint8(o+i,t.charCodeAt(i)); };
+  w(0,"RIFF"); v.setUint32(4,36+n*2,true); w(8,"WAVEfmt "); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true); v.setUint32(24,sr,true); v.setUint32(28,sr*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true); w(36,"data"); v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++) v.setInt16(44+i*2,Math.round((Math.random()*2-1)*40),true);
+  return PODFILL=URL.createObjectURL(new Blob([b],{type:"audio/wav"})); }
+function podFill(c){ const a=podAudio(); a._fill=true; a._switch=true; a.loop=true; a.src=podFillUrl(); a.play().catch(()=>{}).finally(()=>{ a._switch=false; });
+  try{ if(navigator.mediaSession) navigator.mediaSession.metadata=new MediaMetadata({title:"Preparando o próximo trecho…",artist:`Dia ${state.day} · Bíblia em 90 dias`}); }catch(e){} }
+function podFillStop(){ const a=POD.au; if(a&&a._fill){ a._fill=false; a.loop=false; } }
+async function podPlayCh(c,idx,auto){
   const gr=POD.groups[c]; if(!gr) return; const d=await podGet(gr);
-  if(!d){ POD.waiting=c; POD.wantIdx=idx; playing=true; $("play").textContent="❚❚"; podStatus(`Gravando ${gr.label}… o áudio começa em instantes`); podGenerate(c); return; }
-  const a=podAudio(); POD.ch=c; if(a._url) URL.revokeObjectURL(a._url); a._url=URL.createObjectURL(d.blob); a.src=a._url;
+  if(!d){ POD.waiting=c; POD.wantIdx=idx; playing=true; $("play").textContent="❚❚"; podStatus(`Gravando ${gr.label}… o áudio começa em instantes`); if(auto||(POD.au&&!POD.au.paused)) podFill(c); podGenerate(c); return; }
+  // junta os trechos seguidos que já estão gravados num áudio só: menos trocas = não para com a tela bloqueada
+  const L=[]; let t0=0, parts=[];
+  for(let j=c;j<POD.groups.length;j++){ const dj=j===c?d:await podGet(POD.groups[j]); if(!dj) break; L.push({c:j,t0}); parts.push(dj.blob); t0+=dj.blob.size*8/48000; }
+  const a=podAudio(); a._switch=true; podFillStop(); POD.ch=c; POD.chain=L; POD.waiting=null;
+  if(a._url) URL.revokeObjectURL(a._url); a._url=URL.createObjectURL(new Blob(parts,{type:"audio/mpeg"})); a.src=a._url;
   a.playbackRate=state.rate||1; try{ a.preservesPitch=true; }catch(e){}
   const off=idx!=null&&d.starts[idx]!=null?d.starts[idx]:0;
   await new Promise(r=>{ const t=setTimeout(r,4000); a.addEventListener("loadedmetadata",()=>{ clearTimeout(t); r(); },{once:true}); a.load(); });
-  try{ a.currentTime=off; }catch(e){} try{ await a.play(); }catch(e){ playing=false; $("play").textContent="▶"; podStatus("Toque ▶ para começar"); }
+  try{ a.currentTime=off; }catch(e){} try{ await a.play(); }catch(e){ playing=false; $("play").textContent="▶"; podStatus("Toque ▶ para continuar"); }
+  a._switch=false;
   try{ if(navigator.mediaSession) navigator.mediaSession.metadata=new MediaMetadata({title:(QUEUE[POD.groups.find(g=>g.chap===gr.chap).start]||{}).label||gr.label,artist:`Dia ${state.day} · Bíblia em 90 dias`,album:(typeof trInfo==="function"?trInfo(trCur()).n:"Ave Maria")}); }catch(e){}
-  if(!POD.gen) podGenerate(c+1); // vai deixando os próximos capítulos prontos
+  if(!POD.gen) podGenerate(L[L.length-1].c+1); // vai deixando os próximos trechos prontos
 }
 function podStart(i){ if(!POD.groups.length) POD.groups=podGroups(); const c=Math.max(0,POD.groups.findIndex(g=>g.idx.includes(i))); POD.genFrom=c;
   const a=POD.au, gr=POD.groups[c], d=gr&&POD.cache[gr.key];
-  if(a&&a.src&&POD.ch===c&&d&&d.starts[i]!=null){ a.currentTime=d.starts[i]; a.play().catch(()=>{}); return; }
+  const it=(POD.chain||[]).find(x=>x.c===c);
+  if(a&&a.src&&!a._fill&&it&&d&&d.starts[i]!=null){ a.currentTime=it.t0+d.starts[i]; a.play().catch(()=>{}); return; }
   podPlayCh(c,i); }
 // ---- liga o modo podcast ao player do app ----
 { const _sa=startAt; startAt=function(i){ if(POD.on()&&!(typeof prefs!=="undefined"&&prefs.scroll==="fixed"&&prefs.mode!=="page")){ try{ synth&&synth.cancel(); }catch(e){} hideHeld=false; podStart(i); return; } return _sa.apply(this,arguments); };
   const _ss=stopSpeech; stopSpeech=function(){ if(POD.au&&!POD.au.paused) POD.au.pause(); POD.waiting=null; return _ss.apply(this,arguments); };
   const pb=$("play"), _pc=pb.onclick;
   pb.onclick=function(e){ if(POD.on()&&!(prefs.scroll==="fixed"&&prefs.mode!=="page")&&QUEUE.length){ const a=POD.au;
-      if(a&&a.src&&!a.ended&&POD.groups.length&&POD.ch>=0){ if(a.paused){ a.play().catch(()=>{}); } else { a.pause(); $("nowTxt").textContent="Pausado · "+(QUEUE[pos]?.label||""); } return; }
+      if(a&&a.src&&!a.ended&&!a._fill&&POD.groups.length&&POD.ch>=0){ if(a.paused){ a.play().catch(()=>{}); } else { a.pause(); $("nowTxt").textContent="Pausado · "+(QUEUE[pos]?.label||""); } return; }
       if(POD.waiting!=null){ POD.waiting=null; playing=false; pb.textContent="▶"; return; }
       startAt(pos); return; }
     return _pc&&_pc.call(this,e); };
   $("rate").addEventListener("input",()=>{ if(POD.au) POD.au.playbackRate=state.rate||1; });
-  const _rr=renderReader; renderReader=function(){ const r=_rr.apply(this,arguments); POD.groups=[]; if(POD.au){ POD.au.pause(); } setTimeout(()=>{ if($("voiceSheet")&&$("voiceSheet").classList.contains("open")) podPaintList(); },50); return r; };
+  const _rr=renderReader; renderReader=function(){ const day0=POD._day; const r=_rr.apply(this,arguments); POD._day=state.day; if(POD.au&&!POD.au.paused&&day0===state.day){ return r; } POD.groups=[]; POD.chain=[]; if(POD.au){ POD.au.pause(); } setTimeout(()=>{ if($("voiceSheet")&&$("voiceSheet").classList.contains("open")) podPaintList(); },50); return r; };
 }
 // ---- painel na tela de Voz e áudio ----
 { const vl=$("voiceList"); const box=document.createElement("div"); box.id="podBox"; box.className="podbox";
