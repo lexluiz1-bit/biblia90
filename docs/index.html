@@ -5943,6 +5943,10 @@ function pbMockPlay(){ const V=document.querySelector("#tStep #tv[data-k=plan]")
       document.body.classList.remove("pcol"); LS.set("dockCol",false); });
   }
 }
+// esqueleto (livros/capítulos/versículos) tirado das traduções livres, para a busca funcionar mesmo sem a Ave Maria carregada
+const SR_SK={}; const SR_SKEL=new Proxy({},{get(_,b){ if(typeof b!=="string") return undefined; if(SR_SK[b]) return SR_SK[b];
+  for(const t of TRB){ if(t.id==="am") continue; const d=TRC[t.id]&&TRC[t.id][b]; if(d&&d.c){ const o={}; Object.keys(d.c).forEach(c=>{ o[c]=Object.keys(d.c[c]).sort((x,y)=>parseInt(x,10)-parseInt(y,10)).map(v=>[v,""]); }); return SR_SK[b]=o; } } return undefined; }});
+const SRB=()=>BIBLE||SR_SKEL;
 // ---------- busca melhorada: referências (Jo 1,2 · João 1:2 · 1Cor 13,4-7 · Sl 23), sugestão de livros, várias palavras, "frase exata", filtro por livro ----------
 function srParseRefs(q){
   const parts=q.split(/\s*;\s*/).filter(Boolean), out=[];
@@ -5955,7 +5959,7 @@ function srParseRefs(q){
   }
   return out.length?out:null;
 }
-function srVerses(r){ const bk=BIBLE&&BIBLE[r.b]; if(!bk) return []; const out=[];
+function srVerses(r){ const bk=SRB()[r.b]; if(!bk) return []; const out=[];
   for(let c=r.c;c<=r.c2;c++){ const vs=bk[c]; if(!vs) continue;
     vs.forEach(([vn,vt])=>{ const n=parseInt(vn,10); if(r.v1==null||((c>r.c||n>=r.v1)&&(c<r.c2||n<=r.v2))) out.push([c,vn,vt]); }); }
   return out; }
@@ -5965,7 +5969,7 @@ function srBookSugg(q){ const n=norm(q); if(!n||/\d/.test(q.replace(/^[1-3]\s*/,
 let SRF=null; // filtro de livro
 function doSearch(live){
   const qv=$("searchIn").value.trim(), box=$("searchRes");
-  if(!BIBLE){ box.innerHTML='<p class="small">Carregue a Bíblia primeiro.</p>'; return; }
+  
   box.innerHTML="";
   // 1) referência
   const refs=qv?srParseRefs(qv):null;
@@ -5992,7 +5996,7 @@ function doSearch(live){
   const words=fold(rest).split(/\s+/).filter(w=>w.length>=2), terms=[...phrases,...words];
   if(!terms.length) return;
   const hits=[], per={};
-  for(const b of CATH){ const bk=BIBLE[b]; if(!bk) continue;
+  for(const b of CATH){ const bk=SRB()[b]; if(!bk) continue;
     for(const c of Object.keys(bk).map(Number).sort((x,y)=>x-y)) for(const [v,t] of bk[c]){ const ft=fold(t); if(terms.every(w=>ft.includes(w))){ per[b]=(per[b]||0)+1; hits.push([b,c,v,t]); } } }
   const shown=SRF&&per[SRF]?hits.filter(h=>h[0]===SRF):hits; if(SRF&&!per[SRF]) SRF=null;
   const head=document.createElement("div"); head.className="srhead";
@@ -6023,16 +6027,16 @@ const SR={tr:LS.get("srTr","all"), leg:LS.get("srLeg","all"), where:"bib", appro
 const SR_TEMAS={"Ansiedade":"Mt 6,25-34; Fl 4,6-7; 1Pd 5,7; Jo 14,27","Esperança":"Rm 15,13; Jr 29,11; Lm 3,22-24; Rm 8,28","Perdão":"Mt 6,14-15; Ef 4,32; Cl 3,13; Mt 18,21-22","Medo":"Is 41,10; Js 1,9; 2Tm 1,7; Jo 14,27",
   "Amor":"1Cor 13,4-7; 1Jo 4,7-8; Jo 15,12-13; Jo 3,16","Fé":"Hb 11,1; Mc 9,23; Mt 17,20; Rm 10,17","Força":"Fl 4,13; Is 40,29-31; 2Cor 12,9-10; Ef 6,10","Consolo e luto":"Mt 5,4; 2Cor 1,3-4; Jo 11,25-26; Ap 21,4",
   "Gratidão":"1Ts 5,18; Cl 3,15-17; Ef 5,20","Sabedoria":"Tg 1,5; Pr 3,5-6; Pr 9,10","Família":"Js 24,15; Ef 6,1-4; Cl 3,18-21","Oração":"Mt 6,9-13; Lc 11,9-10; Mc 11,24; 1Ts 5,17"};
-const srTrList=()=>trAll().filter(t=>t.id==="am"||true);
-function srTrIds(){ return SR.tr==="all"?srTrList().map(t=>t.id):[SR.tr]; }
+const srTrList=()=>trAll().filter(t=>t.id!=="am"||!!BIBLE);
+function srTrIds(){ return SR.tr==="all"||(SR.tr==="am"&&!BIBLE)?srTrList().map(t=>t.id):[SR.tr]; }
 async function srEnsure(ids,prog){ const need=ids.filter(id=>id!=="am"); let k=0;
   for(const id of need){ const t=trInfo(id); prog&&prog(`Carregando ${t.a||t.n}… (${++k} de ${need.length})`);
-    try{ if(t.u) await trLoad(id,[]); else { const miss=CATH.filter(b=>BIBLE[b]&&!trHas(id,b)); for(let i=0;i<miss.length;i+=12) await trLoad(id,miss.slice(i,i+12)); } }catch(e){} } }
+    try{ if(t.u) await trLoad(id,[]); else { const miss=CATH.filter(b=>(!BIBLE||BIBLE[b])&&!trHas(id,b)); for(let i=0;i<miss.length;i+=12) await trLoad(id,miss.slice(i,i+12)); } }catch(e){} } }
 function srFolded(id){ if(SR.fold[id]) return SR.fold[id]; const out=[];
-  for(const b of CATH){ const am=BIBLE[b]; if(!am) continue; const bk=id==="am"?am:trBook(id,b,am); if(!bk) continue;
+  for(const b of CATH){ const am=SRB()[b]; if(!am) continue; const bk=id==="am"?am:trBook(id,b,am); if(!bk) continue;
     for(const c of Object.keys(bk).map(Number).sort((x,y)=>x-y)) for(const [v,t] of bk[c]||[]){ if(!t) continue; out.push([b,c,v,fold(t),t]); } }
   if(id==="am"||out.length) SR.fold[id]=out; return out; }
-function srVocab(){ if(SR.vocab) return SR.vocab; const m=new Map(); srFolded("am").forEach(r=>r[3].split(/[^a-z0-9]+/).forEach(w=>{ if(w.length>2) m.set(w,(m.get(w)||0)+1); })); return SR.vocab=m; }
+function srVocab(){ if(SR.vocab) return SR.vocab; const m=new Map(); srFolded(BIBLE?"am":(srTrList()[0]||{id:"bpm"}).id).forEach(r=>r[3].split(/[^a-z0-9]+/).forEach(w=>{ if(w.length>2) m.set(w,(m.get(w)||0)+1); })); return SR.vocab=m; }
 function srLev(a,b,max){ if(Math.abs(a.length-b.length)>max) return max+1; const p=Array.from({length:b.length+1},(_,i)=>i);
   for(let i=1;i<=a.length;i++){ let prev=p[0]; p[0]=i; let mn=p[0]; for(let j=1;j<=b.length;j++){ const t=p[j]; p[j]=Math.min(p[j]+1,p[j-1]+1,prev+(a[i-1]===b[j-1]?0:1)); prev=t; if(p[j]<mn) mn=p[j]; } if(mn>max) return max+1; } return p[b.length]; }
 function srSuggest(w){ const V=srVocab(); if(V.has(w)||[...V.keys()].some(k=>k.startsWith(w))) return null; const max=w.length>=7?2:1; let best=null,bd=9,bc=0;
@@ -6042,7 +6046,7 @@ function srHistAdd(q){ q=q.trim(); if(!q) return; const h=LS.get("srHist",[]).fi
 function srTrName(id){ const t=trInfo(id); return t.a||t.n; }
 // ---- leitura avulsa (qualquer capítulo, com áudio) ----
 const FR={b:null,c:1,v:null,tr:"am",spk:false};
-function frOpen(b,c,v){ FR.b=b; FR.c=c; FR.v=v!=null?String(v):null; FR.tr=SR.tr==="all"?"am":SR.tr; let s=$("frSheet");
+function frOpen(b,c,v){ FR.b=b; FR.c=c; FR.v=v!=null?String(v):null; FR.tr=SR.tr==="all"||(SR.tr==="am"&&!BIBLE)?(BIBLE?"am":(srTrList()[0]||{id:"bpm"}).id):SR.tr; let s=$("frSheet");
   if(!s){ s=document.createElement("div"); s.className="sheet"; s.id="frSheet"; s.innerHTML=`<div class="panel"><div class="frh"><button class="pbtn" id="frPrev" aria-label="Capítulo anterior">‹</button><h3 id="frT"></h3><button class="pbtn" id="frNext" aria-label="Próximo capítulo">›</button></div>
     <div class="row frbar"><select class="lk" id="frTr"></select><button class="btn ghost sm" id="frSpk">🔊 Ouvir</button><button class="btn ghost sm" id="frGo">📖 No plano</button></div><div id="frBody" class="frbody"></div><div class="row"><button class="btn ghost" id="frClose">Fechar</button></div></div>`;
     document.body.appendChild(s); s.addEventListener("click",e=>{ if(e.target===s) frClose(); });
@@ -6050,11 +6054,11 @@ function frOpen(b,c,v){ FR.b=b; FR.c=c; FR.v=v!=null?String(v):null; FR.tr=SR.tr
     $("frTr").onchange=async e=>{ FR.tr=e.target.value; await srEnsure([FR.tr]); frDraw(); };
     $("frSpk").onclick=()=>{ if(FR.spk) frStop(); else frSpeak(); };
     $("frGo").onclick=()=>{ const d=chDay(FR.b,FR.c); if(!d) return; frClose(); $("searchSheet").classList.remove("open"); jumpTo(FR.b,FR.c,FR.v); }; }
-  $("frTr").innerHTML=trAll().map(t=>`<option value="${esc(t.id)}" ${t.id===FR.tr?"selected":""}>${esc(t.n)}</option>`).join("");
+  $("frTr").innerHTML=srTrList().map(t=>`<option value="${esc(t.id)}" ${t.id===FR.tr?"selected":""}>${esc(t.n)}</option>`).join("");
   srEnsure([FR.tr]).then(()=>{ frDraw(); openSheet("frSheet"); }); }
 function frStep(d){ frStop(); const L=chList(FR.b), i=L.indexOf(FR.c)+d; if(i>=0&&i<L.length){ FR.c=L[i]; FR.v=null; frDraw(); return; }
   const bi=CATH.indexOf(FR.b)+d; if(bi<0||bi>=CATH.length) return; FR.b=CATH[bi]; const L2=chList(FR.b); FR.c=d>0?L2[0]:L2[L2.length-1]; FR.v=null; frDraw(); }
-function frVerses(){ const am=BIBLE&&BIBLE[FR.b]; if(!am) return []; const bk=FR.tr==="am"?am:trBook(FR.tr,FR.b,am); return (bk&&bk[FR.c])||[]; }
+function frVerses(){ const am=SRB()[FR.b]; if(!am) return []; const bk=FR.tr==="am"?am:trBook(FR.tr,FR.b,am); return (bk&&bk[FR.c])||[]; }
 function frDraw(){ const vs=frVerses(), d=chDay(FR.b,FR.c); $("frT").textContent=`${NAME[FR.b]} ${FR.c}`; $("frGo").style.display=d?"":"none"; $("frGo").textContent=`📖 Dia ${d||""} do plano`;
   $("frBody").innerHTML=vs.length?vs.map(([vn,vt])=>`<p data-v="${esc(vn)}" class="${FR.v!=null&&String(vn)===FR.v?"on":""}">${vn!==""&&vn!=null?`<sup>${esc(vn)}</sup> `:""}${esc(vt)}</p>`).join(""):'<p class="small">Esta tradução não tem este capítulo.</p>';
   const on=$("frBody").querySelector("p.on"); if(on) setTimeout(()=>on.scrollIntoView({block:"center"}),60); else $("frBody").scrollTop=0; }
@@ -6070,7 +6074,7 @@ function frClose(){ frStop(); $("frSheet").classList.remove("open"); }
 // ---- interface da busca ----
 function srOpts(){ let o=$("srOpts"); if(!o){ o=document.createElement("div"); o.id="srOpts"; $("searchRes").before(o); }
   o.innerHTML=`<div class="pbtabs srwhere"><button data-w="bib" class="${SR.where==="bib"?"on":""}">📖 Na Bíblia</button><button data-w="mine" class="${SR.where==="mine"?"on":""}">✎ Nas minhas anotações</button></div>
-   ${SR.where==="bib"?`<div class="sropt"><label>Tradução <select class="lk" id="srTr"><option value="all">Todas as traduções</option>${trAll().map(t=>`<option value="${esc(t.id)}" ${SR.tr===t.id?"selected":""}>${esc(t.n)}</option>`).join("")}</select></label>
+   ${SR.where==="bib"?`<div class="sropt"><label>Tradução <select class="lk" id="srTr"><option value="all">Todas as traduções</option>${srTrList().map(t=>`<option value="${esc(t.id)}" ${SR.tr===t.id?"selected":""}>${esc(t.n)}</option>`).join("")}</select></label>
    <label class="srchk"><input type="checkbox" id="srAp" ${SR.approx?"checked":""}> Busca aproximada</label></div>`:`<div class="sropt"><label>Legenda <select class="lk" id="srLeg"><option value="all">Todas as anotações</option>${srLegs().map(l=>`<option value="${esc(l.id)}" ${SR.leg===l.id?"selected":""}>● ${esc(l.name)}</option>`).join("")}<option value="avulsas" ${SR.leg==="avulsas"?"selected":""}>Anotações avulsas (estudos)</option></select></label></div>`}`;
   if(SR.tr==="all"){ const s=o.querySelector("#srTr"); if(s) s.value="all"; }
   o.querySelectorAll(".srwhere button").forEach(b=>b.onclick=()=>{ SR.where=b.dataset.w; srOpts(); doSearch(); });
@@ -6085,10 +6089,10 @@ function srHome(box){ const h=LS.get("srHist",[]);
   const hc=$("srHc"); if(hc) hc.onclick=()=>{ LS.set("srHist",[]); srHome(box); }; }
 function srRefCards(refs,box){
   if(SR.theme){ box.insertAdjacentHTML("beforeend",`<p class="small srthm">Tema <b>${esc(SR.theme)}</b> · ${refs.length} trechos</p>`); }
-  const ids=SR.tr==="all"?trAll().map(t=>t.id):[SR.tr];
+  const ids=srTrIds();
   const jobs=[]; refs.forEach(r=>ids.forEach(id=>jobs.push([r,id])));
   srEnsure(ids).then(()=>jobs.forEach(([r,id])=>{ const card=document.createElement("div"); card.className="srref"+(ids.length>1?" srone":""); let cur=id;
-    const render=()=>{ const am=BIBLE[r.b]; const bk=cur==="am"?am:(am&&trBook(cur,r.b,am)); const vs=[]; if(bk) for(let c=r.c;c<=r.c2;c++) (bk[c]||[]).forEach(([vn,vt])=>{ const n=parseInt(vn,10); if(r.v1==null||((c>r.c||n>=r.v1)&&(c<r.c2||n<=r.v2))) vs.push([c,vn,vt]); });
+    const render=()=>{ const am=SRB()[r.b]; const bk=cur==="am"?am:(am&&trBook(cur,r.b,am)); const vs=[]; if(bk) for(let c=r.c;c<=r.c2;c++) (bk[c]||[]).forEach(([vn,vt])=>{ const n=parseInt(vn,10); if(r.v1==null||((c>r.c||n>=r.v1)&&(c<r.c2||n<=r.v2))) vs.push([c,vn,vt]); });
       const d=chDay(r.b,r.c), many=r.v1==null&&vs.length>4, show=many?vs.slice(0,4):vs.slice(0,40);
       card.innerHTML=`<div class="srh"><b>${esc(srRefTxt(r))}</b><span>${d?`dia ${d} do plano`:"fora do seu plano"}</span></div>
         <div class="srtrn"><i>${esc(srTrName(cur))}</i>${esc(trInfo(cur).n)}</div>
@@ -6122,7 +6126,7 @@ function srMine(qv,box){ const f=fold(qv), L=srLegs(), lname=id=>{ const x=L.fin
     box.appendChild(it); }); }
 doSearch=async function(live){
   const qv=$("searchIn").value.trim(), box=$("searchRes"), seq=SR.seq=(SR.seq||0)+1; srOpts();
-  if(!BIBLE){ box.innerHTML='<p class="small">Carregue a Bíblia primeiro.</p>'; return; }
+  
   if(SR.where==="mine"){ srMine(qv,box); if(!live&&qv) srHistAdd(qv); return; }
   if(!qv){ SR.theme=null; srHome(box); return; }
   if(SR.where==="mine"){ srMine(qv,box); if(!live) srHistAdd(qv); return; }
