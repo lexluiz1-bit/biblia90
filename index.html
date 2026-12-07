@@ -679,6 +679,11 @@ body[data-tab=hoje] .t-plano,body[data-tab=hoje] .t-estudo,body[data-tab=plano] 
 html:not(.nomap) #autoBtn{bottom:calc(var(--tabh) + var(--ph) + 12px + 54px + env(safe-area-inset-bottom))!important}
 body.focus #toTop,body.focus #autoBtn,body.focus #focusBtn,body.focus #mapBtn,body.focus #legBtn{bottom:calc(var(--ph) + 12px + env(safe-area-inset-bottom))!important}
 body:not([data-tab=hoje]) #focusBtn,body:not([data-tab=hoje]) #autoBtn{display:none!important}
+.mico{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block;margin:auto}
+.mico .f{fill:currentColor;stroke:none}
+.hdtab .mico{width:16px;height:16px}
+#openSearch,#openPrefs{color:var(--ink)}
+
 html.bilon #hdS,html.bilon #hdP{right:max(8px,calc(50% - 352px));border-top:1px solid var(--line);border-radius:12px;padding:5px 0;width:38px}
 html.bilon #hdS{top:calc(31px + env(safe-area-inset-top))}
 html.bilon #hdP{top:calc(66px + env(safe-area-inset-top))}
@@ -6118,6 +6123,14 @@ doSearch=async function(live){
   box.querySelectorAll("input").forEach(i=>i.onchange=()=>{ LS.set(i.dataset.k,i.checked); apply(); try{ if(typeof pset==="function") pset(i.dataset.k,i.checked); }catch(_){} });
   try{ if(typeof PK!=="undefined"&&PK) HB.forEach(([k])=>{ if(!PK.includes(k)) PK.push(k); }); }catch(e){}
   const _rp=renderPrefs; renderPrefs=function(){ const r=_rp.apply(this,arguments); box.querySelectorAll("input").forEach(i=>i.checked=LS.get(i.dataset.k,true)); apply(); return r; };
+}
+// ---------- ícones de uma cor só (seguem a cor do tema): lupa e aparência ----------
+{ const SVG={s:'<svg class="mico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>',
+    p:'<svg class="mico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.8-.8 1.8-1.7 0-1.1-.9-1.5-.9-2.5 0-1 .8-1.6 1.9-1.6h2.1c2.1 0 3.6-1.5 3.6-3.6 0-4.2-3.8-7.6-8.5-7.6z"/><circle cx="7.6" cy="11.2" r="1.2" class="f"/><circle cx="10.2" cy="7.6" r="1.2" class="f"/><circle cx="14.6" cy="7.8" r="1.2" class="f"/></svg>'};
+  [["hdS","s"],["openSearch","s"],["hdP","p"],["openPrefs","p"]].forEach(([id,k])=>{ const b=$(id); if(b) b.innerHTML=SVG[k]; });
+  const lb=document.querySelector('.hbopts input[data-k="hbSrc"]'); if(lb) lb.nextElementSibling.innerHTML="<b>Buscar</b>";
+  const lp=document.querySelector('.hbopts input[data-k="hbPrf"]'); if(lp) lp.nextElementSibling.innerHTML="<b>Aparência (preferências)</b>";
+  const lm=document.querySelector('.hbopts input[data-k="hbDrw"]'); if(lm) lm.nextElementSibling.innerHTML="<b>☰ Menu lateral</b>";
 }
 </script>
 </body>
