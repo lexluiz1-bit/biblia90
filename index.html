@@ -679,6 +679,49 @@ body[data-tab=hoje] .t-plano,body[data-tab=hoje] .t-estudo,body[data-tab=plano] 
 html:not(.nomap) #autoBtn{bottom:calc(var(--tabh) + var(--ph) + 12px + 54px + env(safe-area-inset-bottom))!important}
 body.focus #toTop,body.focus #autoBtn,body.focus #focusBtn,body.focus #mapBtn,body.focus #legBtn{bottom:calc(var(--ph) + 12px + env(safe-area-inset-bottom))!important}
 body:not([data-tab=hoje]) #focusBtn,body:not([data-tab=hoje]) #autoBtn{display:none!important}
+#pbSheet .panel{max-width:640px}
+.pbtabs{display:flex;gap:6px;margin:6px 0 12px;background:color-mix(in srgb,var(--ink) 6%,transparent);padding:4px;border-radius:12px}
+.pbtabs button{flex:1;border:0;background:transparent;color:var(--ink);padding:8px 6px;border-radius:9px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.pbtabs button.on{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.12);color:var(--accent)}
+.pbtpl{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.pbt{display:grid;grid-template-columns:34px 1fr;gap:2px 8px;text-align:left;padding:10px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.pbt i{grid-row:1/4;font-style:normal;font-size:24px;line-height:1.2}.pbt b{font-size:13.5px}.pbt span{font-size:12px;color:var(--muted);line-height:1.3}.pbt em{font-style:normal;font-size:11px;color:var(--accent);font-weight:700}
+.pbt.cur{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--card))}.pbt.new{border-style:dashed}.pbt.arm{outline:2px solid var(--accent)}
+.pbit{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 9px;border:1px solid var(--line);border-radius:11px;margin-bottom:6px;background:var(--card)}
+.pbit b{min-width:96px;font-size:14px}.pbrg{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:4px}
+.pbrg select{font:inherit;font-size:13px;padding:2px 4px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.pbbt{margin-left:auto;display:flex;gap:2px}.pbbt button{border:0;background:transparent;color:var(--muted);font-size:13px;padding:4px 6px;border-radius:6px;cursor:pointer}.pbbt button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+#pbPick{margin-top:8px;padding:10px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--accent) 4%,transparent)}
+.pbq{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}.pbq button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer}
+.pbbk small{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:6px 0 4px}
+.pbbk div{display:flex;flex-wrap:wrap;gap:4px}.pbbk button{min-width:40px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:5px 6px;font:inherit;font-size:12px;cursor:pointer}
+.pbbk button.on{background:var(--accent);color:#fff;border-color:transparent}
+.pbseg{display:flex;flex-wrap:wrap;gap:4px}.pbseg button{flex:1 1 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:7px 8px;font:inherit;font-size:12.5px;cursor:pointer}
+.pbseg button.on{background:var(--accent);color:#fff;border-color:transparent}
+.pbhelp{margin:6px 0 0}
+.pbpace{display:flex;align-items:center;gap:10px;margin-top:8px}.pbpace input[type=range]{flex:1;accent-color:var(--accent)}.pbpace b{min-width:92px;text-align:right;font-size:14px}
+.pbchk{display:flex;gap:10px;align-items:flex-start;margin:8px 0;cursor:pointer}.pbchk input{margin-top:3px;accent-color:var(--accent)}.pbchk b{display:block;font-size:13.5px}.pbchk small{color:var(--muted);font-size:12px}
+.pbprev{margin:12px 0;padding:12px;border-radius:14px;border:1px solid var(--line);background:color-mix(in srgb,var(--accent) 5%,var(--card))}
+.pbsum{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}.pbsum b{display:block;font-size:17px;color:var(--accent)}.pbsum span{font-size:11px;color:var(--muted)}
+.pbbars{display:flex;align-items:flex-end;gap:2px;height:46px;margin:10px 0 6px}.pbbars i{flex:1;background:color-mix(in srgb,var(--accent) 55%,transparent);border-radius:2px 2px 0 0;transition:height .3s}
+.pblist{margin:0;padding-left:0;list-style:none;font-size:12.5px}.pblist li{padding:2px 0}.pblist li b{color:var(--accent);margin-right:6px}.pblist .dots{color:var(--muted)}
+.pbwarn{background:color-mix(in srgb,#e8b50c 14%,transparent);padding:8px 10px;border-radius:10px}
+.pbmine{display:grid;gap:8px;margin-bottom:10px}.pbm{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.pbm>i{font-style:normal;font-size:20px}.pbm>div{flex:1}.pbm b{display:block;font-size:14px}.pbm span{font-size:12px;color:var(--muted)}.pbm.cur{border-color:var(--accent)}
+.pbmbar{display:block;height:4px;border-radius:4px;background:var(--line);margin-top:5px;overflow:hidden}.pbmbar i{display:block;height:100%;background:var(--accent)}
+.pbmk{font-size:10px}.pbmk-h{padding:8px 10px;font-weight:700;font-size:11px;border-bottom:1px solid var(--line)}
+.pbmk-a{display:grid;gap:5px;padding:8px;transition:.35s}.pbmk-t{padding:7px 8px;border-radius:9px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.pbmk-b{position:absolute;left:0;right:0;top:30px;bottom:0;padding:8px;background:var(--bg);transform:translateX(105%);transition:transform .35s}
+.pbB .pbmk-b{transform:none}
+.pbmk-l{display:flex;flex-wrap:wrap;gap:4px}.pbmk-l span{padding:3px 7px;border-radius:7px;border:1px solid var(--line);background:var(--card)}
+.pbmk-l .nw{display:none}.pbmk-l .nw.in{display:inline-block;border-color:var(--accent);animation:tvpop .4s}
+.pbmk-add{margin:6px 0;color:var(--accent);font-weight:700}
+.pbmk-s{position:relative;height:8px;border-radius:8px;background:var(--line);margin:12px 60px 4px 0}.pbmk-s i{position:absolute;left:0;top:0;bottom:0;border-radius:8px;background:var(--accent);width:44%;transition:width .25s}.pbmk-s b{position:absolute;right:-58px;top:-5px;font-size:10.5px}
+.pbmk-bars{display:flex;align-items:flex-end;gap:2px;height:44px;margin:10px 0}.pbmk-bars i{flex:1;background:color-mix(in srgb,var(--accent) 55%,transparent);border-radius:2px 2px 0 0;transition:height .3s}
+.pbmk-go{text-align:center;padding:7px;border-radius:9px;background:var(--accent);color:#fff;font-weight:700}
+.pbmk-ok{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:var(--bg);font-size:14px;font-weight:700;color:var(--accent)}.pbmk-ok small{font-size:10px;color:var(--muted);font-weight:400}
+.pbOk .pbmk-ok{display:flex;animation:tvpop .4s}
+
 mark.owsel{background:color-mix(in srgb,var(--accent) 28%,transparent);color:inherit;border-radius:4px;padding:0 1px}
 #termSheet.orig .tmfoot{display:none}#termSheet:not(.orig) .tmofoot{display:none}
 #tmWord.tmorig{font-family:"Noto Serif Hebrew","SBL Hebrew","Noto Serif",serif;font-size:26px}
@@ -2136,7 +2179,7 @@ async function pullSheet(){
   if(!mcp){ setSync("Planilha indisponível aqui (abra o app pelo link do Claude). Progresso salvo no aparelho.",false); return; }
   setSync("Planilha: sincronizando…",false);
   try{
-    const r=await mcp.callTool("Google Sheets","get_values",{spreadsheetId:SHEET_ID,range:"Plano!A2:E91"},{cache:false});
+    const r=await mcp.callTool("Google Sheets","get_values",{spreadsheetId:SHEET_ID,range:`Plano!A2:E${Math.max(91,ND()+1)}`},{cache:false});
     const vals=(r.payload&&r.payload.values)||[];
     const done=[]; vals.forEach(row=>{ const d=+row[0]; const v=row[4]; if(d&&(v===true||String(v).toUpperCase()==="TRUE"||String(v).toUpperCase()==="VERDADEIRO")) done.push(d); });
     // aplica pendências locais por cima
@@ -5521,6 +5564,210 @@ async function showOrigWord(r,box){
   R.addEventListener("click",e=>{ if(lpDone&&e.target.closest(".borig")){ e.stopPropagation(); e.preventDefault(); lpDone=false; } },true);
   R.addEventListener("contextmenu",e=>{ if(e.target.closest(".borig")) e.preventDefault(); });
 }
+// ---------- Montar meu plano: modelos, livros/capítulos, ordem, ritmo e "Meus planos" ----------
+const PBG={ "Antigo Testamento":CATH.slice(0,NT0), "Novo Testamento":CATH.slice(NT0),
+  "Pentateuco":["Gn","Ex","Lv","Nm","Dt"], "Históricos":["Js","Jz","Rt","1Sm","2Sm","1Rs","2Rs","1Cr","2Cr","Esd","Ne","Tb","Jt","Est","1Mc","2Mc"],
+  "Sapienciais":["Jó","Sl","Pr","Ecl","Ct","Sb","Eclo"], "Profetas":["Is","Jr","Lm","Br","Ez","Dn","Os","Jl","Am","Ab","Jn","Mq","Na","Hab","Sf","Ag","Zc","Ml"],
+  "Evangelhos":["Mt","Mc","Lc","Jo"], "Cartas de Paulo":["Rm","1Cor","2Cor","Gl","Ef","Fl","Cl","1Ts","2Ts","1Tm","2Tm","Tt","Fm"], "Outras cartas":["Hb","Tg","1Pd","2Pd","1Jo","2Jo","3Jo","Jd"] };
+const PB_TPL=[
+  {id:"b90",i:"📖",n:"Bíblia em 90 dias",d:"A Bíblia toda em ordem cronológica (o plano original do app).",fixed:true},
+  {id:"y-chr",i:"🧭",n:"Bíblia em 1 ano · cronológica",d:"A história na ordem em que aconteceu, com calma.",items:()=>ORDER.map(([b,a,z])=>[b,a,z]),order:"chrono",days:365},
+  {id:"y-par",i:"🔀",n:"Bíblia em 1 ano · AT e NT juntos",d:"Todo dia um trecho do Antigo e um do Novo Testamento.",items:()=>CATH.map(b=>[b]),order:"par",days:365},
+  {id:"y-can",i:"📚",n:"Bíblia em 1 ano · ordem dos livros",d:"De Gênesis ao Apocalipse, na ordem da Ave Maria.",items:()=>CATH.map(b=>[b]),order:"bible",days:365},
+  {id:"nt90",i:"✝️",n:"Novo Testamento em 90 dias",d:"Uns 3 capítulos por dia, de Mateus ao Apocalipse.",items:()=>PBG["Novo Testamento"].map(b=>[b]),order:"bible",days:90},
+  {id:"ev40",i:"🕊",n:"Evangelhos em 40 dias",d:"Mateus, Marcos, Lucas e João. Bom para a Quaresma.",items:()=>PBG["Evangelhos"].map(b=>[b]),order:"bible",days:40},
+  {id:"sl30",i:"🎶",n:"Salmos em 30 dias",d:"Cinco salmos por dia, para rezar.",items:()=>[["Sl"]],order:"bible",days:30},
+  {id:"sab31",i:"💡",n:"Sabedoria em 31 dias",d:"Um capítulo de Provérbios e alguns salmos por dia.",items:()=>[["Pr"],["Sl"]],order:"par",days:31},
+  {id:"at60",i:"🔥",n:"Atos e cartas em 60 dias",d:"A Igreja nascente na ordem dos acontecimentos.",items:()=>CATH.slice(CATH.indexOf("At")).map(b=>[b]),order:"chrono",days:60},
+  {id:"pr60",i:"📜",n:"Profetas em 60 dias",d:"De Isaías a Malaquias.",items:()=>PBG["Profetas"].map(b=>[b]),order:"bible",days:60}];
+const PBD0=()=>({name:"Meu plano",items:[],order:"mine",pace:"days",days:60,per:3,end:"",size:true,today:true,tpl:""});
+let PBD=Object.assign(PBD0(),LS.get("pbDraft",{}));
+const pbSave=()=>LS.set("pbDraft",PBD);
+// ordem cronológica de cada capítulo
+const CHRONO={}; { let k=0; ORDER.forEach(([b,a,z,pi])=>{ for(let c=a;c<=z;c++) CHRONO[b+"|"+c]={k:k++,pi}; }); }
+const pbVerses=(b,c)=>{ try{ const ch=BIBLE&&BIBLE[b]&&BIBLE[b][c]; return ch?ch.length:0; }catch(e){ return 0; } };
+function pbW(u,size){ if(size){ const n=pbVerses(u[0],u[1]); if(n) return Math.max(6,n)/24; } return W(u[0]); }
+function pbUnits(items){ const u=[]; items.forEach(([b,a,z])=>{ const all=chList(b); all.filter(c=>a==null||(c>=a&&c<=(z==null?a:z))).forEach(c=>u.push([b,c])); }); return u; }
+function pbDist(units,D,wf){ D=Math.max(1,Math.min(D,units.length||1)); const tot=units.reduce((s,u)=>s+wf(u),0), t=tot/D, days=Array.from({length:D},()=>[]); let cum=0,d=0;
+  units.forEach(u=>{ const w=wf(u); if(d<D-1&&cum+w/2>t*(d+1)&&days[d].length) d++; days[d].push(u); cum+=w; }); return days.filter(x=>x.length); }
+function pbLabel(us,order){ if(order==="chrono"){ const ps=[...new Set(us.map(u=>(CHRONO[u[0]+"|"+u[1]]||{}).pi).filter(x=>x!=null))]; if(ps.length) return ps.map(i=>PERIOD_NAMES[i]).join(" / "); }
+  const bs=[...new Set(us.map(u=>u[0]))]; return bs.slice(0,3).map(b=>NAME[b]).join(" · ")+(bs.length>3?" …":""); }
+function pbBuild(d){ d=d||PBD; let units=pbUnits(d.items); const seen=new Set(); units=units.filter(u=>{ const k=u[0]+"|"+u[1]; if(seen.has(k)) return false; seen.add(k); return true; });
+  if(!units.length) return null;
+  if(d.order==="bible") units.sort((x,y)=>CATH.indexOf(x[0])-CATH.indexOf(y[0])||x[1]-y[1]);
+  if(d.order==="chrono") units.sort((x,y)=>((CHRONO[x[0]+"|"+x[1]]||{k:1e6}).k-(CHRONO[y[0]+"|"+y[1]]||{k:1e6}).k)||CATH.indexOf(x[0])-CATH.indexOf(y[0])||x[1]-y[1]);
+  const wf=u=>pbW(u,d.size), totW=units.reduce((s,u)=>s+wf(u),0);
+  let D=d.pace==="per"?Math.ceil(units.length/Math.max(.2,+d.per||1)):d.pace==="end"&&d.end?Math.max(1,Math.round((new Date(d.end+"T12:00:00")-new Date((d.today||!state.start?todayISO():state.start)+"T12:00:00"))/864e5)+1):(+d.days||30);
+  D=Math.max(1,Math.min(D,units.length,1500));
+  let days;
+  if(d.order==="par"){ let tracks; const at=units.filter(u=>CATH.indexOf(u[0])<NT0), nt=units.filter(u=>CATH.indexOf(u[0])>=NT0);
+    if(at.length&&nt.length) tracks=[at,nt]; else { tracks=d.items.map(it=>pbUnits([it])).filter(x=>x.length); if(tracks.length<2) tracks=[units]; }
+    D=Math.min(D,Math.max(...tracks.map(t=>t.length)));
+    const per=tracks.map(t=>{ const dd=pbDist(t,Math.min(D,t.length),wf); const out=Array.from({length:D},()=>[]); dd.forEach((x,i)=>{ out[Math.floor(i*D/dd.length)].push(...x); }); return out; });
+    days=Array.from({length:D},(_,i)=>per.flatMap(p=>p[i])).filter(x=>x.length);
+  } else days=pbDist(units,D,wf);
+  const plan=days.map(us=>({s:segsOfUnits(us.map(([b,c])=>[b,c])),p:pbLabel(us,d.order)}));
+  return {plan,units:units.length,totW,days:plan.length,w:days.map(us=>us.reduce((s,u)=>s+wf(u),0))};
+}
+// ---- planos guardados (cada um com o seu progresso) ----
+const pbCurId=()=>LS.get("planId","b90");
+const pbCurName=()=>LS.get("planName","Bíblia em 90 dias");
+function pbStash(){ const id=pbCurId(), L=LS.get("myPlans",[]); const rec={id,name:pbCurName(),plan:PLAN===PLAN0?null:PLAN,done:state.done.slice(),doneAt:Object.assign({},doneAt),start:state.start||"",already:[...ALREADY],t:Date.now()};
+  const i=L.findIndex(x=>x.id===id); if(i>=0) L[i]=rec; else L.unshift(rec); LS.set("myPlans",L.slice(0,12)); }
+function pbSet(plan,name,id,rest){
+  pbStash();
+  PLAN=plan||PLAN0; CHDAY=null; LS.set("planId",id); LS.set("planName",name);
+  try{ if(PLAN===PLAN0) localStorage.removeItem("b90_customPlan"); else localStorage.setItem("b90_customPlan",JSON.stringify(PLAN)); }catch(e){}
+  state.done=rest?rest.done||[]:[]; LS.set("done",state.done); doneAt=rest?rest.doneAt||{}:{}; LS.set("doneAt",doneAt);
+  ALREADY=new Set(rest?rest.already||[]:[]); saveAlready();
+  if(typeof CATCH!=="undefined"&&CATCH){ CATCH=null; LS.set("catch",null); }
+  const st=rest?rest.start:(PBD.today||!state.start?todayISO():state.start);
+  if(st&&st!==state.start){ const inp=$("startDate"); if(inp){ inp.value=st; inp.dispatchEvent(new Event("change")); } else { state.start=st; LS.set("start",st); } }
+  lastPos=null; LS.set("lastPos",null); state.day=dayForToday(); render(); pbNow();
+  pushPlan(`(${name})`);
+}
+function pbNow(){ const el=$("pbNow"); if(el) el.innerHTML=`<b>${esc(pbCurName())}</b> · ${ND()} dias · ${state.done.length} lido${state.done.length===1?"":"s"}`;
+  const t=document.querySelector('.tile[data-act="planb"] span'); if(t) t.textContent=pbCurName(); const dm=$("dPlanB"); if(dm) dm.textContent=pbCurName(); }
+// ---- interface ----
+let pbTab="tpl", pbConfirm=null;
+function pbOpen(tab){ pbTab=tab||pbTab; let s=$("pbSheet"); if(!s){ s=document.createElement("div"); s.className="sheet"; s.id="pbSheet"; s.innerHTML='<div class="panel" id="pbPanel"></div>'; document.body.appendChild(s);
+    s.addEventListener("click",e=>{ if(e.target===s) s.classList.remove("open"); }); }
+  pbDraw(); openSheet("pbSheet"); }
+function pbItemTxt([b,a,z]){ const L=chList(b), f=L[0], l=L[L.length-1]; if(a==null||(a===f&&(z==null||z===l))) return `${NAME[b]} <small>inteiro · ${L.length} cap.</small>`; return `${NAME[b]} ${a}${z!=null&&z!==a?"–"+z:""}`; }
+function pbDraw(){
+  const P=$("pbPanel"); if(!P) return; const r=pbTab==="mine"?null:pbBuild();
+  const tabs=`<div class="pbtabs"><button data-t="tpl" class="${pbTab==="tpl"?"on":""}">✨ Modelos</button><button data-t="edit" class="${pbTab==="edit"?"on":""}">🧩 Personalizar</button><button data-t="mine" class="${pbTab==="mine"?"on":""}">💾 Meus planos</button></div>`;
+  let h=`<h3>Montar meu plano</h3><p class="small">Plano atual: <span id="pbNow"></span></p>`+tabs;
+  if(pbTab==="tpl"){
+    h+=`<div class="pbtpl">${PB_TPL.map(t=>{ let meta; if(t.fixed) meta="90 dias · 3–4 cap./dia"; else { const x=pbBuild(Object.assign(PBD0(),{items:t.items(),order:t.order,days:t.days})); meta=x?`${x.days} dias · ${(x.units/x.days).toFixed(1).replace(".",",")} cap./dia`:""; }
+      return `<button class="pbt${pbCurId()===t.id?" cur":""}" data-id="${t.id}"><i>${t.i}</i><b>${esc(t.n)}</b><span>${esc(t.d)}</span><em>${meta}${pbCurId()===t.id?" · em uso":""}</em></button>`; }).join("")}
+      <button class="pbt new" data-id="new"><i>➕</i><b>Do zero</b><span>Escolha livros e capítulos, a ordem e quantos dias.</span><em>do seu jeito</em></button></div>
+      <p class="small">Toque num modelo para ver como fica e ajustar antes de começar.</p>`;
+  } else if(pbTab==="edit"){
+    h+=`<div class="field"><label>Nome do plano</label><input class="lk" id="pbName" value="${esc(PBD.name)}" maxlength="40"></div>
+    <div class="field"><label>Livros e capítulos <small>(${PBD.items.length})</small></label><div id="pbItems">${PBD.items.length?PBD.items.map((it,i)=>{ const L=chList(it[0]), f=L[0], l=L[L.length-1], a=it[1]==null?f:it[1], z=it[2]==null?(it[1]==null?l:it[1]):it[2];
+        const opts=(v)=>L.map(c=>`<option ${c===v?"selected":""}>${c}</option>`).join("");
+        return `<div class="pbit" data-i="${i}"><b>${esc(NAME[it[0]])}</b>${L.length>1?`<span class="pbrg">cap. <select data-k="a">${opts(a)}</select> a <select data-k="z">${opts(z)}</select></span>`:'<span class="pbrg">1 capítulo</span>'}<span class="pbbt"><button data-m="up" aria-label="Subir">▲</button><button data-m="dn" aria-label="Descer">▼</button><button data-m="x" aria-label="Tirar">✕</button></span></div>`; }).join(""):'<p class="small pbempty">Nenhum livro ainda. Toque em ＋ para adicionar.</p>'}</div>
+      <button class="btn ghost sm" id="pbAdd">＋ Adicionar livros e capítulos</button><div id="pbPick" hidden></div></div>
+    <div class="field"><label>Ordem da leitura</label><div class="pbseg" data-f="order">${[["mine","Como montei"],["bible","Ordem da Bíblia"],["chrono","Cronológica"],["par","AT e NT juntos"]].map(([v,t])=>`<button data-v="${v}" class="${PBD.order===v?"on":""}">${t}</button>`).join("")}</div>
+      <p class="small pbhelp">${{mine:"Na sequência da lista acima (use ▲▼ para mudar).",bible:"Na ordem dos livros da Bíblia Ave Maria.",chrono:"Na ordem em que os fatos aconteceram (livros sem data ficam no fim).",par:"Cada dia tem um trecho do Antigo e um do Novo Testamento (ou de cada livro da lista)."}[PBD.order]}</p></div>
+    <div class="field"><label>Ritmo</label><div class="pbseg" data-f="pace">${[["days","Nº de dias"],["per","Capítulos por dia"],["end","Terminar em"]].map(([v,t])=>`<button data-v="${v}" class="${PBD.pace===v?"on":""}">${t}</button>`).join("")}</div>
+      <div class="pbpace">${PBD.pace==="days"?`<input type="range" id="pbDays" min="1" max="${Math.max(30,Math.min(1095,r?r.units:365))}" value="${PBD.days}"><b id="pbDaysV">${PBD.days} dias</b>`:PBD.pace==="per"?`<input type="range" id="pbPer" min="0.5" max="15" step="0.5" value="${PBD.per}"><b id="pbPerV">${String(PBD.per).replace(".",",")} cap./dia</b>`:`<input type="date" class="lk" id="pbEnd" value="${PBD.end||addDays(todayISO(),59)}">`}</div></div>
+    <label class="pbchk"><input type="checkbox" id="pbSize" ${PBD.size?"checked":""}> <span><b>Equilibrar pelo tamanho</b><small>Capítulos longos contam mais, para os dias ficarem parecidos${BIBLE?"":" (melhor com a Bíblia carregada)"}.</small></span></label>
+    <label class="pbchk"><input type="checkbox" id="pbToday" ${PBD.today?"checked":""}> <span><b>Começar hoje</b><small>${PBD.today?"O dia 1 é hoje.":`Mantém a data de início (${state.start?state.start.split("-").reverse().join("/"):"—"}).`}</small></span></label>
+    <div class="pbprev">${r?pbPrevHTML(r):'<p class="small">Adicione pelo menos um livro para ver o plano.</p>'}</div>
+    <div class="row pbgo"><button class="btn" id="pbUse" ${r?"":"disabled"}>${pbConfirm?"Toque de novo para confirmar":"✓ Usar este plano"}</button><button class="btn ghost" data-close>Fechar</button></div>
+    ${pbConfirm?`<p class="small pbwarn">O progresso do plano atual (${state.done.length} dia${state.done.length===1?"":"s"} lido${state.done.length===1?"":"s"}) fica guardado em “Meus planos” e você pode voltar para ele quando quiser.</p>`:""}`;
+  } else {
+    const L=LS.get("myPlans",[]).filter(x=>x.id!==pbCurId());
+    h+=`<div class="pbmine"><div class="pbm cur"><i>▶</i><div><b>${esc(pbCurName())}</b><span>Em uso · ${ND()} dias · ${state.done.length} lidos</span></div></div>
+      ${L.length?L.map((x,i)=>{ const n=(x.plan||PLAN0).length; return `<div class="pbm" data-i="${i}"><i>📘</i><div><b>${esc(x.name)}</b><span>${n} dias · ${x.done.length} lidos · guardado em ${new Date(x.t).toLocaleDateString("pt-BR")}</span><i class="pbmbar"><i style="width:${Math.round(x.done.length/n*100)}%"></i></i></div><button class="btn sm" data-a="go">Continuar</button><button class="lnk" data-a="del" aria-label="Apagar">🗑</button></div>`; }).join(""):'<p class="small">Quando você trocar de plano, o anterior fica guardado aqui com o progresso, para voltar depois.</p>'}</div>
+      <div class="row"><button class="btn ghost" data-close>Fechar</button></div>`;
+  }
+  P.innerHTML=h; pbNow(); pbWire(r);
+}
+function pbPrevHTML(r){ const D=r.days, end=addDays(PBD.today||!state.start?todayISO():state.start,D-1).split("-").reverse().join("/"), mx=Math.max(...r.w);
+  const N=Math.min(D,60), step=D/N, bars=Array.from({length:N},(_,i)=>r.w[Math.floor(i*step)]);
+  const list=r.plan.slice(0,4).map((d,i)=>`<li><b>Dia ${i+1}</b> ${esc(shortRef(d.s))}</li>`).join("")+(D>5?`<li class="dots">⋯</li>`:"")+(D>4?`<li><b>Dia ${D}</b> ${esc(shortRef(r.plan[D-1].s))}</li>`:"");
+  return `<div class="pbsum"><div><b>${r.units}</b><span>capítulos</span></div><div><b>${D}</b><span>dias</span></div><div><b>${(r.units/D).toFixed(1).replace(".",",")}</b><span>cap./dia</span></div><div><b>${end}</b><span>termina</span></div></div>
+    <div class="pbbars" title="Tamanho da leitura de cada dia">${bars.map(w=>`<i style="height:${Math.max(8,Math.round(w/mx*100))}%"></i>`).join("")}</div><ol class="pblist">${list}</ol>`; }
+function pbRefresh(){ pbSave(); const r=pbBuild(); const pv=document.querySelector("#pbPanel .pbprev"); if(pv) pv.innerHTML=r?pbPrevHTML(r):'<p class="small">Adicione pelo menos um livro para ver o plano.</p>'; const u=$("pbUse"); if(u) u.disabled=!r; return r; }
+function pbWire(r){
+  const P=$("pbPanel");
+  P.querySelectorAll(".pbtabs button").forEach(b=>b.onclick=()=>{ pbTab=b.dataset.t; pbConfirm=null; pbDraw(); });
+  P.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$("pbSheet").classList.remove("open"));
+  P.querySelectorAll(".pbt").forEach(b=>b.onclick=()=>{ const id=b.dataset.id; pbConfirm=null;
+    if(id==="new"){ PBD=Object.assign(PBD0(),{name:"Meu plano"}); pbTab="edit"; pbSave(); pbDraw(); return; }
+    const t=PB_TPL.find(x=>x.id===id);
+    if(t.fixed){ if(pbCurId()==="b90") return toast("Esse já é o seu plano atual");
+      if(b.classList.contains("arm")){ const L=LS.get("myPlans",[]), rest=L.find(x=>x.id==="b90"); pbSet(PLAN0,t.n,"b90",rest); $("pbSheet").classList.remove("open"); toast("Plano trocado ✓"); return; }
+      b.classList.add("arm"); b.querySelector("em").textContent="Toque de novo para usar este plano"; return; }
+    PBD=Object.assign(PBD0(),{name:t.n,items:t.items(),order:t.order,days:t.days,pace:"days",tpl:t.id}); pbTab="edit"; pbSave(); pbDraw(); });
+  if(pbTab==="edit"){
+    $("pbName").oninput=e=>{ PBD.name=e.target.value; pbSave(); };
+    P.querySelectorAll(".pbit").forEach(row=>{ const i=+row.dataset.i;
+      row.querySelectorAll("select").forEach(s=>s.onchange=()=>{ const it=PBD.items[i]; const L=chList(it[0]); let a=+row.querySelector('[data-k="a"]').value, z=+row.querySelector('[data-k="z"]').value; if(z<a){ if(s.dataset.k==="a") z=a; else a=z; }
+        PBD.items[i]=(a===L[0]&&z===L[L.length-1])?[it[0]]:[it[0],a,z]; pbConfirm=null; PBD.tpl=""; pbDraw(); });
+      row.querySelectorAll(".pbbt button").forEach(bt=>bt.onclick=()=>{ const m=bt.dataset.m, I=PBD.items; if(m==="x") I.splice(i,1); else { const j=m==="up"?i-1:i+1; if(j<0||j>=I.length) return; [I[i],I[j]]=[I[j],I[i]]; if(PBD.order!=="mine"&&PBD.order!=="par"){ PBD.order="mine"; toast("Ordem: como montei"); } }
+        PBD.tpl=""; pbConfirm=null; pbSave(); pbDraw(); }); });
+    $("pbAdd").onclick=()=>{ const pk=$("pbPick"); pk.hidden=!pk.hidden; if(!pk.hidden) pbPicker(pk); };
+    P.querySelectorAll(".pbseg").forEach(sg=>sg.querySelectorAll("button").forEach(b=>b.onclick=()=>{ PBD[sg.dataset.f]=b.dataset.v; if(sg.dataset.f==="pace"&&b.dataset.v==="end"&&!PBD.end) PBD.end=addDays(todayISO(),59); pbConfirm=null; pbSave(); pbDraw(); }));
+    const dy=$("pbDays"); if(dy) dy.oninput=()=>{ PBD.days=+dy.value; $("pbDaysV").textContent=`${PBD.days} dias`; pbConfirm=null; pbRefresh(); };
+    const pr=$("pbPer"); if(pr) pr.oninput=()=>{ PBD.per=+pr.value; $("pbPerV").textContent=`${String(PBD.per).replace(".",",")} cap./dia`; pbRefresh(); };
+    const en=$("pbEnd"); if(en) en.onchange=()=>{ PBD.end=en.value; pbRefresh(); };
+    $("pbSize").onchange=e=>{ PBD.size=e.target.checked; pbRefresh(); };
+    $("pbToday").onchange=e=>{ PBD.today=e.target.checked; pbSave(); pbDraw(); };
+    $("pbUse").onclick=()=>{ const x=pbBuild(); if(!x) return;
+      if(!pbConfirm&&state.done.length){ pbConfirm=1; pbDraw(); setTimeout(()=>{ const u=$("pbUse"); u&&u.scrollIntoView({block:"center",behavior:"smooth"}); },50); return; }
+      pbConfirm=null; const id=PBD.tpl||("p"+Date.now().toString(36)); pbSet(x.plan,(PBD.name||"Meu plano").trim(),id,null);
+      $("pbSheet").classList.remove("open"); toast(`Plano “${pbCurName()}” pronto ✓ ${x.days} dias`); setTab&&setTab("hoje"); };
+  }
+  if(pbTab==="mine"){ const L=LS.get("myPlans",[]).filter(x=>x.id!==pbCurId());
+    P.querySelectorAll(".pbm[data-i]").forEach(row=>{ const x=L[+row.dataset.i];
+      row.querySelector('[data-a="go"]').onclick=()=>{ pbSet(x.plan||PLAN0,x.name,x.id,x); $("pbSheet").classList.remove("open"); toast(`De volta ao “${x.name}” ✓`); };
+      const del=row.querySelector('[data-a="del"]'); del.onclick=()=>{ if(!del.classList.contains("arm")){ del.classList.add("arm"); del.textContent="apagar?"; return; } LS.set("myPlans",LS.get("myPlans",[]).filter(y=>y.id!==x.id)); pbDraw(); }; }); }
+}
+function pbPicker(pk){
+  const has=b=>PBD.items.some(it=>it[0]===b);
+  pk.innerHTML=`<div class="pbq">${Object.keys(PBG).map(g=>`<button data-g="${esc(g)}">＋ ${esc(g)}</button>`).join("")}</div>
+    ${[["Antigo Testamento",CATH.slice(0,NT0)],["Novo Testamento",CATH.slice(NT0)]].map(([t,L])=>`<div class="pbbk"><small>${t}</small><div>${L.map(b=>`<button data-b="${b}" class="${has(b)?"on":""}" title="${esc(NAME[b])}">${esc(b)}</button>`).join("")}</div></div>`).join("")}
+    <p class="small">Toque num livro para adicionar inteiro; depois escolha os capítulos na lista. Toque de novo para tirar.</p>`;
+  pk.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{ PBG[b.dataset.g].forEach(x=>{ if(!has(x)) PBD.items.push([x]); }); PBD.tpl=""; pbConfirm=null; pbSave(); pbDraw(); const p=$("pbPick"); p.hidden=false; pbPicker(p); toast(`${b.dataset.g} no plano ✓`); });
+  pk.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{ const x=b.dataset.b; if(has(x)) PBD.items=PBD.items.filter(it=>it[0]!==x); else PBD.items.push([x]); PBD.tpl=""; pbConfirm=null; pbSave(); pbDraw(); const p=$("pbPick"); p.hidden=false; pbPicker(p); });
+}
+// ---- planilha: plano de qualquer tamanho ----
+{ const _pp=pushPlan; pushPlan=async function(label){
+    const mcp=await getMcp(); if(!mcp){ setSync("Plano salvo no aparelho (planilha indisponível aqui).",false); return; }
+    setSync("Planilha: atualizando o plano…",false);
+    const N=Math.max(90,ND(),LS.get("planRowsW",90)); const rows=[]; for(let i=0;i<N;i++){ const d=PLAN[i];
+      if(d) rows.push([i+1,`='Configuração'!$B$1+A${i+2}-1`,shortRef(d.s),d.p,state.done.includes(i+1),state.done.includes(i+1)?(doneAt[i+1]||""):""]); else rows.push(["","","","","",""]); }
+    try{ await mcp.callTool("Google Sheets","update_values",{spreadsheetId:SHEET_ID,range:`Plano!A2:F${N+1}`,values:rows},{cache:false}); LS.set("planRowsW",ND());
+      await mcp.callTool("Google Sheets","update_values",{spreadsheetId:SHEET_ID,range:"'Configuração'!A4:B9",values:[["Progresso",`=B3/COUNTA(Plano!C2:C${ND()+1})`],["",""],["Plano ajustado (usado pelo app)",PLAN===PLAN0?"":JSON.stringify(PLAN)],["Capítulos lidos antes do plano",ALREADY.size?JSON.stringify([...ALREADY]):""],["Nome do plano",pbCurName()],["Id do plano",pbCurId()]]},{cache:false});
+      setSync("Planilha sincronizada ✓ "+(label||""),false);
+    }catch(e){ setSync(errMsg(e,"Google Sheets")+" O plano ficou salvo no aparelho.",false); } };
+  const _pl=pullPlan; pullPlan=async function(){ await _pl.apply(this,arguments); try{ const mcp=await getMcp(); if(!mcp) return; const r=await mcp.callTool("Google Sheets","get_values",{spreadsheetId:SHEET_ID,range:"'Configuração'!B8:B9"},{cache:false}); const v=(r.payload&&r.payload.values)||[];
+      if(v[0]&&v[0][0]) LS.set("planName",v[0][0]); if(v[1]&&v[1][0]) LS.set("planId",v[1][0]); if(PLAN===PLAN0&&!v[1]){ LS.set("planName","Bíblia em 90 dias"); LS.set("planId","b90"); } pbNow(); }catch(e){} };
+  // "O que eu já li" passa a redistribuir o plano atual (qualquer plano), não só o de 90 dias
+  buildPlan=function(){ const keep=Math.max(0,Math.min(dayForToday(),ND())-1), kept=PLAN.slice(0,keep);
+    const units=[]; PLAN.slice(keep).forEach(d=>unitsOfSegs(d.s).forEach(([b,c])=>{ if(!ALREADY.has(b+"|"+c)) units.push([b,c,d.p]); }));
+    const all=[]; PLAN.forEach(d=>unitsOfSegs(d.s).forEach(u=>all.push(u))); const perDay0=all.reduce((s,u)=>s+W(u[0]),0)/ND(), totalW=units.reduce((s,u)=>s+W(u[0]),0);
+    let D=$("readMode").value==="pace"?Math.ceil(totalW/perDay0):Math.max(1,ND()-keep); D=Math.max(1,Math.min(D,units.length||1));
+    const days=pbDist(units,D,u=>W(u[0])); const gen=days.map(x=>({s:segsOfUnits(x.map(([b,c])=>[b,c])),p:[...new Set(x.map(u=>u[2]))].join(" / ")}));
+    return {plan:kept.concat(gen),keep,units:units.length,totalW,perDay:gen.length?units.length/gen.length:0}; };
+}
+// ---- entradas: ferramentas do plano, menu e início ----
+{ const g=document.querySelector('.tile[data-act="read"]'); if(g){ const t=document.createElement("button"); t.className="tile pbtile"; t.dataset.act="planb"; t.innerHTML='🧩<b>Montar meu plano</b><span></span>'; g.parentNode.insertBefore(t,g); }
+  const dr=document.querySelector('.ditem[data-act="read"]'); if(dr){ const d=document.createElement("button"); d.className="ditem"; d.dataset.act="planb"; d.innerHTML='<i>🧩</i><span><b>Montar meu plano</b><em id="dPlanB"></em></span>'; dr.parentNode.insertBefore(d,dr); }
+  const gr=$("gotoRead"); if(gr){ const b=document.createElement("button"); b.className="btn ghost"; b.id="gotoPB"; b.textContent="🧩 Montar outro plano (livros, ordem e dias)"; b.style.marginTop="6px"; gr.after(b); b.onclick=()=>{ $("settings").classList.remove("open"); pbOpen("tpl"); }; }
+  document.addEventListener("click",e=>{ const b=e.target.closest('[data-act="planb"]'); if(!b) return; e.stopPropagation(); e.preventDefault(); try{ closeDrawer(); }catch(_){} pbOpen("tpl"); },true);
+  pbNow(); }
+// ---- no tour ----
+function pbMockHTML(){ return `<div class="tvid" id="tv" data-k="plan"><div class="tvscr pbmk">
+  <div class="pbmk-h">🧩 Montar meu plano</div>
+  <div class="pbmk-a" id="pbmA"><div class="pbmk-t" id="pbmT1">📖 Bíblia em 90 dias</div><div class="pbmk-t" id="pbmT2">🕊 Evangelhos em 40 dias</div><div class="pbmk-t" id="pbmT3">🎶 Salmos em 30 dias</div><div class="pbmk-t">➕ Do zero</div></div>
+  <div class="pbmk-b" id="pbmB"><div class="pbmk-l"><span>Mateus</span><span>Marcos</span><span>Lucas</span><span>João</span><span class="nw" id="pbmNw">Salmos 1–40</span></div>
+    <div class="pbmk-add" id="pbmAdd">＋ Adicionar livros</div>
+    <div class="pbmk-s"><i id="pbmFill"></i><b id="pbmD">40 dias</b></div>
+    <div class="pbmk-bars" id="pbmBars">${Array.from({length:20},(_,i)=>`<i style="height:${40+((i*37)%50)}%"></i>`).join("")}</div>
+    <div class="pbmk-go" id="pbmGo">✓ Usar este plano</div></div>
+  <div class="pbmk-ok" id="pbmOk">Plano pronto ✓<small>Dia 1 é hoje</small></div>
+  <div class="tvcap" id="tvCap"></div></div><i class="tvf" id="tvF"></i></div>`; }
+function pbMockPlay(){ const V=document.querySelector("#tStep #tv[data-k=plan]"); if(!V) return; let on=true; const q=s=>V.querySelector(s), F=q("#tvF");
+  const at=(sel,dx=.5,dy=.5)=>{ const r=q(sel).getBoundingClientRect(), b=V.getBoundingClientRect(); F.style.left=(r.left-b.left+r.width*dx)+"px"; F.style.top=(r.top-b.top+r.height*dy)+"px"; F.classList.add("show"); };
+  const tap=()=>{ F.classList.remove("tap"); void F.offsetWidth; F.classList.add("tap"); };
+  const cap=t=>{ const c=q("#tvCap"); c.textContent=t; c.classList.toggle("show",!!t); };
+  const days=n=>{ q("#pbmD").textContent=n+" dias"; q("#pbmFill").style.width=Math.round(n/90*100)+"%"; q("#pbmBars").querySelectorAll("i").forEach((b,i)=>b.style.height=(30+((i*37+n)%55))+"%"); };
+  const S=[[500,()=>{ cap("Escolha um modelo pronto…"); at("#pbmT2"); }],[900,tap],[300,()=>{ V.classList.add("pbB"); cap("…e ajuste do seu jeito"); F.classList.remove("show"); days(40); }],
+    [1300,()=>{ at("#pbmAdd"); cap("Adicione livros ou capítulos"); }],[700,tap],[300,()=>{ q("#pbmNw").classList.add("in"); }],
+    [1100,()=>{ at("#pbmFill",1,.5); cap("Escolha em quantos dias"); }],[600,tap],...[45,50,55,60].map(n=>[260,()=>{ days(n); at("#pbmFill",1,.5); }]),
+    [900,()=>{ cap("A ordem e o tamanho de cada dia aparecem na hora"); F.classList.remove("show"); }],[1600,()=>{ at("#pbmGo"); cap("Pronto: é só usar"); }],[700,tap],
+    [300,()=>{ V.classList.add("pbOk"); F.classList.remove("show"); cap(""); }],[2200,null]];
+  const run=()=>{ V.classList.remove("pbB","pbOk"); q("#pbmNw").classList.remove("in"); days(40); cap(""); F.className="tvf"; let acc=0; S.forEach(([d,fn])=>{ acc+=d; TVT.push(setTimeout(()=>{ if(!on) return; if(fn) fn(); else run(); },acc)); }); };
+  TVSTOP.push(()=>{ on=false; }); setTimeout(run,250); }
+{ const k=TOUR.findIndex(f=>{ try{ return f().h==="Quando você começou?"; }catch(e){ return false; } });
+  TOUR.splice(k>=0?k+1:1,0,()=>({i:"🧩",h:"Monte o seu plano",p:"Não precisa ser em 90 dias. Escolha um modelo pronto (Bíblia em 1 ano, Novo Testamento, Evangelhos em 40 dias, Salmos…) ou monte do zero: adicione livros e capítulos, escolha a ordem (como montou, da Bíblia, cronológica ou AT e NT juntos) e em quantos dias. Se trocar de plano, o anterior fica guardado com o progresso em “Meus planos”.",
+    html:pbMockHTML()+`<div class="tact"><button class="btn ghost" id="tPB">🧩 Montar meu plano</button><span class="small">Plano atual: ${esc(pbCurName())}</span></div>`,
+    after:()=>{ pbMockPlay(); $("tPB").onclick=()=>pbOpen("tpl"); }})); }
 </script>
 </body>
 </html>
