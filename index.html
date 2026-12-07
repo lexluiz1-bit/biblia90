@@ -6218,9 +6218,9 @@ doSearch=async function(live){
     const tap=()=>{ F.classList.remove("tap"); void F.offsetWidth; F.classList.add("tap"); };
     const cap=t=>{ const c=q("#tvCap"); c.textContent=t; c.classList.toggle("show",!!t); };
     const R=h=>{ q("#sxR").innerHTML=h; q("#sxR").scrollTop=0; };
-    const type=(t,ms=95)=>{ const Q=q("#sxQ"); Q.textContent=""; q("#sxPh").style.display="none"; [...t].forEach((ch,i)=>TVT.push(setTimeout(()=>{ if(on) Q.textContent+=ch; },i*ms))); };
+    const type=(t,ms=95)=>{ const Q=q("#sxQ"); Q.textContent=""; q("#sxPh").style.display="none"; [...t].forEach((ch,i)=>TVT.push(setTimeout(()=>{ if(on) Q.textContent+=ch; },i*ms*1.4))); };
     const full=b=>q("#sxS").classList.toggle("full",b);
-    const openS=[[500,()=>{ cap("Toque na lupa, no alto da tela"); at("#sxL"); }],[700,tap],[250,()=>{ V.classList.add("sxon"); F.classList.remove("show"); cap(""); }]];
+    const openS=[[500,()=>{ cap("Toque na lupa, no alto da tela"); at("#sxL"); }],[1700,tap],[250,()=>{ V.classList.add("sxon"); F.classList.remove("show"); cap(""); }]];
     const goBtn=[[300,()=>at("#sxGo")],[550,tap]];
     const again=(c,t,ms,d=1500)=>[[d,()=>{ cap(c); R(""); full(false); F.classList.remove("show"); }],[500,()=>at("#sxF",.3)],[450,tap],[150,()=>type(t,ms)]];
     let S;
@@ -6245,7 +6245,7 @@ doSearch=async function(live){
       [1600,()=>{ cap("Ou só as avulsas, feitas no Estudo"); at("#sxSel"); }],[600,tap],[250,()=>{ q("#sxSel").textContent="Anotações avulsas (estudos)"; R(`<p class="sxsm">1 anotação · anotações avulsas.</p>`+noteCard("","Avulsa · meu estudo","Sem referência","perdão")); F.classList.remove("show"); }],[2200,null]];
     const run=()=>{ V.classList.remove("sxon","fron"); full(false); q("#sxQ").textContent=""; q("#sxPh").style.display=""; R(TEMAS); cap(""); F.className="tvf";
       q("#sxT1").classList.add("on"); q("#sxT2").classList.remove("on"); q("#sxOl").textContent="Tradução"; q("#sxSel").textContent="Todas as traduções"; q("#sxChk").style.display=""; fit();
-      let acc=0; S.forEach(([d,fn])=>{ acc+=d; TVT.push(setTimeout(()=>{ if(!on) return; if(fn) fn(); else run(); },acc)); }); };
+      let acc=0; S.forEach(([d,fn])=>{ acc+=Math.round(d*(d>=900?1.9:1.35)); TVT.push(setTimeout(()=>{ if(!on) return; if(fn) fn(); else run(); },acc)); }); };
     TVSTOP.push(()=>{ on=false; }); setTimeout(run,250); }
   const openSr=`<div class="tact"><button class="btn ghost" data-tsr="1"><svg class="mico" viewBox="0 0 24 24" style="display:inline-block;vertical-align:-3px;margin-right:4px;width:15px;height:15px"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>Abrir a busca</button></div>`;
   const wireSr=()=>{ document.querySelectorAll("#tStep [data-tsr]").forEach(b=>b.onclick=()=>{ endTour(); setTimeout(()=>$("openSearch").click(),250); }); };
