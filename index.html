@@ -679,6 +679,22 @@ body[data-tab=hoje] .t-plano,body[data-tab=hoje] .t-estudo,body[data-tab=plano] 
 html:not(.nomap) #autoBtn{bottom:calc(var(--tabh) + var(--ph) + 12px + 54px + env(safe-area-inset-bottom))!important}
 body.focus #toTop,body.focus #autoBtn,body.focus #focusBtn,body.focus #mapBtn,body.focus #legBtn{bottom:calc(var(--ph) + 12px + env(safe-area-inset-bottom))!important}
 body:not([data-tab=hoje]) #focusBtn,body:not([data-tab=hoje]) #autoBtn{display:none!important}
+.srtrn{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);margin:0 0 6px}.srtrn i{font-style:normal;font-weight:800;font-size:11px;color:#fff;background:var(--accent);border-radius:6px;padding:1px 6px}
+.sres .srtrn{margin-bottom:4px}
+
+#srOpts{margin:8px 0 4px}.sropt{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:2px 0 8px;font-size:13px}.sropt label{display:flex;align-items:center;gap:6px}.sropt select{max-width:210px}
+.srchk input{accent-color:var(--accent)}
+.srsec{display:flex;align-items:center;justify-content:space-between;margin:10px 0 4px;font-size:13px}
+.srtem button{background:color-mix(in srgb,var(--accent) 8%,var(--card))!important}
+.srtrs{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 6px}.srtrs button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:2px 9px;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer}.srtrs button.on{background:var(--accent);color:#fff;border-color:transparent}
+.srtg{font-size:11px;color:var(--accent);font-weight:700}.srk{font-size:12px;color:var(--accent)}
+.srdym{background:color-mix(in srgb,#e8b50c 14%,transparent);padding:6px 10px;border-radius:10px}
+.srthm{margin:4px 0}
+#frSheet .panel{max-width:680px}.frh{display:flex;align-items:center;gap:10px}.frh h3{flex:1;text-align:center;margin:0}.frh .pbtn{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;cursor:pointer}
+.frbar{margin:10px 0;align-items:center}.frbar select{max-width:220px}
+.frbody{font-family:var(--rfont,Georgia,serif);font-size:calc(var(--fs,19px) * .92);line-height:var(--rlh,1.65);max-height:58vh;overflow:auto;padding:4px 2px}
+.frbody p{margin:0 0 8px;padding:2px 6px;border-radius:8px;transition:background .3s}.frbody p.on{background:color-mix(in srgb,var(--accent) 14%,transparent)}.frbody sup{color:var(--accent);font-weight:700;font-family:-apple-system,sans-serif;font-size:.65em}
+
 #searchSheet .sinput{display:flex;gap:8px}#searchSheet .sinput input{flex:1;min-width:0}#searchSheet .sinput .btn{flex:0 0 auto}
 
 html body.pcol{--ph:52px!important}
@@ -4735,7 +4751,7 @@ if(typeof BIBLE!=="undefined"&&BIBLE) applyWM();
     Object.entries(NOTES||{}).forEach(([ref,n])=>{ if(n&&(n.note||n.hl||n.fav)) out.push({k:"v",ref,txt:n.note||"",extra:(n.fav?"versículo do dia ":"")+(n.hl?"destaque":""),t:n.t||""}); });
     let wm={}; try{ wm=JSON.parse(localStorage.getItem("b90_wmarks")||"{}"); }catch(e){}
     Object.values(wm).forEach(g=>{ if(!g||!g.parts||!g.parts.length) return; const a=g.parts[0].ref, z=g.parts[g.parts.length-1].ref; out.push({k:"m",ref:a===z?a:a+" – "+z.replace(/^.+ (\d+:)/,"$1"),go:a,txt:g.note||"",quote:g.txt||"",extra:legName(g.cor||"red"),t:g.t||""}); });
-    Object.entries(STUDY||{}).forEach(([k,s])=>{ if(!s) return; const txt=[s.res,s.ctx,s.cri,s.apl,s.per].filter(Boolean).join(" · "); if(txt) out.push({k:"s",ref:k,txt,t:s.t||""}); });
+    Object.entries((typeof STUDY!=="undefined"&&STUDY)||{}).forEach(([k,s])=>{ if(!s) return; const txt=[s.res,s.ctx,s.cri,s.apl,s.per].filter(Boolean).join(" · "); if(txt) out.push({k:"s",ref:k,txt,t:s.t||""}); });
     return out;
   }
   function hl(s,q){ const t=String(s||""); if(!q) return esc(t); const f=fold(t), i=f.indexOf(q); if(i<0) return esc(t.length>140?t.slice(0,140)+"…":t);
@@ -5921,6 +5937,145 @@ function doSearch(live){
   const h=document.querySelector("#searchSheet h3"); if(h&&!$("srTip")) h.insertAdjacentHTML("afterend",'<p class="small" id="srTip">Busque palavras (todas precisam aparecer no versículo; use "aspas" para a frase exata) ou vá direto a um trecho: <b>Jo 1,2</b>, <b>João 1:2</b>, <b>1Cor 13,4-7</b>, <b>Sl 23</b>, <b>Mt 5,3-12; Lc 6,20</b>.</p>');
   // jumpTo também aceita versículo como número
   const _jt=jumpTo; jumpTo=function(b,c,v){ return _jt(b,c,v!=null?String(v):v); };
+}
+// ---------- busca 2: traduções (lista suspensa, "Todas" por padrão), anotações, temas, histórico, busca aproximada e leitura avulsa ----------
+const SR={tr:LS.get("srTr","all"), where:"bib", approx:LS.get("srApprox",true), fold:{}, vocab:null};
+const SR_TEMAS={"Ansiedade":"Mt 6,25-34; Fl 4,6-7; 1Pd 5,7; Jo 14,27","Esperança":"Rm 15,13; Jr 29,11; Lm 3,22-24; Rm 8,28","Perdão":"Mt 6,14-15; Ef 4,32; Cl 3,13; Mt 18,21-22","Medo":"Is 41,10; Js 1,9; 2Tm 1,7; Jo 14,27",
+  "Amor":"1Cor 13,4-7; 1Jo 4,7-8; Jo 15,12-13; Jo 3,16","Fé":"Hb 11,1; Mc 9,23; Mt 17,20; Rm 10,17","Força":"Fl 4,13; Is 40,29-31; 2Cor 12,9-10; Ef 6,10","Consolo e luto":"Mt 5,4; 2Cor 1,3-4; Jo 11,25-26; Ap 21,4",
+  "Gratidão":"1Ts 5,18; Cl 3,15-17; Ef 5,20","Sabedoria":"Tg 1,5; Pr 3,5-6; Pr 9,10","Família":"Js 24,15; Ef 6,1-4; Cl 3,18-21","Oração":"Mt 6,9-13; Lc 11,9-10; Mc 11,24; 1Ts 5,17"};
+const srTrList=()=>trAll().filter(t=>t.id==="am"||true);
+function srTrIds(){ return SR.tr==="all"?srTrList().map(t=>t.id):[SR.tr]; }
+async function srEnsure(ids,prog){ const need=ids.filter(id=>id!=="am"); let k=0;
+  for(const id of need){ const t=trInfo(id); prog&&prog(`Carregando ${t.a||t.n}… (${++k} de ${need.length})`);
+    try{ if(t.u) await trLoad(id,[]); else { const miss=CATH.filter(b=>BIBLE[b]&&!trHas(id,b)); for(let i=0;i<miss.length;i+=12) await trLoad(id,miss.slice(i,i+12)); } }catch(e){} } }
+function srFolded(id){ if(SR.fold[id]) return SR.fold[id]; const out=[];
+  for(const b of CATH){ const am=BIBLE[b]; if(!am) continue; const bk=id==="am"?am:trBook(id,b,am); if(!bk) continue;
+    for(const c of Object.keys(bk).map(Number).sort((x,y)=>x-y)) for(const [v,t] of bk[c]||[]){ if(!t) continue; out.push([b,c,v,fold(t),t]); } }
+  if(id==="am"||out.length) SR.fold[id]=out; return out; }
+function srVocab(){ if(SR.vocab) return SR.vocab; const m=new Map(); srFolded("am").forEach(r=>r[3].split(/[^a-z0-9]+/).forEach(w=>{ if(w.length>2) m.set(w,(m.get(w)||0)+1); })); return SR.vocab=m; }
+function srLev(a,b,max){ if(Math.abs(a.length-b.length)>max) return max+1; const p=Array.from({length:b.length+1},(_,i)=>i);
+  for(let i=1;i<=a.length;i++){ let prev=p[0]; p[0]=i; let mn=p[0]; for(let j=1;j<=b.length;j++){ const t=p[j]; p[j]=Math.min(p[j]+1,p[j-1]+1,prev+(a[i-1]===b[j-1]?0:1)); prev=t; if(p[j]<mn) mn=p[j]; } if(mn>max) return max+1; } return p[b.length]; }
+function srSuggest(w){ const V=srVocab(); if(V.has(w)||[...V.keys()].some(k=>k.startsWith(w))) return null; const max=w.length>=7?2:1; let best=null,bd=9,bc=0;
+  for(const [k,c] of V){ if(k[0]!==w[0]) continue; const d=srLev(w,k,max); if(d<=max&&(d<bd||(d===bd&&c>bc))){ best=k; bd=d; bc=c; } } return best; }
+const srStem=w=>w.length>=6?w.slice(0,w.length-Math.min(3,Math.floor(w.length/4))):w;
+function srHistAdd(q){ q=q.trim(); if(!q) return; const h=LS.get("srHist",[]).filter(x=>x.toLowerCase()!==q.toLowerCase()); h.unshift(q); LS.set("srHist",h.slice(0,12)); }
+function srTrName(id){ const t=trInfo(id); return t.a||t.n; }
+// ---- leitura avulsa (qualquer capítulo, com áudio) ----
+const FR={b:null,c:1,v:null,tr:"am",spk:false};
+function frOpen(b,c,v){ FR.b=b; FR.c=c; FR.v=v!=null?String(v):null; FR.tr=SR.tr==="all"?"am":SR.tr; let s=$("frSheet");
+  if(!s){ s=document.createElement("div"); s.className="sheet"; s.id="frSheet"; s.innerHTML=`<div class="panel"><div class="frh"><button class="pbtn" id="frPrev" aria-label="Capítulo anterior">‹</button><h3 id="frT"></h3><button class="pbtn" id="frNext" aria-label="Próximo capítulo">›</button></div>
+    <div class="row frbar"><select class="lk" id="frTr"></select><button class="btn ghost sm" id="frSpk">🔊 Ouvir</button><button class="btn ghost sm" id="frGo">📖 No plano</button></div><div id="frBody" class="frbody"></div><div class="row"><button class="btn ghost" id="frClose">Fechar</button></div></div>`;
+    document.body.appendChild(s); s.addEventListener("click",e=>{ if(e.target===s) frClose(); });
+    $("frClose").onclick=frClose; $("frPrev").onclick=()=>frStep(-1); $("frNext").onclick=()=>frStep(1);
+    $("frTr").onchange=async e=>{ FR.tr=e.target.value; await srEnsure([FR.tr]); frDraw(); };
+    $("frSpk").onclick=()=>{ if(FR.spk) frStop(); else frSpeak(); };
+    $("frGo").onclick=()=>{ const d=chDay(FR.b,FR.c); if(!d) return; frClose(); $("searchSheet").classList.remove("open"); jumpTo(FR.b,FR.c,FR.v); }; }
+  $("frTr").innerHTML=trAll().map(t=>`<option value="${esc(t.id)}" ${t.id===FR.tr?"selected":""}>${esc(t.n)}</option>`).join("");
+  srEnsure([FR.tr]).then(()=>{ frDraw(); openSheet("frSheet"); }); }
+function frStep(d){ frStop(); const L=chList(FR.b), i=L.indexOf(FR.c)+d; if(i>=0&&i<L.length){ FR.c=L[i]; FR.v=null; frDraw(); return; }
+  const bi=CATH.indexOf(FR.b)+d; if(bi<0||bi>=CATH.length) return; FR.b=CATH[bi]; const L2=chList(FR.b); FR.c=d>0?L2[0]:L2[L2.length-1]; FR.v=null; frDraw(); }
+function frVerses(){ const am=BIBLE&&BIBLE[FR.b]; if(!am) return []; const bk=FR.tr==="am"?am:trBook(FR.tr,FR.b,am); return (bk&&bk[FR.c])||[]; }
+function frDraw(){ const vs=frVerses(), d=chDay(FR.b,FR.c); $("frT").textContent=`${NAME[FR.b]} ${FR.c}`; $("frGo").style.display=d?"":"none"; $("frGo").textContent=`📖 Dia ${d||""} do plano`;
+  $("frBody").innerHTML=vs.length?vs.map(([vn,vt])=>`<p data-v="${esc(vn)}" class="${FR.v!=null&&String(vn)===FR.v?"on":""}">${vn!==""&&vn!=null?`<sup>${esc(vn)}</sup> `:""}${esc(vt)}</p>`).join(""):'<p class="small">Esta tradução não tem este capítulo.</p>';
+  const on=$("frBody").querySelector("p.on"); if(on) setTimeout(()=>on.scrollIntoView({block:"center"}),60); else $("frBody").scrollTop=0; }
+function frSpeak(){ if(!window.speechSynthesis){ toast("Este aparelho não tem voz para ler"); return; } frStop(); FR.spk=true; $("frSpk").textContent="⏹ Parar";
+  try{ if(typeof stopSpeech==="function") stopSpeech(); }catch(e){}
+  const ps=[...$("frBody").querySelectorAll("p[data-v]")]; let i=Math.max(0,ps.findIndex(p=>p.classList.contains("on")));
+  const vo=speechSynthesis.getVoices().find(v=>/^pt(-|_)BR/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^pt/i.test(v.lang));
+  const next=()=>{ if(!FR.spk||i>=ps.length){ frStop(); return; } ps.forEach(p=>p.classList.remove("on")); const p=ps[i]; p.classList.add("on"); p.scrollIntoView({block:"center",behavior:"smooth"});
+    const u=new SpeechSynthesisUtterance(p.textContent.replace(/^\s*\d+\s*/,"")); u.lang="pt-BR"; if(vo) u.voice=vo; u.rate=Math.min(2,Math.max(.6,state.rate||1)); u.onend=()=>{ i++; next(); }; u.onerror=()=>frStop(); speechSynthesis.speak(u); };
+  next(); }
+function frStop(){ FR.spk=false; try{ speechSynthesis.cancel(); }catch(e){} const b=$("frSpk"); if(b) b.textContent="🔊 Ouvir"; }
+function frClose(){ frStop(); $("frSheet").classList.remove("open"); }
+// ---- interface da busca ----
+function srOpts(){ let o=$("srOpts"); if(!o){ o=document.createElement("div"); o.id="srOpts"; $("searchRes").before(o); }
+  o.innerHTML=`<div class="pbtabs srwhere"><button data-w="bib" class="${SR.where==="bib"?"on":""}">📖 Na Bíblia</button><button data-w="mine" class="${SR.where==="mine"?"on":""}">✎ Nas minhas anotações</button></div>
+   ${SR.where==="bib"?`<div class="sropt"><label>Tradução <select class="lk" id="srTr"><option value="all">Todas as traduções</option>${trAll().map(t=>`<option value="${esc(t.id)}" ${SR.tr===t.id?"selected":""}>${esc(t.n)}</option>`).join("")}</select></label>
+   <label class="srchk"><input type="checkbox" id="srAp" ${SR.approx?"checked":""}> Busca aproximada</label></div>`:""}`;
+  if(SR.tr==="all"){ const s=o.querySelector("#srTr"); if(s) s.value="all"; }
+  o.querySelectorAll(".srwhere button").forEach(b=>b.onclick=()=>{ SR.where=b.dataset.w; srOpts(); doSearch(); });
+  const st=o.querySelector("#srTr"); if(st) st.onchange=()=>{ SR.tr=st.value; LS.set("srTr",SR.tr); doSearch(); };
+  const ap=o.querySelector("#srAp"); if(ap) ap.onchange=()=>{ SR.approx=ap.checked; LS.set("srApprox",SR.approx); doSearch(); }; }
+function srHome(box){ const h=LS.get("srHist",[]);
+  box.innerHTML=(h.length?`<div class="srsec"><b>Buscas recentes</b><button class="lnk" id="srHc">limpar</button></div><div class="srsug">${h.map(q=>`<button data-q="${esc(q)}">🕘 ${esc(q)}</button>`).join("")}</div>`:"")
+    +`<div class="srsec"><b>Temas</b></div><div class="srsug srtem">${Object.keys(SR_TEMAS).map(t=>`<button data-t="${esc(t)}">${esc(t)}</button>`).join("")}</div>`;
+  box.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{ $("searchIn").value=b.dataset.q; doSearch(); });
+  box.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{ $("searchIn").value=SR_TEMAS[b.dataset.t]; SR.theme=b.dataset.t; doSearch(); });
+  const hc=$("srHc"); if(hc) hc.onclick=()=>{ LS.set("srHist",[]); srHome(box); }; }
+function srRefCards(refs,box){
+  if(SR.theme){ box.insertAdjacentHTML("beforeend",`<p class="small srthm">Tema <b>${esc(SR.theme)}</b> · ${refs.length} trechos</p>`); }
+  const ids=SR.tr==="all"?trAll().map(t=>t.id):[SR.tr];
+  const jobs=[]; refs.forEach(r=>ids.forEach(id=>jobs.push([r,id])));
+  srEnsure(ids).then(()=>jobs.forEach(([r,id])=>{ const card=document.createElement("div"); card.className="srref"+(ids.length>1?" srone":""); let cur=id;
+    const render=()=>{ const am=BIBLE[r.b]; const bk=cur==="am"?am:(am&&trBook(cur,r.b,am)); const vs=[]; if(bk) for(let c=r.c;c<=r.c2;c++) (bk[c]||[]).forEach(([vn,vt])=>{ const n=parseInt(vn,10); if(r.v1==null||((c>r.c||n>=r.v1)&&(c<r.c2||n<=r.v2))) vs.push([c,vn,vt]); });
+      const d=chDay(r.b,r.c), many=r.v1==null&&vs.length>4, show=many?vs.slice(0,4):vs.slice(0,40);
+      card.innerHTML=`<div class="srh"><b>${esc(srRefTxt(r))}</b><span>${d?`dia ${d} do plano`:"fora do seu plano"}</span></div>
+        <div class="srtrn"><i>${esc(srTrName(cur))}</i>${esc(trInfo(cur).n)}</div>
+        <div class="srtx">${show.length?show.map(([c,vn,vt])=>`<p><sup>${r.c2!==r.c?c+",":""}${esc(vn)}</sup> ${esc(vt)}</p>`).join(""):'<p class="small">Não encontrei esse trecho nesta tradução.</p>'}${many?`<p class="small">… e mais ${vs.length-4} versículos neste capítulo.</p>`:vs.length>40?`<p class="small">… mostrando 40 de ${vs.length}.</p>`:""}</div>
+        <div class="row srbt"><button class="btn sm" data-a="rd">📖 Ler o capítulo</button>${d?'<button class="btn ghost sm" data-a="go">Ir para o dia '+d+'</button>':""}<button class="btn ghost sm" data-a="cp">📋 Copiar</button></div>`;
+      card.querySelector('[data-a="rd"]').onclick=()=>{ frOpen(r.b,r.c,r.v1); setTimeout(()=>{ if($("frTr")){ FR.tr=cur; $("frTr").value=cur; srEnsure([cur]).then(frDraw); } },50); };
+      const go=card.querySelector('[data-a="go"]'); if(go) go.onclick=()=>{ $("searchSheet").classList.remove("open"); jumpTo(r.b,r.c,r.v1!=null?(vs.find(x=>x[0]===r.c)||vs[0]||[0,r.v1])[1]:null); };
+      card.querySelector('[data-a="cp"]').onclick=async()=>{ const t=show.map(x=>x[2]).join(" ")+` (${srRefTxt(r)}${cur!=="am"?" · "+srTrName(cur):""})`; try{ await navigator.clipboard.writeText(t); toast("Copiado ✓"); }catch(e){ toast("Não consegui copiar"); } };
+      if(r.b==="Sl"&&r.c>=11&&r.c<=147&&r.c===r.c2&&cur==="am"){ const alt=document.createElement("p"); alt.className="small sralt"; alt.innerHTML=`A Ave Maria numera os Salmos como a Vulgata. Procurando o salmo que em outras Bíblias é o <b>${r.c}</b>? Aqui ele é o <button class="lnk">Sl ${r.c-1}${r.v1!=null?","+r.v1:""} ›</button>`;
+        alt.querySelector("button").onclick=()=>{ $("searchIn").value=`Sl ${r.c-1}${r.v1!=null?","+r.v1+(r.v2!==r.v1?"-"+r.v2:""):""}`; doSearch(); }; card.appendChild(alt); } };
+    render(); box.appendChild(card); })); }
+function srMine(qv,box){ const f=fold(qv); if(f.length<2){ box.innerHTML='<p class="small">Digite uma palavra para procurar nas suas notas, marcações e estudos.</p>'; return; }
+  const out=[], hit=s=>s&&fold(s).includes(f);
+  Object.entries((typeof NOTES!=="undefined"&&NOTES)||{}).forEach(([ref,n])=>{ if(hit(n.note)) out.push({k:"Nota",ref,t:n.note}); });
+  let WMx={}; try{ WMx=JSON.parse(localStorage.getItem("b90_wmarks")||"{}"); }catch(e){} Object.values(WMx).forEach(g=>{ if(hit(g.note)||hit(g.txt)) out.push({k:"Marcação"+(typeof legOf==="function"?" · "+legOf(g.cor||"red"):""),ref:(g.parts&&g.parts[0]&&g.parts[0].ref)||"",t:(g.note?g.note+" — ":"")+"“"+(g.txt||"")+"”"}); });
+  Object.entries((typeof STUDY!=="undefined"&&STUDY)||{}).forEach(([ch,s])=>{ const t=["res","ctx","cri","apl","per"].map(k=>s[k]).filter(Boolean).join(" · "); if(hit(t)) out.push({k:"Estudo do capítulo",ref:ch,t}); });
+  LS.get("studies2",[]).forEach(s=>{ if(hit(s.title)||hit(s.body)) out.push({k:"Meu estudo",ref:"",t:(s.title?s.title+": ":"")+(s.body||"")}); });
+  box.innerHTML=`<p class="small">${out.length?`${out.length} resultado${out.length>1?"s":""} nas suas anotações.`:"Nada encontrado nas suas anotações."}</p>`;
+  out.slice(0,200).forEach(o=>{ const it=document.createElement("button"); it.className="sres"; const i=fold(o.t).indexOf(f), a=Math.max(0,i-50), z=Math.min(o.t.length,i+f.length+90);
+    it.innerHTML=`<b>${esc(o.ref||"Sem referência")}</b> · <span class="srk">${esc(o.k)}</span><br><span>${a>0?"…":""}${esc(o.t.slice(a,i))}<mark>${esc(o.t.slice(i,i+f.length))}</mark>${esc(o.t.slice(i+f.length,z))}${z<o.t.length?"…":""}</span>`;
+    it.onclick=()=>{ const r=o.ref&&srParseRefs(o.ref.replace(":",",")); if(r&&r[0]) frOpen(r[0].b,r[0].c,r[0].v1); else it.querySelector("span:last-child").textContent=o.t; };
+    box.appendChild(it); }); }
+doSearch=async function(live){
+  const qv=$("searchIn").value.trim(), box=$("searchRes"), seq=SR.seq=(SR.seq||0)+1; srOpts();
+  if(!BIBLE){ box.innerHTML='<p class="small">Carregue a Bíblia primeiro.</p>'; return; }
+  if(!qv){ SR.theme=null; srHome(box); return; }
+  if(SR.where==="mine"){ srMine(qv,box); if(!live) srHistAdd(qv); return; }
+  const refs=srParseRefs(qv); box.innerHTML="";
+  if(refs){ if(!Object.values(SR_TEMAS).includes(qv)) SR.theme=null; srRefCards(refs,box); if(!live) srHistAdd(qv); return; }
+  SR.theme=null;
+  const sg=srBookSugg(qv);
+  if(sg.length&&qv.length<=14){ const s=document.createElement("div"); s.className="srsug"; s.innerHTML=`<p class="small">Livros: toque e digite o capítulo (ex.: <b>${esc(NAME[sg[0]])} 1,2</b>)</p>`+sg.map(b=>`<button data-b="${b}">${esc(NAME[b])}</button>`).join("");
+    s.querySelectorAll("button").forEach(x=>x.onclick=()=>{ const i=$("searchIn"); i.value=NAME[x.dataset.b]+" "; i.focus(); doSearch(true); }); box.appendChild(s); }
+  if(live){ if(!sg.length&&qv.length>=3) box.insertAdjacentHTML("beforeend",'<p class="small">Toque em Buscar (ou Enter) para procurar no texto.</p>'); return; }
+  if(qv.length<3){ return; }
+  srHistAdd(qv);
+  const phrases=[...qv.matchAll(/"([^"]+)"/g)].map(x=>fold(x[1]).trim()).filter(Boolean), rest=qv.replace(/"[^"]*"/g," ");
+  const words0=fold(rest).split(/[^a-z0-9]+/).filter(w=>w.length>=2), words=SR.approx?words0.map(srStem):words0, terms=[...phrases,...words];
+  if(!terms.length) return;
+  const ids=srTrIds(); const st=document.createElement("p"); st.className="small"; st.textContent="Procurando…"; box.appendChild(st);
+  if(ids.some(id=>id!=="am")) await srEnsure(ids,t=>{ st.textContent=t; });
+  if(seq!==SR.seq) return;
+  const map=new Map(), per={};
+  const all=[]; ids.forEach((id,ti)=>{ srFolded(id).forEach(([b,c,v,ft,t])=>{ if(!terms.every(w=>ft.includes(w))) return; const k=b+"|"+c+"|"+v; if(!map.has(k)){ map.set(k,1); per[b]=(per[b]||0)+1; } all.push({b,c,v,t,id,ti}); }); });
+  let hits=all.sort((x,y)=>CATH.indexOf(x.b)-CATH.indexOf(y.b)||x.c-y.c||parseInt(x.v,10)-parseInt(y.v,10)||x.ti-y.ti);
+  if(SRF&&!per[SRF]) SRF=null; const shown=SRF?hits.filter(h=>h.b===SRF):hits;
+  box.innerHTML="";
+  let sugg=""; if(SR.approx||!hits.length){ const fixes=words0.map(w=>[w,w.length>=4?srSuggest(w):null]).filter(x=>x[1]); if(fixes.length){ const nq=fixes.reduce((q,[a,b])=>fold(q).replace(a,b),fold(qv)); sugg=`<p class="small srdym">Você quis dizer <button class="lnk" data-q="${esc(nq)}">${esc(nq)}</button>?</p>`; } }
+  const head=document.createElement("div"); head.className="srhead";
+  head.innerHTML=sugg+`<p class="small">${hits.length?`${map.size} versículo${map.size>1?"s":""}${ids.length>1?` · ${hits.length} resultados em ${ids.length} traduções (um cartão para cada tradução)`:` na ${esc(srTrName(ids[0]))}`}${SR.approx?" · busca aproximada":""}${phrases.length?" · frase exata entre aspas":""}.`:"Nada encontrado. Tente outra palavra, a busca aproximada ou uma referência como Jo 1,2."}</p>`
+    +(Object.keys(per).length>1?`<div class="srbk"><button data-b="" class="${SRF?"":"on"}">Todos</button>${CATH.filter(b=>per[b]).map(b=>`<button data-b="${b}" class="${SRF===b?"on":""}">${esc(b)} <i>${per[b]}</i></button>`).join("")}</div>`:"");
+  head.querySelectorAll(".srbk button").forEach(x=>x.onclick=()=>{ SRF=x.dataset.b||null; doSearch(); });
+  const dy=head.querySelector(".srdym button"); if(dy) dy.onclick=()=>{ $("searchIn").value=dy.dataset.q; doSearch(); };
+  box.appendChild(head);
+  const hl=t=>{ const ft=fold(t); const marks=[]; terms.forEach(w=>{ let i=ft.indexOf(w); while(i>=0){ let z=i+w.length; while(SR.approx&&z<ft.length&&/[a-z]/.test(ft[z])) z++; marks.push([i,z]); i=ft.indexOf(w,z); } });
+    marks.sort((a,b)=>a[0]-b[0]); let o="", p=0; marks.forEach(([a,z])=>{ if(a<p) return; o+=esc(t.slice(p,a))+"<mark>"+esc(t.slice(a,z))+"</mark>"; p=z; }); return o+esc(t.slice(p)); };
+  let lim=120; const list=document.createElement("div");
+  const draw=()=>{ list.innerHTML=""; const frag=document.createDocumentFragment();
+    shown.slice(0,lim).forEach(h=>{ const it=document.createElement("button"); it.className="sres"; const d=chDay(h.b,h.c);
+      it.innerHTML=`<span class="srtrn"><i>${esc(srTrName(h.id))}</i>${esc(trInfo(h.id).n)}</span><b>${esc(NAME[h.b])} ${h.c}${h.v?","+esc(h.v):""}</b> · ${d?"dia "+d:"fora do plano"}<br><span>${hl(h.t)}</span>`;
+      it.onclick=()=>{ frOpen(h.b,h.c,h.v); setTimeout(()=>{ if($("frTr")){ FR.tr=h.id; $("frTr").value=h.id; srEnsure([h.id]).then(frDraw); } },50); }; frag.appendChild(it); });
+    list.appendChild(frag);
+    if(shown.length>lim){ const m=document.createElement("button"); m.className="btn ghost sm"; m.textContent=`Mostrar mais (${shown.length-lim})`; m.onclick=()=>{ lim+=120; draw(); }; list.appendChild(m); } };
+  draw(); box.appendChild(list);
+};
+{ $("searchGo").onclick=()=>doSearch(); $("searchIn").onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); doSearch(); } };
+  const _os=$("openSearch").onclick; $("openSearch").onclick=()=>{ _os&&_os(); setTimeout(()=>{ if(!$("searchIn").value.trim()) doSearch(); },60); };
+  const tip=$("srTip"); if(tip) tip.innerHTML='Busque palavras ou vá direto a um trecho: <b>Jo 1,2</b>, <b>João 1:2</b>, <b>1Cor 13,4-7</b>, <b>Sl 23</b>. Use "aspas" para a frase exata.';
 }
 </script>
 </body>
