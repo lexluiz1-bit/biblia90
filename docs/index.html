@@ -6087,23 +6087,29 @@ function srHome(box){ const h=LS.get("srHist",[]);
   box.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{ $("searchIn").value=b.dataset.q; doSearch(); });
   box.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{ $("searchIn").value=SR_TEMAS[b.dataset.t]; SR.theme=b.dataset.t; doSearch(); });
   const hc=$("srHc"); if(hc) hc.onclick=()=>{ LS.set("srHist",[]); srHome(box); }; }
-function srRefCards(refs,box){
+// Salmos: mostra as duas numerações (Ave Maria/Vulgata e hebraica, a das Bíblias evangélicas e da maioria das modernas)
+const SR_HEB2AM=(()=>{ const m={}; Object.entries(TR_PS).forEach(([am,hs])=>hs.forEach(h=>{ if(!(h in m)) m[h]=+am; })); return m; })();
+function srPsDual(refs){ const out=[]; refs.forEach(r=>{ if(r.b!=="Sl"||r.c!==r.c2||r.lbl){ out.push(r); return; } const am=SR_HEB2AM[r.c]||r.c;
+    if(am===r.c){ out.push(r); return; } const vv=r.v1!=null?","+r.v1+(r.v2!==r.v1?"-"+r.v2:""):"";
+    out.push(Object.assign({},r,{lbl:`Salmos ${r.c}${vv} · numeração da Ave Maria`,dual:1}));
+    out.push(Object.assign({},r,{c:am,c2:am,lbl:`Salmos ${r.c}${vv} · numeração hebraica (na Ave Maria é o ${am})`,dual:2})); }); return out; }
+function srRefCards(refs,box){ refs=srPsDual(refs);
   if(SR.theme){ box.insertAdjacentHTML("beforeend",`<p class="small srthm">Tema <b>${esc(SR.theme)}</b> · ${refs.length} trechos</p>`); }
   const ids=srTrIds();
   const jobs=[]; refs.forEach(r=>ids.forEach(id=>jobs.push([r,id])));
-  srEnsure(ids).then(()=>jobs.forEach(([r,id])=>{ const card=document.createElement("div"); card.className="srref"+(ids.length>1?" srone":""); let cur=id;
+  const sq=SR.seq; srEnsure(ids).then(()=>{ if(sq!==SR.seq) return; jobs.forEach(([r,id])=>{ const card=document.createElement("div"); card.className="srref"+(ids.length>1?" srone":""); let cur=id;
     const render=()=>{ const am=SRB()[r.b]; const bk=cur==="am"?am:(am&&trBook(cur,r.b,am)); const vs=[]; if(bk) for(let c=r.c;c<=r.c2;c++) (bk[c]||[]).forEach(([vn,vt])=>{ const n=parseInt(vn,10); if(r.v1==null||((c>r.c||n>=r.v1)&&(c<r.c2||n<=r.v2))) vs.push([c,vn,vt]); });
       const d=chDay(r.b,r.c), many=r.v1==null&&vs.length>4, show=many?vs.slice(0,4):vs.slice(0,40);
-      card.innerHTML=`<div class="srh"><b>${esc(srRefTxt(r))}</b><span>${d?`dia ${d} do plano`:"fora do seu plano"}</span></div>
+      card.innerHTML=`<div class="srh"><b>${esc(r.lbl||srRefTxt(r))}</b><span>${d?`dia ${d} do plano`:"fora do seu plano"}</span></div>
         <div class="srtrn"><i>${esc(srTrName(cur))}</i>${esc(trInfo(cur).n)}</div>
         <div class="srtx">${show.length?show.map(([c,vn,vt])=>`<p><sup>${r.c2!==r.c?c+",":""}${esc(vn)}</sup> ${esc(vt)}</p>`).join(""):'<p class="small">Não encontrei esse trecho nesta tradução.</p>'}${many?`<p class="small">… e mais ${vs.length-4} versículos neste capítulo.</p>`:vs.length>40?`<p class="small">… mostrando 40 de ${vs.length}.</p>`:""}</div>
         <div class="row srbt"><button class="btn sm" data-a="rd">📖 Ler o capítulo</button>${d?'<button class="btn ghost sm" data-a="go">Ir para o dia '+d+'</button>':""}<button class="btn ghost sm" data-a="cp">📋 Copiar</button></div>`;
       card.querySelector('[data-a="rd"]').onclick=()=>{ frOpen(r.b,r.c,r.v1); setTimeout(()=>{ if($("frTr")){ FR.tr=cur; $("frTr").value=cur; srEnsure([cur]).then(frDraw); } },50); };
       const go=card.querySelector('[data-a="go"]'); if(go) go.onclick=()=>{ $("searchSheet").classList.remove("open"); jumpTo(r.b,r.c,r.v1!=null?(vs.find(x=>x[0]===r.c)||vs[0]||[0,r.v1])[1]:null); };
       card.querySelector('[data-a="cp"]').onclick=async()=>{ const t=show.map(x=>x[2]).join(" ")+` (${srRefTxt(r)}${cur!=="am"?" · "+srTrName(cur):""})`; try{ await navigator.clipboard.writeText(t); toast("Copiado ✓"); }catch(e){ toast("Não consegui copiar"); } };
-      if(r.b==="Sl"&&r.c>=11&&r.c<=147&&r.c===r.c2&&cur==="am"){ const alt=document.createElement("p"); alt.className="small sralt"; alt.innerHTML=`A Ave Maria numera os Salmos como a Vulgata. Procurando o salmo que em outras Bíblias é o <b>${r.c}</b>? Aqui ele é o <button class="lnk">Sl ${r.c-1}${r.v1!=null?","+r.v1:""} ›</button>`;
+      if(!r.dual&&r.b==="Sl"&&r.c>=11&&r.c<=147&&r.c===r.c2&&cur==="am"){ const alt=document.createElement("p"); alt.className="small sralt"; alt.innerHTML=`A Ave Maria numera os Salmos como a Vulgata. Procurando o salmo que em outras Bíblias é o <b>${r.c}</b>? Aqui ele é o <button class="lnk">Sl ${r.c-1}${r.v1!=null?","+r.v1:""} ›</button>`;
         alt.querySelector("button").onclick=()=>{ $("searchIn").value=`Sl ${r.c-1}${r.v1!=null?","+r.v1+(r.v2!==r.v1?"-"+r.v2:""):""}`; doSearch(); }; card.appendChild(alt); } };
-    render(); box.appendChild(card); })); }
+    render(); box.appendChild(card); }); }); }
 function srLegs(){ let l=LS.get("legend2",null); if(!Array.isArray(l)||!l.length){ const old=LS.get("legend",{})||{}; l=[["red","#d0392b"],["blue","#2c6fb7"],["green","#2f8a4a"],["purple","#8a4fc0"],["orange","#e08a1e"]].map(([id,hex])=>({id,hex,name:old[id]||id})); } return l; }
 function srMine(qv,box){ const f=fold(qv), L=srLegs(), lname=id=>{ const x=L.find(y=>y.id===id); return x?x.name:"(cor excluída)"; }, lhex=id=>{ const x=L.find(y=>y.id===id); return x?x.hex:"#9a9a9a"; };
   const flt=SR.leg||"all";
