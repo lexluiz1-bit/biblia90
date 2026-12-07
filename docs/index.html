@@ -5859,13 +5859,14 @@ function pbMockPlay(){ const V=document.querySelector("#tStep #tv[data-k=plan]")
     try{ const ti=["plano","hoje","estudo"].indexOf(TAB); svg.querySelectorAll(".dtx").forEach(t=>t.classList.toggle("on",+t.dataset.v===(ti<0?1:ti))); }catch(e){}
     const g=$("dCenter"); g.addEventListener("click",e=>{ e.stopPropagation(); dialSet(!document.body.classList.contains("dialbig")); });
     g.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); g.dispatchEvent(new Event("click")); } });
-    dialSet(LS.get("dialBig",false),true);
+    if(!LS.get("dialDef2",false)){ LS.set("dialBig",true); LS.set("dialDef2",true); }
+    dialSet(LS.get("dialBig",true),true);
     try{ if(typeof PK!=="undefined"&&PK&&!PK.includes("dialBig")) PK.push("dialBig"); }catch(e){}
   }
   // Preferências › Botões
   const bc=$("pfBc"); const fld=bc&&bc.closest(".field");
   if(fld){ const f=document.createElement("div"); f.className="field"; f.innerHTML=`<label>Roda do player (Plano · Hoje · Estudo)</label><div class="pbseg pfdial"><button type="button" data-v="0">◡ Reduzida</button><button type="button" data-v="1">◠ Ampliada (se ajusta à tela)</button></div><p class="small" style="margin:6px 0 0">Também dá para trocar tocando no centro da roda.</p>`;
-    fld.after(f); f.querySelectorAll("button").forEach(b=>b.onclick=()=>dialSet(b.dataset.v==="1",true)); dialSet(LS.get("dialBig",false),true); }
+    fld.after(f); f.querySelectorAll("button").forEach(b=>b.onclick=()=>dialSet(b.dataset.v==="1",true)); dialSet(LS.get("dialBig",true),true); }
   // tour: dica no final
   try{ const k=TOUR.findIndex(f=>{ try{ return f().h==="Tudo pronto!"; }catch(e){ return false; } }); if(k>=0){ const f0=TOUR[k]; TOUR[k]=()=>{ const s=f0(); s.p=s.p.replace("Na roda do player você troca entre Plano, Hoje e Estudo.","Na roda do player você troca entre Plano, Hoje e Estudo (toque no centro dela para ampliar ou reduzir)."); return s; }; } }catch(e){}
 }
