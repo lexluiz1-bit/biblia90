@@ -679,32 +679,56 @@ body[data-tab=hoje] .t-plano,body[data-tab=hoje] .t-estudo,body[data-tab=plano] 
 html:not(.nomap) #autoBtn{bottom:calc(var(--tabh) + var(--ph) + 12px + 54px + env(safe-area-inset-bottom))!important}
 body.focus #toTop,body.focus #autoBtn,body.focus #focusBtn,body.focus #mapBtn,body.focus #legBtn{bottom:calc(var(--ph) + 12px + env(safe-area-inset-bottom))!important}
 body:not([data-tab=hoje]) #focusBtn,body:not([data-tab=hoje]) #autoBtn{display:none!important}
+.sxscr{padding:0}
+.srx{position:absolute;left:0;top:0;width:390px;transform-origin:0 0;overflow:hidden;background:var(--bg);color:var(--ink);font:14px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;text-align:left}
+.sxh{display:flex;align-items:center;gap:10px;padding:10px 14px;height:44px}.sxh b{flex:1;font-size:17px}
+.sxm{font-size:20px;width:26px}.sxbk{display:grid;place-items:center;width:34px;height:30px;border-radius:9px;border:1px solid var(--line);background:var(--card);font-size:14px}
+.sxib{display:grid;place-items:center;width:36px;height:32px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:13px}.sxib .mico{width:17px;height:17px}
+.sxup{width:22px;text-align:center;color:var(--muted)}
+.sxcard{margin:8px 12px;padding:12px;border-radius:16px;border:1px solid var(--line);background:var(--card)}
+.sxpr{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}.sxpr b{color:var(--ink)}.sxpr i{flex:1;height:4px;border-radius:2px;background:var(--line);margin-left:8px}
+.sxday{display:flex;align-items:center;justify-content:space-between;margin:10px 0}.sxday span{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;border:1px solid var(--line)}.sxday b{font-size:22px}
+.sxrd{font-size:15px}.sxchip{display:inline-block;margin:4px 0;padding:2px 8px;border-radius:8px;font-size:11px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.sxmin{font-size:12px;color:var(--muted)}
+.sxbt{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}.sxbt span{padding:6px 11px;border-radius:9px;border:1px solid var(--line);font-size:13px;background:var(--card)}.sxbt span.p{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.sxtx i{display:block;height:9px;border-radius:5px;margin:9px 0;background:color-mix(in srgb,var(--ink) 12%,transparent)}
+.sxdim{position:absolute;inset:0;background:rgba(0,0,0,.28);opacity:0;transition:opacity .3s}
+.sxon .sxdim{opacity:1}
+.sxs{position:absolute;left:0;right:0;bottom:0;top:30%;padding:14px 12px;border-radius:18px 18px 0 0;background:var(--bg);box-shadow:0 -6px 22px rgba(0,0,0,.25);transform:translateY(105%);transition:transform .35s,top .35s;overflow:hidden}
+.sxon .sxs#sxS{transform:none}.sxs.full{top:9%}
+.sxs h4{margin:0 0 8px;font-size:16px}.sxtip{margin:0 0 10px;font-size:12px;color:var(--muted)}.sxtip b{color:var(--ink)}
+.sxin{display:flex;gap:7px}.sxf{flex:1;display:flex;align-items:center;min-width:0;height:36px;padding:0 10px;border-radius:9px;border:1.5px solid var(--line);background:var(--card);font-size:15px;white-space:nowrap;overflow:hidden}
+.sxf em{font-style:normal;color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis}.sxcar{display:inline-block;width:1.5px;height:17px;background:var(--accent);margin:0 1px;animation:srblink 1s steps(2) infinite}@keyframes srblink{50%{opacity:0}}
+.sxgo{display:grid;place-items:center;padding:0 13px;border-radius:9px;background:var(--accent);color:#fff;font-weight:600}
+.sxtabs{display:flex;margin:10px 0;padding:3px;border-radius:11px;background:color-mix(in srgb,var(--ink) 7%,transparent)}.sxtabs span{flex:1;text-align:center;padding:6px 2px;border-radius:9px;font-size:12.5px;font-weight:600;color:var(--muted);transition:background .25s}.sxtabs span.on{background:var(--card);color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.sxopt{display:flex;align-items:center;gap:8px;font-size:13px}.sxsel{display:inline-flex;align-items:center;gap:5px;padding:6px 26px 6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card) no-repeat right 8px center;font-size:13px;position:relative}
+.sxsel::after{content:"⌄";position:absolute;right:9px;top:3px}
+.sxdot{display:inline-block;width:9px;height:9px;border-radius:50%}
+.sxchk{display:flex;align-items:center;gap:7px;margin:9px 0 6px;font-size:13px}.sxchk i{display:grid;place-items:center;width:14px;height:14px;border-radius:3px;background:var(--accent);color:#fff;font-style:normal;font-size:10px}
+#sxR{position:relative}
+.sxsec{font-weight:700;font-size:13px;margin:4px 0 6px}.sxsug{display:flex;flex-wrap:wrap;gap:6px}.sxsug span{padding:4px 11px;border-radius:14px;border:1px solid var(--line);font-size:12.5px}
+.sxsm{margin:4px 0 7px;font-size:12px;color:var(--muted)}.sxdym u{color:var(--accent);font-weight:600}
+.sxchips{display:flex;gap:6px;margin-bottom:8px;overflow:hidden}.sxchips span{flex:none;padding:3px 10px;border-radius:14px;border:1px solid var(--line);font-size:12px;background:var(--card)}.sxchips span em{font-style:normal;color:var(--muted)}.sxchips span.on{background:var(--accent);border-color:var(--accent);color:#fff}.sxchips span.on em{color:#fff}
+.sxrc,.sxres{margin-bottom:8px;padding:10px 11px;border-radius:12px;border:1px solid var(--line);background:var(--card);animation:srpop .35s}@keyframes srpop{from{opacity:0;transform:translateY(6px)}}
+.sxrct{display:flex;justify-content:space-between;align-items:baseline}.sxrct b{font-size:15px;color:var(--accent)}.sxrct small{font-size:11px;color:var(--muted)}
+.sxtr{display:flex;align-items:center;gap:6px;margin:3px 0 5px;font-size:11px;color:var(--muted)}.sxtr i{font-style:normal;padding:1px 5px;border-radius:5px;background:var(--accent);color:#fff;font-size:9.5px;font-weight:700}
+.sxrc p,.sxfb p{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:0 0 4px}.sxrc sup,.sxfb sup{font-size:9px;color:var(--accent);font-weight:700}
+.sxrc p i,.sxres i,.sxfb i{display:block;height:8px;border-radius:4px;background:color-mix(in srgb,var(--ink) 15%,transparent)}
+.sxres b{font-size:14px}.sxrb{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:5px}
+.sxrc mark,.sxres mark{padding:0 3px;border-radius:3px;background:color-mix(in srgb,#e8c547 60%,transparent);color:var(--ink);font-size:13px}
+.sxfr{top:9%}.fron .sxfr{transform:none}
+.sxfh{display:flex;align-items:center;justify-content:space-between}.sxfh span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1px solid var(--line)}.sxfh b{font-size:17px}
+.sxfb{margin-top:14px}.sxfb p{margin-bottom:12px}
+.sxscr .tvcap{top:auto;bottom:10px;z-index:4}
+.sxon.tvid .sxscr .tvcap,.sxon .sxscr .tvcap{top:5px;bottom:auto}
+
 .thub{display:grid;gap:7px;margin:6px 0 4px;text-align:left}
 .thub button{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .thub button:active{transform:scale(.98)}
 .thub i{font-style:normal;font-size:20px;width:30px;text-align:center}
 .thub b{display:block;font-size:14.5px}.thub small{display:block;font-size:12px;color:var(--muted);line-height:1.3;margin-top:1px}
 .thubt{margin:10px 0 2px;font-weight:700;font-size:13.5px;text-align:left}
-.srmk{padding:0;text-align:left;font-size:10px;color:var(--ink)}
-.srmk-h{display:flex;align-items:center;gap:6px;margin:9px 9px 6px;padding:6px 9px;border-radius:14px;border:1px solid var(--line);background:var(--card);min-height:16px}
-.srmk-h .mico{width:13px;height:13px;margin:0;flex:none}.srmk-h span{font-size:11px;white-space:nowrap;overflow:hidden}
-.srmk-c{width:1px;height:12px;background:var(--accent);animation:srblink 1s steps(2) infinite}@keyframes srblink{50%{opacity:0}}
-.srmk-f{display:flex;gap:5px;margin:0 9px 6px}.srmk-f span{padding:3px 7px;border-radius:10px;border:1px solid var(--line);font-size:9px;background:var(--card);transition:background .3s,color .3s;display:inline-flex;align-items:center;gap:3px}
-.srmk-f span.on{background:var(--accent);color:#fff;border-color:var(--accent)}
-.srmk-dot{width:7px;height:7px;border-radius:50%;background:#e8c547;display:inline-block}
-.srmk-r{margin:0 9px;display:grid;gap:6px}
-.srmk-card{padding:7px 8px;border-radius:10px;border:1px solid var(--line);background:var(--card);animation:srpop .35s}@keyframes srpop{from{opacity:0;transform:translateY(6px)}}
-.srmk-card.n{border-left:3px solid #e8c547}
-.srmk-ct{display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin-bottom:4px}.srmk-ct b{font-size:10.5px}.srmk-ct small{font-size:8.5px;color:var(--muted)}
-.srmk-card p{margin:0;display:flex;flex-wrap:wrap;gap:3px;align-items:center}
-.srmk-card p i{display:block;height:6px;border-radius:3px;background:color-mix(in srgb,var(--ink) 16%,transparent);flex:1 0 60%}.srmk-card p i.s{flex:0 0 40%}
-.srmk-card em{font-style:normal;font-weight:700;font-size:9.5px;padding:0 4px;border-radius:4px;background:color-mix(in srgb,#e8c547 55%,transparent)}
-.srmk-dym{font-size:10px;color:var(--muted);padding:0 2px}.srmk-dym b{color:var(--accent)}
-.srmk-rd{position:absolute;inset:auto 0 0 0;height:74%;padding:10px 12px;background:var(--card);border-radius:14px 14px 0 0;box-shadow:0 -6px 20px rgba(0,0,0,.2);transform:translateY(105%);transition:transform .4s}
 .rdon .srmk-rd{transform:none}
-.srmk-rd b{display:block;font-size:12px;margin-bottom:8px}.srmk-rd i{display:block;height:7px;border-radius:4px;margin:0 0 7px;background:color-mix(in srgb,var(--ink) 14%,transparent)}.srmk-rd i.s{width:55%}
-.srmk .tvcap{top:auto;bottom:10px;z-index:4}
-.srmk-pl{display:inline-block;margin-top:6px;padding:5px 10px;border-radius:12px;background:var(--accent);color:#fff;font-weight:600}
 
 .mico{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block;margin:auto}
 .mico .f{fill:currentColor;stroke:none}
@@ -6164,33 +6188,63 @@ doSearch=async function(live){
 { const hd=f=>{ try{ return f().h; }catch(e){ return ""; } };
   let TFULL=null, TSET=null; const full=()=>TFULL||(TFULL=TOUR.slice());
   // passos novos: busca
-  const srMock=k=>`<div class="tvid" id="tv" data-k="${k}"><div class="tvscr srmk">
-    <div class="srmk-h"><svg class="mico" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><span id="srmQ"></span><i class="srmk-c"></i></div>
-    <div class="srmk-f"><span id="srmF1">Todas as traduções ▾</span><span id="srmF2">${k==="srn"?"Legenda: todas ▾":"Livro: todos ▾"}</span></div>
-    <div class="srmk-r" id="srmR"></div><div class="srmk-rd" id="srmRd"><b id="srmRdT">João 3</b><i></i><i></i><i class="s"></i><i></i><i></i><i class="s"></i><div class="srmk-pl">▶ Ouvir este capítulo</div></div>
-    <div class="tvcap" id="tvCap"></div></div><i class="tvf" id="tvF"></i></div>`;
-  const card=(r,tag,hl,extra="")=>`<div class="srmk-card${extra}"><div class="srmk-ct"><b>${r}</b><small>${tag}</small></div><p><i></i>${hl?`<em>${hl}</em>`:""}<i class="s"></i></p></div>`;
-  function srPlay(k){ const V=document.querySelector(`#tStep #tv[data-k=${k}]`); if(!V) return; let on=true; const q=s=>V.querySelector(s), F=q("#tvF");
+  const LUPA='<svg class="mico" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>';
+  const bars=(n,hl)=>Array.from({length:n},(_,i)=>`<i style="width:${[92,78,85,60,88][i%5]}%"></i>`).join("").replace(/<i style="width:(\d+)%"><\/i>/,(m,w)=>hl?`<i style="width:22%"></i><mark>${hl}</mark><i style="width:${w-40}%"></i>`:m);
+  const srMock=k=>`<div class="tvid" id="tv" data-k="${k}"><div class="tvscr sxscr"><div class="srx" id="sxX">
+    <div class="sxh"><span class="sxm">☰</span><span class="sxbk">📖</span><b>Bíblia 90</b><span class="sxib" id="sxL">${LUPA}</span><span class="sxib">🔊</span><span class="sxup">⌃</span></div>
+    <div class="sxcard"><div class="sxpr"><b>0</b>/90 dias<i></i></div><div class="sxday"><span>‹</span><b>Dia 1</b><span>›</span></div>
+      <div class="sxrd">Gênesis 1–11 · Jó 1–3</div><span class="sxchip">Origens e patriarcas</span><div class="sxmin">≈ 48 min de leitura</div>
+      <div class="sxbt"><span class="p">Marcar como lido</span><span>Ir para hoje</span></div><div class="sxbt"><span>📘 Estudo do dia</span></div></div>
+    <div class="sxcard sxtx"><i></i><i></i><i></i><i></i></div>
+    <div class="sxdim"></div>
+    <div class="sxs" id="sxS"><h4>Buscar na Bíblia</h4><p class="sxtip">Busque palavras ou vá direto a um trecho: <b>Jo 1,2</b>, <b>João 1:2</b>, <b>1Cor 13,4-7</b>, <b>Sl 23</b>. Use "aspas" para a frase exata.</p>
+      <div class="sxin"><span class="sxf" id="sxF"><span id="sxQ"></span><i class="sxcar"></i><em id="sxPh">Palavra ou referência: Jo 1,2 · João 1:2</em></span><span class="sxgo" id="sxGo">Buscar</span></div>
+      <div class="sxtabs"><span class="on" id="sxT1">📖 Na Bíblia</span><span id="sxT2">✎ Nas minhas anotações</span></div>
+      <div class="sxopt"><span id="sxOl">Tradução</span><span class="sxsel" id="sxSel">Todas as traduções</span></div>
+      <div class="sxchk" id="sxChk"><i>✓</i> Busca aproximada</div>
+      <div id="sxR"></div></div>
+    <div class="sxs sxfr" id="sxFr"><div class="sxfh"><span>‹</span><b id="sxFt">Salmos 23</b><span>›</span></div>
+      <div class="sxbt"><span class="sxsel">Ave Maria</span><span id="sxOuv">🔊 Ouvir</span></div><div class="sxbt"><span>📖 Dia 27 do plano</span></div>
+      <div class="sxfb">${[1,2,3,4,5,6].map(n=>`<p><sup>${n}</sup>${bars(2+(n%2))}</p>`).join("")}</div></div>
+  </div><div class="tvcap" id="tvCap"></div></div><i class="tvf" id="tvF"></i></div>`;
+  const TEMAS=`<div class="sxsec">Temas</div><div class="sxsug">${["Ansiedade","Esperança","Perdão","Medo","Amor","Fé","Força","Consolo e luto","Gratidão","Sabedoria"].map(t=>`<span>${t}</span>`).join("")}</div>`;
+  const refCard=(r,tr,trn,d,n)=>`<div class="sxrc"><div class="sxrct"><b>${r}</b><small>dia ${d} do plano</small></div><div class="sxtr"><i>${tr}</i>${trn}</div>${Array.from({length:n},(_,i)=>`<p><sup>${i+1}</sup>${bars(2)}</p>`).join("")}<div class="sxbt"><span class="p sxler">📖 Ler o capítulo</span><span>Ir para o dia ${d}</span></div></div>`;
+  const resCard=(tr,trn,r,d,hl)=>`<div class="sxres"><div class="sxtr"><i>${tr}</i>${trn}</div><b>${r}</b> · dia ${d}<div class="sxrb">${bars(2,hl)}</div></div>`;
+  const noteCard=(c,k,r,hl)=>`<div class="sxres"><div class="sxtr"><i style="background:${c}">${c?"●":"✎"}</i>${k}</div><b>${r}</b><div class="sxrb">${bars(1,hl)}</div></div>`;
+  const chips=a=>`<div class="sxchips">${a.map((x,i)=>`<span${i?"":' class="on"'} data-c="${x[0]}">${x[0]}${x[1]?` <em>${x[1]}</em>`:""}</span>`).join("")}</div>`;
+  function srPlay(k){ const V=document.querySelector(`#tStep #tv[data-k=${k}]`); if(!V) return; let on=true; const q=s=>V.querySelector(s), F=q("#tvF"), X=q("#sxX");
+    const fit=()=>{ const w=X.parentElement.clientWidth, z=w/390; X.style.transform=`scale(${z})`; X.style.height=(X.parentElement.clientHeight/z)+"px"; }; fit();
     const at=(sel,dx=.5,dy=.5)=>{ const e=q(sel); if(!e) return; const r=e.getBoundingClientRect(), b=V.getBoundingClientRect(); F.style.left=(r.left-b.left+r.width*dx)+"px"; F.style.top=(r.top-b.top+r.height*dy)+"px"; F.classList.add("show"); };
     const tap=()=>{ F.classList.remove("tap"); void F.offsetWidth; F.classList.add("tap"); };
     const cap=t=>{ const c=q("#tvCap"); c.textContent=t; c.classList.toggle("show",!!t); };
-    const type=(t,ms=110)=>{ const Q=q("#srmQ"); Q.textContent=""; [...t].forEach((ch,i)=>TVT.push(setTimeout(()=>{ if(on) Q.textContent+=ch; },i*ms))); return t.length*ms; };
-    const R=h=>{ q("#srmR").innerHTML=h; };
+    const R=h=>{ q("#sxR").innerHTML=h; q("#sxR").scrollTop=0; };
+    const type=(t,ms=95)=>{ const Q=q("#sxQ"); Q.textContent=""; q("#sxPh").style.display="none"; [...t].forEach((ch,i)=>TVT.push(setTimeout(()=>{ if(on) Q.textContent+=ch; },i*ms))); };
+    const full=b=>q("#sxS").classList.toggle("full",b);
+    const openS=[[500,()=>{ cap("Toque na lupa, no alto da tela"); at("#sxL"); }],[700,tap],[250,()=>{ V.classList.add("sxon"); F.classList.remove("show"); cap(""); }]];
+    const goBtn=[[300,()=>at("#sxGo")],[550,tap]];
+    const again=(c,t,ms,d=1500)=>[[d,()=>{ cap(c); R(""); full(false); F.classList.remove("show"); }],[500,()=>at("#sxF",.3)],[450,tap],[150,()=>type(t,ms)]];
     let S;
-    if(k==="srr") S=[[400,()=>{ cap("Digite a referência do jeito que quiser"); at(".srmk-h",.4); }],[500,tap],[200,()=>{ type("Jo 3,16"); }],[1100,()=>{ R(card("João 3,16","Ave Maria")); F.classList.remove("show"); }],
-      [1300,()=>{ cap("João 3:16 também funciona"); type("João 3:16",90); R(""); }],[1100,()=>{ R(card("João 3,16","Ave Maria")); }],
-      [1300,()=>{ cap("Vários de uma vez, separados por ;"); type("Sl 23; 1Cor 13,4-7",70); R(""); }],[1500,()=>{ R(card("Salmo 23","1–6")+card("1 Coríntios 13,4-7","4 versículos")); }],
-      [1500,()=>{ cap("Toque para abrir o capítulo inteiro"); at(".srmk-card .srmk-ct"); }],[700,tap],[300,()=>{ V.classList.add("rdon"); q("#srmRdT").textContent="Salmo 23"; F.classList.remove("show"); cap("Leia e ouça, mesmo fora do plano"); }],
-      [1400,()=>{ at(".srmk-pl"); }],[600,tap],[1400,null]];
-    else if(k==="srw") S=[[400,()=>{ cap("Busque por palavras"); at(".srmk-h",.4); }],[500,tap],[200,()=>{ type("amor ao próximo",80); }],[1500,()=>{ F.classList.remove("show"); R(card("Mateus 22,39","Ave Maria","amor")+card("Mateus 22,39","Tradução livre","amor")); cap("Um card para cada tradução"); }],
-      [1700,()=>{ cap("Entre aspas, só a frase exata"); type('"amai-vos uns aos outros"',55); R(""); }],[1700,()=>{ R(card("João 13,34","Ave Maria","amai-vos")+card("João 15,12","Ave Maria","amai-vos")); }],
-      [1500,()=>{ cap("Filtre por livro ou tradução"); at("#srmF2"); }],[600,tap],[200,()=>{ q("#srmF2").textContent="Livro: João ▾"; q("#srmF2").classList.add("on"); }],
-      [1500,()=>{ cap("Escreveu errado? Ele sugere"); type("misericordia",80); R(""); F.classList.remove("show"); }],[1200,()=>{ R(`<div class="srmk-dym">Você quis dizer <b>misericórdia</b>?</div>`+card("Lucas 6,36","Ave Maria","misericórdia")); }],[1900,null]];
-    else S=[[400,()=>{ cap("Procure nas suas anotações"); at("#srmF1"); }],[500,tap],[200,()=>{ q("#srmF1").textContent="Nas minhas anotações ▾"; q("#srmF1").classList.add("on"); }],
-      [900,()=>{ at(".srmk-h",.4); }],[400,tap],[200,()=>{ type("perdão",100); }],[900,()=>{ F.classList.remove("show"); R(card("Mateus 18,21","📝 sua nota","perdão"," n")+card("Estudo de Lucas","📒 anotação avulsa","perdão"," n")); }],
-      [1600,()=>{ cap("Filtre pela legenda das marcações"); at("#srmF2"); }],[600,tap],[200,()=>{ q("#srmF2").innerHTML='<i class="srmk-dot"></i>Promessas ▾'; q("#srmF2").classList.add("on"); R(card("Mateus 18,21","📝 Promessas","perdão"," n")); }],
-      [1500,()=>{ cap("Ou só as anotações avulsas, feitas no Estudo"); }],[400,()=>{ q("#srmF2").textContent="Anotações avulsas ▾"; R(card("Estudo de Lucas","📒 anotação avulsa","perdão"," n")); }],[2000,null]];
-    const run=()=>{ V.classList.remove("rdon"); q("#srmQ").textContent=""; R(""); cap(""); F.className="tvf"; q("#srmF1").textContent=k==="srn"?"Todas as traduções ▾":"Todas as traduções ▾"; q("#srmF1").classList.remove("on"); q("#srmF2").textContent=k==="srn"?"Legenda: todas ▾":"Livro: todos ▾"; q("#srmF2").classList.remove("on");
+    if(k==="srr") S=[...openS,[900,()=>{ at("#sxF",.3); }],[500,tap],[200,()=>type("Jo 3,16")],[800,()=>{}],...goBtn,
+      [250,()=>{ full(true); R(refCard("João 3,16","AM","Ave Maria",77,1)+refCard("João 3,16","BPM","Bíblia Portuguesa Mundial",77,1)); F.classList.remove("show"); cap("Um card para cada tradução"); }],
+      ...again("João 3:16 também funciona","João 3:16",80,1800),[900,()=>{}],...goBtn,[250,()=>{ full(true); R(refCard("João 3,16","AM","Ave Maria",77,1)); F.classList.remove("show"); cap(""); }],
+      ...again("Vários de uma vez, separados por ;","Sl 23; 1Cor 13,4-7",60,1300),[1300,()=>{}],...goBtn,
+      [250,()=>{ full(true); R(refCard("Salmos 23","AM","Ave Maria",27,3)+refCard("1 Coríntios 13,4-7","AM","Ave Maria",83,4)); F.classList.remove("show"); cap(""); }],
+      [1200,()=>{ cap("Ler o capítulo inteiro, mesmo fora do plano"); at(".sxler"); }],[700,tap],[250,()=>{ V.classList.add("fron"); F.classList.remove("show"); }],
+      [1300,()=>{ cap("E ouvir"); at("#sxOuv"); }],[600,tap],[1600,null]];
+    else if(k==="srw") S=[...openS,[900,()=>{ at("#sxF",.3); }],[500,tap],[200,()=>type("amor")],[600,()=>{}],...goBtn,
+      [250,()=>{ full(true); F.classList.remove("show"); R(`<p class="sxsm">773 versículos · 1997 resultados em 5 traduções (um cartão para cada tradução) · busca aproximada.</p>`+chips([["Todos"],["Gn",34],["Ex",18],["Lv",2],["Nm",13],["Dt",27]])+resCard("AM","Ave Maria","Gênesis 29,18",4,"amor")+resCard("BPM","Bíblia Portuguesa Mundial","Gênesis 29,18",4,"amor")+resCard("BLV","Bíblia Livre","Gênesis 29,18",4,"amor")); cap("Um card para cada tradução"); }],
+      [1800,()=>{ cap("Toque num livro para filtrar"); at('.sxchips [data-c="Dt"]'); }],[600,tap],[200,()=>{ q(".sxchips .on").classList.remove("on"); q('.sxchips [data-c="Dt"]').classList.add("on"); q("#sxR").querySelectorAll(".sxres b").forEach(b=>b.textContent="Deuteronômio 6,5"); cap(""); }],
+      ...again("Entre aspas, só a frase exata",'"amai-vos uns aos outros"',50),[1400,()=>{}],...goBtn,
+      [250,()=>{ full(true); F.classList.remove("show"); R(`<p class="sxsm">2 versículos · frase exata entre aspas.</p>`+resCard("AM","Ave Maria","João 13,34",79,"amai-vos uns aos outros")+resCard("AM","Ave Maria","João 15,12",79,"amai-vos uns aos outros")); cap(""); }],
+      ...again("Escreveu sem acento? Ele entende e sugere","misericordia",70),[1000,()=>{}],...goBtn,
+      [250,()=>{ full(true); F.classList.remove("show"); R(`<p class="sxsm sxdym">Você quis dizer <u>misericórdia</u>?</p><p class="sxsm">511 versículos · busca aproximada.</p>`+resCard("AM","Ave Maria","Lucas 6,36",72,"misericordiosos")+resCard("BLV","Bíblia Livre","Lucas 6,36",72,"misericordiosos")); }],[2200,null]];
+    else S=[...openS,[900,()=>{ cap("Mude para suas anotações"); at("#sxT2"); }],[600,tap],[200,()=>{ q("#sxT1").classList.remove("on"); q("#sxT2").classList.add("on"); q("#sxOl").textContent="Legenda"; q("#sxSel").textContent="Todas as anotações"; q("#sxChk").style.display="none"; R(`<p class="sxsm">Digite uma palavra para procurar nas suas notas, marcações e estudos, ou escolha uma legenda.</p>`); F.classList.remove("show"); cap(""); }],
+      [1000,()=>{ at("#sxF",.3); }],[450,tap],[150,()=>type("perdão")],[700,()=>{}],...goBtn,
+      [250,()=>{ full(true); F.classList.remove("show"); R(`<p class="sxsm">3 anotações.</p>`+noteCard("#d9534f","Promessas","Mt 18:22","perdão")+noteCard("#4a8fd9","Oração","Lc 23:34","perdão")+noteCard("","Avulsa · meu estudo","Sem referência","perdão")); }],
+      [1600,()=>{ cap("Filtre pela legenda das marcações"); at("#sxSel"); }],[600,tap],[250,()=>{ q("#sxSel").innerHTML='<i class="sxdot" style="background:#d9534f"></i> Promessas'; R(`<p class="sxsm">1 anotação · legenda Promessas.</p>`+noteCard("#d9534f","Promessas","Mt 18:22","perdão")); F.classList.remove("show"); cap(""); }],
+      [1600,()=>{ cap("Ou só as avulsas, feitas no Estudo"); at("#sxSel"); }],[600,tap],[250,()=>{ q("#sxSel").textContent="Anotações avulsas (estudos)"; R(`<p class="sxsm">1 anotação · anotações avulsas.</p>`+noteCard("","Avulsa · meu estudo","Sem referência","perdão")); F.classList.remove("show"); }],[2200,null]];
+    const run=()=>{ V.classList.remove("sxon","fron"); full(false); q("#sxQ").textContent=""; q("#sxPh").style.display=""; R(TEMAS); cap(""); F.className="tvf";
+      q("#sxT1").classList.add("on"); q("#sxT2").classList.remove("on"); q("#sxOl").textContent="Tradução"; q("#sxSel").textContent="Todas as traduções"; q("#sxChk").style.display=""; fit();
       let acc=0; S.forEach(([d,fn])=>{ acc+=d; TVT.push(setTimeout(()=>{ if(!on) return; if(fn) fn(); else run(); },acc)); }); };
     TVSTOP.push(()=>{ on=false; }); setTimeout(run,250); }
   const openSr=`<div class="tact"><button class="btn ghost" data-tsr="1"><svg class="mico" viewBox="0 0 24 24" style="display:inline-block;vertical-align:-3px;margin-right:4px;width:15px;height:15px"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>Abrir a busca</button></div>`;
