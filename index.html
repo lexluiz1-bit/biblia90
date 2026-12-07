@@ -679,6 +679,21 @@ body[data-tab=hoje] .t-plano,body[data-tab=hoje] .t-estudo,body[data-tab=plano] 
 html:not(.nomap) #autoBtn{bottom:calc(var(--tabh) + var(--ph) + 12px + 54px + env(safe-area-inset-bottom))!important}
 body.focus #toTop,body.focus #autoBtn,body.focus #focusBtn,body.focus #mapBtn,body.focus #legBtn{bottom:calc(var(--ph) + 12px + env(safe-area-inset-bottom))!important}
 body:not([data-tab=hoje]) #focusBtn,body:not([data-tab=hoje]) #autoBtn{display:none!important}
+body{--dialw:76px;--dialh:42px}
+body.dialbig{--dialw:clamp(132px,40vw,230px);--dialh:calc(var(--dialw) * .5536)}
+body.dialbig:not(.pcol){--ph:calc(54px + var(--dialh) - 42px)!important}
+html body.dialbig #player .in{grid-template-columns:minmax(0,1fr) var(--dialw) minmax(0,1fr)!important;max-width:680px}
+html body.dialbig #player .dial{height:calc(var(--dialh) + 2px)!important;align-self:end!important}
+html body.dialbig #player .dial svg{width:var(--dialw)!important;height:var(--dialh)!important}
+html body.dialbig #player .side{align-self:end!important;margin-bottom:4px}
+.dtx{display:none;font:600 6.3px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;fill:var(--muted);pointer-events:none}
+.dtx.on{fill:var(--accent)}
+body.dialbig .dtx{display:block}
+#dCenter:focus{outline:none}#dCenter:focus-visible circle{stroke:var(--accent);stroke-width:1.5}
+#dCenter{cursor:pointer}#dCenter circle{pointer-events:all}
+.dcz{fill:none;stroke:var(--muted);stroke-width:1.6;stroke-linecap:round;pointer-events:none}
+#dCenter:hover .dcz{stroke:var(--accent)}
+
 #pbSheet .panel{max-width:640px}
 .pbtabs{display:flex;gap:6px;margin:6px 0 12px;background:color-mix(in srgb,var(--ink) 6%,transparent);padding:4px;border-radius:12px}
 .pbtabs button{flex:1;border:0;background:transparent;color:var(--ink);padding:8px 6px;border-radius:9px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
@@ -5768,6 +5783,25 @@ function pbMockPlay(){ const V=document.querySelector("#tStep #tv[data-k=plan]")
   TOUR.splice(k>=0?k+1:1,0,()=>({i:"🧩",h:"Monte o seu plano",p:"Não precisa ser em 90 dias. Escolha um modelo pronto (Bíblia em 1 ano, Novo Testamento, Evangelhos em 40 dias, Salmos…) ou monte do zero: adicione livros e capítulos, escolha a ordem (como montou, da Bíblia, cronológica ou AT e NT juntos) e em quantos dias. Se trocar de plano, o anterior fica guardado com o progresso em “Meus planos”.",
     html:pbMockHTML()+`<div class="tact"><button class="btn ghost" id="tPB">🧩 Montar meu plano</button><span class="small">Plano atual: ${esc(pbCurName())}</span></div>`,
     after:()=>{ pbMockPlay(); $("tPB").onclick=()=>pbOpen("tpl"); }})); }
+// ---------- roda Plano · Hoje · Estudo: reduzida ou ampliada (se ajusta à tela) ----------
+{ const svg=$("dialSvg");
+  if(svg){ const cx=56, cy=60, RR=54, r=18, pt=(a,rr)=>[cx+rr*Math.cos(a), cy-rr*Math.sin(a)], NM=["Plano","Hoje","Estudo"], ang=[[Math.PI,Math.PI*2/3],[Math.PI*2/3,Math.PI/3],[Math.PI/3,0]];
+    svg.insertAdjacentHTML("beforeend",ang.map(([a0,a1],i)=>{ const m=(a0+a1)/2, [x,y]=pt(m,49.5); return `<text class="dtx" data-v="${i}" x="${x.toFixed(1)}" y="${(y+1.5).toFixed(1)}" text-anchor="middle">${NM[i]}</text>`; }).join("")
+      +`<g id="dCenter" role="button" aria-label="Ampliar ou reduzir a roda" tabindex="0"><circle cx="${cx}" cy="${cy}" r="${r-4}" fill="transparent"/><path class="dcz" d=""/></g>`);
+    const ic=()=>{ const big=document.body.classList.contains("dialbig"); svg.querySelector(".dcz").setAttribute("d",big?`M${cx-6},${cy-2}l4,-4M${cx-6},${cy-2}h3.5M${cx-6},${cy-2}v-3.5M${cx+6},${cy-10}l-4,4M${cx+6},${cy-10}h-3.5M${cx+6},${cy-10}v3.5`:`M${cx-2},${cy-6}l-4,4M${cx-6},${cy-2}h3.5M${cx-6},${cy-2}v-3.5M${cx+2},${cy-10}l4,-4M${cx+6},${cy-14}h-3.5M${cx+6},${cy-14}v3.5`); };
+    window.dialSet=function(big,silent){ document.body.classList.toggle("dialbig",!!big); LS.set("dialBig",!!big); ic(); document.querySelectorAll(".pfdial button").forEach(b=>b.classList.toggle("on",(b.dataset.v==="1")===!!big)); if(!silent) toast(big?"Roda ampliada · toque no centro para reduzir":"Roda reduzida · toque no centro para ampliar"); };
+    const g=$("dCenter"); g.addEventListener("click",e=>{ e.stopPropagation(); dialSet(!document.body.classList.contains("dialbig")); });
+    g.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); g.dispatchEvent(new Event("click")); } });
+    dialSet(LS.get("dialBig",false),true);
+    try{ if(typeof PK!=="undefined"&&PK&&!PK.includes("dialBig")) PK.push("dialBig"); }catch(e){}
+  }
+  // Preferências › Botões
+  const bc=$("pfBc"); const fld=bc&&bc.closest(".field");
+  if(fld){ const f=document.createElement("div"); f.className="field"; f.innerHTML=`<label>Roda do player (Plano · Hoje · Estudo)</label><div class="pbseg pfdial"><button type="button" data-v="0">◡ Reduzida</button><button type="button" data-v="1">◠ Ampliada (se ajusta à tela)</button></div><p class="small" style="margin:6px 0 0">Também dá para trocar tocando no centro da roda.</p>`;
+    fld.after(f); f.querySelectorAll("button").forEach(b=>b.onclick=()=>dialSet(b.dataset.v==="1",true)); dialSet(LS.get("dialBig",false),true); }
+  // tour: dica no final
+  try{ const k=TOUR.findIndex(f=>{ try{ return f().h==="Tudo pronto!"; }catch(e){ return false; } }); if(k>=0){ const f0=TOUR[k]; TOUR[k]=()=>{ const s=f0(); s.p=s.p.replace("Na roda do player você troca entre Plano, Hoje e Estudo.","Na roda do player você troca entre Plano, Hoje e Estudo (toque no centro dela para ampliar ou reduzir)."); return s; }; } }catch(e){}
+}
 </script>
 </body>
 </html>
