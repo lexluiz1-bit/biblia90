@@ -5939,7 +5939,7 @@ function doSearch(live){
   const _jt=jumpTo; jumpTo=function(b,c,v){ return _jt(b,c,v!=null?String(v):v); };
 }
 // ---------- busca 2: traduções (lista suspensa, "Todas" por padrão), anotações, temas, histórico, busca aproximada e leitura avulsa ----------
-const SR={tr:LS.get("srTr","all"), where:"bib", approx:LS.get("srApprox",true), fold:{}, vocab:null};
+const SR={tr:LS.get("srTr","all"), leg:LS.get("srLeg","all"), where:"bib", approx:LS.get("srApprox",true), fold:{}, vocab:null};
 const SR_TEMAS={"Ansiedade":"Mt 6,25-34; Fl 4,6-7; 1Pd 5,7; Jo 14,27","Esperança":"Rm 15,13; Jr 29,11; Lm 3,22-24; Rm 8,28","Perdão":"Mt 6,14-15; Ef 4,32; Cl 3,13; Mt 18,21-22","Medo":"Is 41,10; Js 1,9; 2Tm 1,7; Jo 14,27",
   "Amor":"1Cor 13,4-7; 1Jo 4,7-8; Jo 15,12-13; Jo 3,16","Fé":"Hb 11,1; Mc 9,23; Mt 17,20; Rm 10,17","Força":"Fl 4,13; Is 40,29-31; 2Cor 12,9-10; Ef 6,10","Consolo e luto":"Mt 5,4; 2Cor 1,3-4; Jo 11,25-26; Ap 21,4",
   "Gratidão":"1Ts 5,18; Cl 3,15-17; Ef 5,20","Sabedoria":"Tg 1,5; Pr 3,5-6; Pr 9,10","Família":"Js 24,15; Ef 6,1-4; Cl 3,18-21","Oração":"Mt 6,9-13; Lc 11,9-10; Mc 11,24; 1Ts 5,17"};
@@ -5991,10 +5991,11 @@ function frClose(){ frStop(); $("frSheet").classList.remove("open"); }
 function srOpts(){ let o=$("srOpts"); if(!o){ o=document.createElement("div"); o.id="srOpts"; $("searchRes").before(o); }
   o.innerHTML=`<div class="pbtabs srwhere"><button data-w="bib" class="${SR.where==="bib"?"on":""}">📖 Na Bíblia</button><button data-w="mine" class="${SR.where==="mine"?"on":""}">✎ Nas minhas anotações</button></div>
    ${SR.where==="bib"?`<div class="sropt"><label>Tradução <select class="lk" id="srTr"><option value="all">Todas as traduções</option>${trAll().map(t=>`<option value="${esc(t.id)}" ${SR.tr===t.id?"selected":""}>${esc(t.n)}</option>`).join("")}</select></label>
-   <label class="srchk"><input type="checkbox" id="srAp" ${SR.approx?"checked":""}> Busca aproximada</label></div>`:""}`;
+   <label class="srchk"><input type="checkbox" id="srAp" ${SR.approx?"checked":""}> Busca aproximada</label></div>`:`<div class="sropt"><label>Legenda <select class="lk" id="srLeg"><option value="all">Todas as anotações</option>${srLegs().map(l=>`<option value="${esc(l.id)}" ${SR.leg===l.id?"selected":""}>● ${esc(l.name)}</option>`).join("")}<option value="avulsas" ${SR.leg==="avulsas"?"selected":""}>Anotações avulsas (estudos)</option></select></label></div>`}`;
   if(SR.tr==="all"){ const s=o.querySelector("#srTr"); if(s) s.value="all"; }
   o.querySelectorAll(".srwhere button").forEach(b=>b.onclick=()=>{ SR.where=b.dataset.w; srOpts(); doSearch(); });
   const st=o.querySelector("#srTr"); if(st) st.onchange=()=>{ SR.tr=st.value; LS.set("srTr",SR.tr); doSearch(); };
+  const lg=o.querySelector("#srLeg"); if(lg){ if(!SR.leg||SR.leg==="all") lg.value="all"; lg.onchange=()=>{ SR.leg=lg.value; LS.set("srLeg",SR.leg); doSearch(); }; }
   const ap=o.querySelector("#srAp"); if(ap) ap.onchange=()=>{ SR.approx=ap.checked; LS.set("srApprox",SR.approx); doSearch(); }; }
 function srHome(box){ const h=LS.get("srHist",[]);
   box.innerHTML=(h.length?`<div class="srsec"><b>Buscas recentes</b><button class="lnk" id="srHc">limpar</button></div><div class="srsug">${h.map(q=>`<button data-q="${esc(q)}">🕘 ${esc(q)}</button>`).join("")}</div>`:"")
@@ -6019,20 +6020,30 @@ function srRefCards(refs,box){
       if(r.b==="Sl"&&r.c>=11&&r.c<=147&&r.c===r.c2&&cur==="am"){ const alt=document.createElement("p"); alt.className="small sralt"; alt.innerHTML=`A Ave Maria numera os Salmos como a Vulgata. Procurando o salmo que em outras Bíblias é o <b>${r.c}</b>? Aqui ele é o <button class="lnk">Sl ${r.c-1}${r.v1!=null?","+r.v1:""} ›</button>`;
         alt.querySelector("button").onclick=()=>{ $("searchIn").value=`Sl ${r.c-1}${r.v1!=null?","+r.v1+(r.v2!==r.v1?"-"+r.v2:""):""}`; doSearch(); }; card.appendChild(alt); } };
     render(); box.appendChild(card); })); }
-function srMine(qv,box){ const f=fold(qv); if(f.length<2){ box.innerHTML='<p class="small">Digite uma palavra para procurar nas suas notas, marcações e estudos.</p>'; return; }
-  const out=[], hit=s=>s&&fold(s).includes(f);
-  Object.entries((typeof NOTES!=="undefined"&&NOTES)||{}).forEach(([ref,n])=>{ if(hit(n.note)) out.push({k:"Nota",ref,t:n.note}); });
-  let WMx={}; try{ WMx=JSON.parse(localStorage.getItem("b90_wmarks")||"{}"); }catch(e){} Object.values(WMx).forEach(g=>{ if(hit(g.note)||hit(g.txt)) out.push({k:"Marcação"+(typeof legOf==="function"?" · "+legOf(g.cor||"red"):""),ref:(g.parts&&g.parts[0]&&g.parts[0].ref)||"",t:(g.note?g.note+" — ":"")+"“"+(g.txt||"")+"”"}); });
-  Object.entries((typeof STUDY!=="undefined"&&STUDY)||{}).forEach(([ch,s])=>{ const t=["res","ctx","cri","apl","per"].map(k=>s[k]).filter(Boolean).join(" · "); if(hit(t)) out.push({k:"Estudo do capítulo",ref:ch,t}); });
-  LS.get("studies2",[]).forEach(s=>{ if(hit(s.title)||hit(s.body)) out.push({k:"Meu estudo",ref:"",t:(s.title?s.title+": ":"")+(s.body||"")}); });
-  box.innerHTML=`<p class="small">${out.length?`${out.length} resultado${out.length>1?"s":""} nas suas anotações.`:"Nada encontrado nas suas anotações."}</p>`;
-  out.slice(0,200).forEach(o=>{ const it=document.createElement("button"); it.className="sres"; const i=fold(o.t).indexOf(f), a=Math.max(0,i-50), z=Math.min(o.t.length,i+f.length+90);
-    it.innerHTML=`<b>${esc(o.ref||"Sem referência")}</b> · <span class="srk">${esc(o.k)}</span><br><span>${a>0?"…":""}${esc(o.t.slice(a,i))}<mark>${esc(o.t.slice(i,i+f.length))}</mark>${esc(o.t.slice(i+f.length,z))}${z<o.t.length?"…":""}</span>`;
-    it.onclick=()=>{ const r=o.ref&&srParseRefs(o.ref.replace(":",",")); if(r&&r[0]) frOpen(r[0].b,r[0].c,r[0].v1); else it.querySelector("span:last-child").textContent=o.t; };
+function srLegs(){ let l=LS.get("legend2",null); if(!Array.isArray(l)||!l.length){ const old=LS.get("legend",{})||{}; l=[["red","#d0392b"],["blue","#2c6fb7"],["green","#2f8a4a"],["purple","#8a4fc0"],["orange","#e08a1e"]].map(([id,hex])=>({id,hex,name:old[id]||id})); } return l; }
+function srMine(qv,box){ const f=fold(qv), L=srLegs(), lname=id=>{ const x=L.find(y=>y.id===id); return x?x.name:"(cor excluída)"; }, lhex=id=>{ const x=L.find(y=>y.id===id); return x?x.hex:"#9a9a9a"; };
+  const flt=SR.leg||"all";
+  if(f.length<2&&flt==="all"){ box.innerHTML='<p class="small">Digite uma palavra para procurar nas suas notas, marcações e estudos, ou escolha uma legenda para ver todas as anotações dela.</p>'; return; }
+  const out=[], hit=t=>!f||(t&&fold(t).includes(f));
+  if(flt!=="avulsas"){
+    Object.entries((typeof NOTES!=="undefined"&&NOTES)||{}).forEach(([ref,n])=>{ if(!n.note) return; const c=n.cor||""; if(flt!=="all"&&c!==flt) return; if(hit(n.note)) out.push({k:c?lname(c):"Nota",hex:c?lhex(c):"",ref,t:n.note}); });
+    let WMx={}; try{ WMx=JSON.parse(localStorage.getItem("b90_wmarks")||"{}"); }catch(e){}
+    Object.values(WMx).forEach(g=>{ const c=g.cor||"red"; if(flt!=="all"&&c!==flt) return; if(hit(g.note)||hit(g.txt)) out.push({k:lname(c),hex:lhex(c),ref:(g.parts&&g.parts[0]&&g.parts[0].ref)||"",t:(g.note?g.note+" — ":"")+"“"+(g.txt||"")+"”"}); }); }
+  if(flt==="all"||flt==="avulsas"){
+    Object.entries((typeof STUDY!=="undefined"&&STUDY)||{}).forEach(([ch,s])=>{ const t=["res","ctx","cri","apl","per"].map(k=>s[k]).filter(Boolean).join(" · "); if(t&&hit(t)) out.push({k:"Avulsa · estudo do capítulo",ref:ch,t}); });
+    LS.get("studies2",[]).forEach(s=>{ const t=(s.title?s.title+": ":"")+(s.body||""); if(t.trim()&&hit(t)) out.push({k:"Avulsa · meu estudo",ref:"",t}); }); }
+  const fl=flt==="all"?"":flt==="avulsas"?" · anotações avulsas":" · legenda "+lname(flt);
+  box.innerHTML=`<p class="small">${out.length?`${out.length} anotaç${out.length>1?"ões":"ão"}${fl}.`:`Nada encontrado${fl}.`}</p>`;
+  out.slice(0,300).forEach(o=>{ const it=document.createElement("button"); it.className="sres"; const t=o.t; let body;
+    if(f){ const i=fold(t).indexOf(f); if(i>=0){ const a=Math.max(0,i-50), z=Math.min(t.length,i+f.length+90); body=`${a>0?"…":""}${esc(t.slice(a,i))}<mark>${esc(t.slice(i,i+f.length))}</mark>${esc(t.slice(i+f.length,z))}${z<t.length?"…":""}`; } }
+    if(!body) body=esc(t.length>160?t.slice(0,160)+"…":t);
+    it.innerHTML=`<span class="srtrn"><i style="background:${o.hex?esc(o.hex):"var(--muted)"}">${o.hex?"●":"✎"}</i>${esc(o.k)}</span><b>${esc(o.ref||"Sem referência")}</b><br><span class="srbody">${body}</span>`;
+    it.onclick=()=>{ const r=o.ref&&srParseRefs(o.ref.replace(":",",")); if(r&&r[0]) frOpen(r[0].b,r[0].c,r[0].v1); else it.querySelector(".srbody").textContent=t; };
     box.appendChild(it); }); }
 doSearch=async function(live){
   const qv=$("searchIn").value.trim(), box=$("searchRes"), seq=SR.seq=(SR.seq||0)+1; srOpts();
   if(!BIBLE){ box.innerHTML='<p class="small">Carregue a Bíblia primeiro.</p>'; return; }
+  if(SR.where==="mine"){ srMine(qv,box); if(!live&&qv) srHistAdd(qv); return; }
   if(!qv){ SR.theme=null; srHome(box); return; }
   if(SR.where==="mine"){ srMine(qv,box); if(!live) srHistAdd(qv); return; }
   const refs=srParseRefs(qv); box.innerHTML="";
