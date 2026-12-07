@@ -689,9 +689,10 @@ html body.dialbig #player .in{grid-template-columns:minmax(0,1fr) var(--dialw) m
 html body.dialbig #player .dial{height:calc(var(--dialh) + 2px)!important;align-self:end!important}
 html body.dialbig #player .dial svg{width:var(--dialw)!important;height:var(--dialh)!important}
 html body.dialbig #player .side{align-self:end!important;margin-bottom:4px}
-.dtx{display:none;font:600 6.3px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;fill:var(--muted);pointer-events:none}
+.dtx{display:none;font:600 6px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;fill:var(--muted);pointer-events:none}
 .dtx.on{fill:var(--accent)}
 body.dialbig .dtx{display:block}
+body.dialbig .dic{translate:0 -3.5px}
 #dCenter:focus{outline:none}#dCenter:focus-visible circle{stroke:var(--accent);stroke-width:1.5}
 #dCenter{cursor:pointer}#dCenter circle{pointer-events:all}
 .dcz{fill:none;stroke:var(--muted);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;transition:transform .35s ease}body.dialbig .dcz{transform:rotate(180deg)}
@@ -5789,7 +5790,7 @@ function pbMockPlay(){ const V=document.querySelector("#tStep #tv[data-k=plan]")
 // ---------- roda Plano · Hoje · Estudo: reduzida ou ampliada (se ajusta à tela) ----------
 { const svg=$("dialSvg");
   if(svg){ const cx=56, cy=60, RR=54, r=18, pt=(a,rr)=>[cx+rr*Math.cos(a), cy-rr*Math.sin(a)], NM=["Plano","Hoje","Estudo"], ang=[[Math.PI,Math.PI*2/3],[Math.PI*2/3,Math.PI/3],[Math.PI/3,0]];
-    svg.insertAdjacentHTML("beforeend",ang.map(([a0,a1],i)=>{ const m=(a0+a1)/2, [x,y]=pt(m,49.5); return `<text class="dtx" data-v="${i}" x="${x.toFixed(1)}" y="${(y+1.5).toFixed(1)}" text-anchor="middle">${NM[i]}</text>`; }).join("")
+    svg.insertAdjacentHTML("beforeend",ang.map(([a0,a1],i)=>{ const m=(a0+a1)/2, [x,y]=pt(m,(RR+r)/2); return `<text class="dtx" data-v="${i}" x="${x.toFixed(1)}" y="${(y+12.5).toFixed(1)}" text-anchor="middle">${NM[i]}</text>`; }).join("")
       +`<g id="dCenter" role="button" aria-label="Ampliar ou reduzir a roda (seta)" tabindex="0"><circle cx="${cx}" cy="${cy}" r="${r-4}" fill="transparent"/><path class="dcz" d=""/></g>`);
     const ic=()=>{ const z=svg.querySelector(".dcz"); z.setAttribute("d",`M${cx-6},${cy-6}l6,-6l6,6`); z.style.transformOrigin=`${cx}px ${cy-9}px`; };
     window.dialSet=function(big,silent){ document.body.classList.toggle("dialbig",!!big); LS.set("dialBig",!!big); ic(); document.querySelectorAll(".pfdial button").forEach(b=>b.classList.toggle("on",(b.dataset.v==="1")===!!big)); if(!silent) toast(big?"Roda ampliada · toque no centro para reduzir":"Roda reduzida · toque no centro para ampliar"); };
