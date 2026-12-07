@@ -679,6 +679,13 @@ body[data-tab=hoje] .t-plano,body[data-tab=hoje] .t-estudo,body[data-tab=plano] 
 html:not(.nomap) #autoBtn{bottom:calc(var(--tabh) + var(--ph) + 12px + 54px + env(safe-area-inset-bottom))!important}
 body.focus #toTop,body.focus #autoBtn,body.focus #focusBtn,body.focus #mapBtn,body.focus #legBtn{bottom:calc(var(--ph) + 12px + env(safe-area-inset-bottom))!important}
 body:not([data-tab=hoje]) #focusBtn,body:not([data-tab=hoje]) #autoBtn{display:none!important}
+.bkchk{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:14px;line-height:1.3}.bkchk small{color:var(--muted)}
+.bkchk input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);flex:none}
+.bktime input{font:inherit;font-size:18px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.bkrow{flex-wrap:wrap;gap:8px}.bkcol{display:grid;gap:8px;margin:10px 0}
+.bkh4{margin:16px 0 4px;font-size:15px}
+.bkconf{margin-top:8px;padding:10px;border-radius:12px;border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 6%,transparent)}
+
 .sxscr{padding:0}
 .srx{position:absolute;left:0;top:0;width:390px;transform-origin:0 0;overflow:hidden;background:var(--bg);color:var(--ink);font:14px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;text-align:left}
 .sxh{display:flex;align-items:center;gap:10px;padding:10px 14px;height:44px}.sxh b{flex:1;font-size:17px}
@@ -6259,7 +6266,7 @@ doSearch=async function(live){
   ];
   const TG=[
     {k:"inicio",i:"📖",t:"Primeiros passos",d:"Começar, carregar a Bíblia, voz e onde ficam seus dados",h:["Bem-vindo à sua leitura","Quando você começou?","Carregue sua Bíblia","Escolha uma voz","Progresso na planilha","Seus dados ficam no seu celular"]},
-    {k:"plano",i:"🧩",t:"Plano de leitura",d:"Data de início, montar seu plano e acompanhar o progresso",h:["Quando você começou?","Monte o seu plano","Progresso na planilha","Seus dados ficam no seu celular"]},
+    {k:"plano",i:"🧩",t:"Plano de leitura",d:"Data de início, montar seu plano, progresso, lembrete e backup",h:["Quando você começou?","Monte o seu plano","Progresso na planilha","Seus dados ficam no seu celular","Lembrete e backup"]},
     {k:"aparencia",i:"🎨",t:"Aparência",d:"Tema, fundo, botões, tamanho da letra e brilho",h:["A cara do app","Fundo e estilo da leitura","Os botões","Tamanho da leitura","Como o texto aparece","Brilho e bateria"]},
     {k:"audio",i:"🎧",t:"Leitura e áudio",d:"Voz, modo podcast, bilíngue e outras traduções",h:["Escolha uma voz","Modo podcast","Bíblia bilíngue","Outras traduções"]},
     {k:"estudo",i:"🖍",t:"Estudo",d:"Marcações e notas, imagens, mapa e modo foco",h:["Marcações e notas","Imagens das passagens","Botão Mapa","Botão Foco"]},
@@ -6285,6 +6292,73 @@ doSearch=async function(live){
   const di=document.querySelector('.ditem[data-act="tour"]');
   if(di){ di.querySelector("b").textContent="Tours do app"; di.querySelector("em").textContent="Início, plano, aparência, busca…";
     di.addEventListener("click",e=>{ e.stopImmediatePropagation(); e.preventDefault(); try{ closeDrawer(); }catch(x){} setTimeout(tourHub,200); },true); }
+}
+// ---------- lembrete diário (agenda) e backup dos dados em arquivo ----------
+{ const sh=document.createElement("div"); sh.className="sheet"; sh.id="bkSheet";
+  sh.innerHTML=`<div class="panel"><h3 id="bkH">Backup dos dados</h3><div id="bkB"></div><div class="row"><button class="btn ghost" data-close>Fechar</button></div></div>`;
+  document.body.appendChild(sh); sh.addEventListener("click",e=>{ if(e.target===sh||e.target.hasAttribute("data-close")) sh.classList.remove("open"); });
+  const MEDIA=k=>k==="bgPhoto"||k==="font", BIG=k=>k==="bible"||k.startsWith("tr_")||k==="atlas"||k==="comm"||k==="cpad";
+  const b64=buf=>{ const u=new Uint8Array(buf); let s=""; for(let i=0;i<u.length;i+=32768) s+=String.fromCharCode.apply(null,u.subarray(i,i+32768)); return btoa(s); };
+  const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+  async function enc(v){ if(v instanceof Blob) return {__blob:v.type,d:b64(await v.arrayBuffer())}; if(v instanceof ArrayBuffer) return {__ab:b64(v)}; if(ArrayBuffer.isView(v)) return {__u8:b64(v.buffer.slice(v.byteOffset,v.byteOffset+v.byteLength))}; return {__v:v}; }
+  function dec(o){ if(!o||typeof o!=="object") return o; if("__blob" in o) return new Blob([unb64(o.d)],{type:o.__blob}); if("__ab" in o) return unb64(o.__ab).buffer; if("__u8" in o) return unb64(o.__u8); return o.__v; }
+  async function idbKeys(){ const db=await idb(); return new Promise((res,rej)=>{ const r=db.transaction("kv","readonly").objectStore("kv").getAllKeys(); r.onsuccess=()=>res(r.result||[]); r.onerror=()=>rej(r.error); }); }
+  async function makeBackup(media,big){ const ls={}; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k.startsWith("b90_")&&k!=="b90_podIdx") ls[k]=localStorage.getItem(k); }
+    const idbd={}; try{ for(const k of await idbKeys()){ if(typeof k!=="string") continue; if((media&&MEDIA(k))||(big&&BIG(k))){ const v=await idbGet(k); if(v!=null) idbd[k]=await enc(v); } } }catch(e){}
+    return {app:"biblia90",v:1,date:new Date().toISOString(),ls,idb:idbd}; }
+  const fname=()=>`biblia90-backup-${todayISO()}.json`;
+  const rem=()=>LS.get("remTime","07:00");
+  function bkDraw(){ const last=LS.get("bkLast",""); $("bkH").textContent="Backup dos dados";
+    $("bkB").innerHTML=`<p class="small">Seu progresso, marcações, anotações, estudos, planos e preferências ficam guardados neste aparelho. Baixe um arquivo de backup de vez em quando: se trocar de celular, limpar o navegador ou reinstalar o app, é só restaurar.</p>
+      <label class="bkchk"><input type="checkbox" id="bkMedia" checked> Incluir foto de fundo e fontes</label>
+      <label class="bkchk"><input type="checkbox" id="bkBig"><span>Incluir a Bíblia carregada e as traduções importadas <small>(arquivo bem maior)</small></span></label>
+      <div class="row bkrow"><button class="btn" id="bkDown">⬇ Baixar backup</button>${navigator.canShare?'<button class="btn ghost" id="bkShare">Enviar / salvar no Drive</button>':""}</div>
+      <p class="small" id="bkSt">${last?"Último backup: "+new Date(last).toLocaleDateString("pt-BR"):"Você ainda não fez nenhum backup."}</p>
+      <h4 class="bkh4">Restaurar</h4><p class="small">Escolha um arquivo de backup do app. Os dados atuais deste aparelho são substituídos pelos do arquivo.</p>
+      <div class="row bkrow"><label class="btn ghost" for="bkFile">📂 Escolher arquivo</label><input type="file" id="bkFile" accept=".json,application/json" hidden></div><div id="bkConf"></div>`;
+    const get=async()=>{ $("bkSt").textContent="Preparando…"; const d=await makeBackup($("bkMedia").checked,$("bkBig").checked); return new Blob([JSON.stringify(d)],{type:"application/json"}); };
+    const done=()=>{ LS.set("bkLast",new Date().toISOString()); $("bkSt").textContent="Backup pronto ✓ · "+new Date().toLocaleDateString("pt-BR"); };
+    $("bkDown").onclick=async()=>{ const bl=await get(); const a=document.createElement("a"); a.href=URL.createObjectURL(bl); a.download=fname(); document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },4000); done(); };
+    if($("bkShare")) $("bkShare").onclick=async()=>{ const bl=await get(); const f=new File([bl],fname(),{type:"application/json"}); try{ if(navigator.canShare({files:[f]})){ await navigator.share({files:[f],title:"Backup Bíblia em 90 dias"}); done(); } else $("bkSt").textContent="Este aparelho não envia arquivos; use Baixar backup."; }catch(e){ $("bkSt").textContent="Envio cancelado."; } };
+    $("bkFile").onchange=async e=>{ const f=e.target.files[0]; if(!f) return; let d; try{ d=JSON.parse(await f.text()); }catch(x){ d=null; }
+      if(!d||d.app!=="biblia90"||!d.ls){ $("bkConf").innerHTML='<p class="small late">Esse arquivo não é um backup do app.</p>'; return; }
+      const n=Object.keys(d.ls).length, m=Object.keys(d.idb||{}).length;
+      $("bkConf").innerHTML=`<div class="bkconf"><p class="small">Backup de <b>${new Date(d.date).toLocaleString("pt-BR")}</b> · ${n} itens${m?` + ${m} arquivo${m>1?"s":""}`:""}. Substituir os dados deste aparelho?</p><div class="row"><button class="btn" id="bkGo">Restaurar agora</button><button class="btn ghost" id="bkNo">Cancelar</button></div></div>`;
+      $("bkNo").onclick=()=>{ $("bkConf").innerHTML=""; e.target.value=""; };
+      $("bkGo").onclick=async()=>{ $("bkGo").disabled=true; $("bkGo").textContent="Restaurando…";
+        const old=[]; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k.startsWith("b90_")) old.push(k); } old.forEach(k=>localStorage.removeItem(k));
+        Object.entries(d.ls).forEach(([k,v])=>{ try{ localStorage.setItem(k,v); }catch(x){} }); localStorage.setItem("b90_podIdx","[]");
+        for(const [k,v] of Object.entries(d.idb||{})){ try{ await idbSet(k,dec(v)); }catch(x){} }
+        toast("Backup restaurado ✓"); setTimeout(()=>location.reload(),700); }; }; }
+  function remDraw(){ $("bkH").textContent="Lembrete diário";
+    const url=/^https?:/.test(location.href)&&!location.href.includes("claudeusercontent")?location.href.split("#")[0]:"";
+    $("bkB").innerHTML=`<p class="small">Escolha o horário e adicione um lembrete que se repete todo dia na agenda do celular. Ele avisa mesmo com o app fechado.</p>
+      <label class="bkchk bktime">Horário <input type="time" id="remT" value="${rem()}"></label>
+      <div class="bkcol"><button class="btn" id="remG">📅 Adicionar ao Google Agenda</button><button class="btn ghost" id="remI">📲 Outra agenda (iPhone, Samsung…) · arquivo .ics</button></div>
+      <p class="small">No Google Agenda, confira se a notificação está ligada no evento. Para mudar o horário depois, é só editar o evento na agenda.</p>`;
+    $("remT").onchange=()=>LS.set("remTime",$("remT").value||"07:00");
+    const parts=()=>{ const [h,m]=(($("remT").value||"07:00")).split(":").map(Number), d=new Date(); d.setHours(h,m,0,0); if(d<new Date()) d.setDate(d.getDate()+1); const e=new Date(d.getTime()+20*60000);
+      const f=x=>x.getFullYear()+String(x.getMonth()+1).padStart(2,"0")+String(x.getDate()).padStart(2,"0")+"T"+String(x.getHours()).padStart(2,"0")+String(x.getMinutes()).padStart(2,"0")+"00"; return [f(d),f(e)]; };
+    const T="📖 Leitura da Bíblia", D="Hora da leitura do dia no app Bíblia em 90 dias."+(url?" "+url:"");
+    $("remG").onclick=()=>{ LS.set("remTime",$("remT").value); const [a,b]=parts(); let tz="America/Sao_Paulo"; try{ tz=Intl.DateTimeFormat().resolvedOptions().timeZone||tz; }catch(e){}
+      window.open(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(T)}&details=${encodeURIComponent(D)}&dates=${a}/${b}&ctz=${encodeURIComponent(tz)}&recur=${encodeURIComponent("RRULE:FREQ=DAILY")}`,"_blank"); };
+    $("remI").onclick=()=>{ LS.set("remTime",$("remT").value); const [a,b]=parts();
+      const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Biblia90//PT","CALSCALE:GREGORIAN","BEGIN:VEVENT","UID:b90-"+Date.now()+"@biblia90","DTSTAMP:"+new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z","DTSTART:"+a,"DTEND:"+b,"RRULE:FREQ=DAILY","SUMMARY:"+T,"DESCRIPTION:"+D.replace(/,/g,"\\,"),...(url?["URL:"+url]:[]),"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+T,"TRIGGER:PT0M","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
+      const a2=document.createElement("a"); a2.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"})); a2.download="lembrete-leitura-biblia.ics"; document.body.appendChild(a2); a2.click(); setTimeout(()=>{ URL.revokeObjectURL(a2.href); a2.remove(); },4000); }; }
+  window.bkOpen=()=>{ bkDraw(); openSheet("bkSheet"); }; window.remOpen=()=>{ remDraw(); openSheet("bkSheet"); };
+  // menu lateral e aba Plano
+  const ref=document.querySelector('.ditem[data-act="sheet"]');
+  if(ref){ ref.insertAdjacentHTML("afterend",`<button class="ditem" data-act="remind"><i>⏰</i><span><b>Lembrete diário</b><em>Aviso na agenda do celular</em></span></button><button class="ditem" data-act="backup"><i>💾</i><span><b>Backup dos dados</b><em>Baixar ou restaurar</em></span></button>`); }
+  const tref=document.querySelector('.tile[data-act="sync"]');
+  if(tref){ tref.insertAdjacentHTML("afterend",`<button class="tile" data-act="remind">⏰<b>Lembrete diário</b><span>Aviso na agenda</span></button><button class="tile" data-act="backup">💾<b>Backup dos dados</b><span id="tBk">Baixar ou restaurar</span></button>`); }
+  document.addEventListener("click",e=>{ const b=e.target.closest('[data-act="remind"],[data-act="backup"]'); if(!b) return; e.stopPropagation(); e.preventDefault(); try{ closeDrawer(); }catch(_){} (b.dataset.act==="remind"?remOpen:bkOpen)(); },true);
+  // lembrete gentil para fazer backup (a cada 30 dias, na versão em que os dados ficam no celular)
+  { const last=LS.get("bkLast",""), t=$("tBk"); if(t&&last) t.textContent="Último: "+new Date(last).toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"}); }
+  // tour: passo novo no tour do plano
+  { const k=TOUR.findIndex(f=>{ try{ const h=f().h; return h==="Progresso na planilha"||h==="Seus dados ficam no seu celular"; }catch(e){ return false; } });
+    TOUR.splice(k>=0?k+1:TOUR.length-1,0,()=>({i:"⏰",h:"Lembrete e backup",p:"Quer ser lembrado todo dia? Em ⏰ Lembrete diário escolha o horário e coloque um aviso que se repete na agenda do celular (Google Agenda ou outra). E em 💾 Backup dos dados baixe um arquivo com tudo o que você fez: progresso, marcações, anotações e planos. Se trocar de celular, é só restaurar. Os dois ficam no menu lateral e na aba Plano.",
+      html:`<div class="tact"><button class="btn ghost" id="tRem">⏰ Lembrete</button><button class="btn ghost" id="tBkB">💾 Backup</button></div>`,
+      after:()=>{ $("tRem").onclick=()=>{ endTour(); setTimeout(remOpen,250); }; $("tBkB").onclick=()=>{ endTour(); setTimeout(bkOpen,250); }; }})); }
 }
 </script>
 </body>
