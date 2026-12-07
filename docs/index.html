@@ -679,6 +679,33 @@ body[data-tab=hoje] .t-plano,body[data-tab=hoje] .t-estudo,body[data-tab=plano] 
 html:not(.nomap) #autoBtn{bottom:calc(var(--tabh) + var(--ph) + 12px + 54px + env(safe-area-inset-bottom))!important}
 body.focus #toTop,body.focus #autoBtn,body.focus #focusBtn,body.focus #mapBtn,body.focus #legBtn{bottom:calc(var(--ph) + 12px + env(safe-area-inset-bottom))!important}
 body:not([data-tab=hoje]) #focusBtn,body:not([data-tab=hoje]) #autoBtn{display:none!important}
+.thub{display:grid;gap:7px;margin:6px 0 4px;text-align:left}
+.thub button{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.thub button:active{transform:scale(.98)}
+.thub i{font-style:normal;font-size:20px;width:30px;text-align:center}
+.thub b{display:block;font-size:14.5px}.thub small{display:block;font-size:12px;color:var(--muted);line-height:1.3;margin-top:1px}
+.thubt{margin:10px 0 2px;font-weight:700;font-size:13.5px;text-align:left}
+.srmk{padding:0;text-align:left;font-size:10px;color:var(--ink)}
+.srmk-h{display:flex;align-items:center;gap:6px;margin:9px 9px 6px;padding:6px 9px;border-radius:14px;border:1px solid var(--line);background:var(--card);min-height:16px}
+.srmk-h .mico{width:13px;height:13px;margin:0;flex:none}.srmk-h span{font-size:11px;white-space:nowrap;overflow:hidden}
+.srmk-c{width:1px;height:12px;background:var(--accent);animation:srblink 1s steps(2) infinite}@keyframes srblink{50%{opacity:0}}
+.srmk-f{display:flex;gap:5px;margin:0 9px 6px}.srmk-f span{padding:3px 7px;border-radius:10px;border:1px solid var(--line);font-size:9px;background:var(--card);transition:background .3s,color .3s;display:inline-flex;align-items:center;gap:3px}
+.srmk-f span.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.srmk-dot{width:7px;height:7px;border-radius:50%;background:#e8c547;display:inline-block}
+.srmk-r{margin:0 9px;display:grid;gap:6px}
+.srmk-card{padding:7px 8px;border-radius:10px;border:1px solid var(--line);background:var(--card);animation:srpop .35s}@keyframes srpop{from{opacity:0;transform:translateY(6px)}}
+.srmk-card.n{border-left:3px solid #e8c547}
+.srmk-ct{display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin-bottom:4px}.srmk-ct b{font-size:10.5px}.srmk-ct small{font-size:8.5px;color:var(--muted)}
+.srmk-card p{margin:0;display:flex;flex-wrap:wrap;gap:3px;align-items:center}
+.srmk-card p i{display:block;height:6px;border-radius:3px;background:color-mix(in srgb,var(--ink) 16%,transparent);flex:1 0 60%}.srmk-card p i.s{flex:0 0 40%}
+.srmk-card em{font-style:normal;font-weight:700;font-size:9.5px;padding:0 4px;border-radius:4px;background:color-mix(in srgb,#e8c547 55%,transparent)}
+.srmk-dym{font-size:10px;color:var(--muted);padding:0 2px}.srmk-dym b{color:var(--accent)}
+.srmk-rd{position:absolute;inset:auto 0 0 0;height:74%;padding:10px 12px;background:var(--card);border-radius:14px 14px 0 0;box-shadow:0 -6px 20px rgba(0,0,0,.2);transform:translateY(105%);transition:transform .4s}
+.rdon .srmk-rd{transform:none}
+.srmk-rd b{display:block;font-size:12px;margin-bottom:8px}.srmk-rd i{display:block;height:7px;border-radius:4px;margin:0 0 7px;background:color-mix(in srgb,var(--ink) 14%,transparent)}.srmk-rd i.s{width:55%}
+.srmk .tvcap{top:auto;bottom:10px;z-index:4}
+.srmk-pl{display:inline-block;margin-top:6px;padding:5px 10px;border-radius:12px;background:var(--accent);color:#fff;font-weight:600}
+
 .mico{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block;margin:auto}
 .mico .f{fill:currentColor;stroke:none}
 .hdtab .mico{width:16px;height:16px}
@@ -6132,6 +6159,78 @@ doSearch=async function(live){
   const lb=document.querySelector('.hbopts input[data-k="hbSrc"]'); if(lb) lb.nextElementSibling.innerHTML="<b>Buscar</b>";
   const lp=document.querySelector('.hbopts input[data-k="hbPrf"]'); if(lp) lp.nextElementSibling.innerHTML="<b>Aparência (preferências)</b>";
   const lm=document.querySelector('.hbopts input[data-k="hbDrw"]'); if(lm) lm.nextElementSibling.innerHTML="<b>☰ Menu lateral</b>";
+}
+// ---------- tours separados por assunto: início, plano, aparência, leitura e áudio, estudo, busca ----------
+{ const hd=f=>{ try{ return f().h; }catch(e){ return ""; } };
+  let TFULL=null, TSET=null; const full=()=>TFULL||(TFULL=TOUR.slice());
+  // passos novos: busca
+  const srMock=k=>`<div class="tvid" id="tv" data-k="${k}"><div class="tvscr srmk">
+    <div class="srmk-h"><svg class="mico" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><span id="srmQ"></span><i class="srmk-c"></i></div>
+    <div class="srmk-f"><span id="srmF1">Todas as traduções ▾</span><span id="srmF2">${k==="srn"?"Legenda: todas ▾":"Livro: todos ▾"}</span></div>
+    <div class="srmk-r" id="srmR"></div><div class="srmk-rd" id="srmRd"><b id="srmRdT">João 3</b><i></i><i></i><i class="s"></i><i></i><i></i><i class="s"></i><div class="srmk-pl">▶ Ouvir este capítulo</div></div>
+    <div class="tvcap" id="tvCap"></div></div><i class="tvf" id="tvF"></i></div>`;
+  const card=(r,tag,hl,extra="")=>`<div class="srmk-card${extra}"><div class="srmk-ct"><b>${r}</b><small>${tag}</small></div><p><i></i>${hl?`<em>${hl}</em>`:""}<i class="s"></i></p></div>`;
+  function srPlay(k){ const V=document.querySelector(`#tStep #tv[data-k=${k}]`); if(!V) return; let on=true; const q=s=>V.querySelector(s), F=q("#tvF");
+    const at=(sel,dx=.5,dy=.5)=>{ const e=q(sel); if(!e) return; const r=e.getBoundingClientRect(), b=V.getBoundingClientRect(); F.style.left=(r.left-b.left+r.width*dx)+"px"; F.style.top=(r.top-b.top+r.height*dy)+"px"; F.classList.add("show"); };
+    const tap=()=>{ F.classList.remove("tap"); void F.offsetWidth; F.classList.add("tap"); };
+    const cap=t=>{ const c=q("#tvCap"); c.textContent=t; c.classList.toggle("show",!!t); };
+    const type=(t,ms=110)=>{ const Q=q("#srmQ"); Q.textContent=""; [...t].forEach((ch,i)=>TVT.push(setTimeout(()=>{ if(on) Q.textContent+=ch; },i*ms))); return t.length*ms; };
+    const R=h=>{ q("#srmR").innerHTML=h; };
+    let S;
+    if(k==="srr") S=[[400,()=>{ cap("Digite a referência do jeito que quiser"); at(".srmk-h",.4); }],[500,tap],[200,()=>{ type("Jo 3,16"); }],[1100,()=>{ R(card("João 3,16","Ave Maria")); F.classList.remove("show"); }],
+      [1300,()=>{ cap("João 3:16 também funciona"); type("João 3:16",90); R(""); }],[1100,()=>{ R(card("João 3,16","Ave Maria")); }],
+      [1300,()=>{ cap("Vários de uma vez, separados por ;"); type("Sl 23; 1Cor 13,4-7",70); R(""); }],[1500,()=>{ R(card("Salmo 23","1–6")+card("1 Coríntios 13,4-7","4 versículos")); }],
+      [1500,()=>{ cap("Toque para abrir o capítulo inteiro"); at(".srmk-card .srmk-ct"); }],[700,tap],[300,()=>{ V.classList.add("rdon"); q("#srmRdT").textContent="Salmo 23"; F.classList.remove("show"); cap("Leia e ouça, mesmo fora do plano"); }],
+      [1400,()=>{ at(".srmk-pl"); }],[600,tap],[1400,null]];
+    else if(k==="srw") S=[[400,()=>{ cap("Busque por palavras"); at(".srmk-h",.4); }],[500,tap],[200,()=>{ type("amor ao próximo",80); }],[1500,()=>{ F.classList.remove("show"); R(card("Mateus 22,39","Ave Maria","amor")+card("Mateus 22,39","Tradução livre","amor")); cap("Um card para cada tradução"); }],
+      [1700,()=>{ cap("Entre aspas, só a frase exata"); type('"amai-vos uns aos outros"',55); R(""); }],[1700,()=>{ R(card("João 13,34","Ave Maria","amai-vos")+card("João 15,12","Ave Maria","amai-vos")); }],
+      [1500,()=>{ cap("Filtre por livro ou tradução"); at("#srmF2"); }],[600,tap],[200,()=>{ q("#srmF2").textContent="Livro: João ▾"; q("#srmF2").classList.add("on"); }],
+      [1500,()=>{ cap("Escreveu errado? Ele sugere"); type("misericordia",80); R(""); F.classList.remove("show"); }],[1200,()=>{ R(`<div class="srmk-dym">Você quis dizer <b>misericórdia</b>?</div>`+card("Lucas 6,36","Ave Maria","misericórdia")); }],[1900,null]];
+    else S=[[400,()=>{ cap("Procure nas suas anotações"); at("#srmF1"); }],[500,tap],[200,()=>{ q("#srmF1").textContent="Nas minhas anotações ▾"; q("#srmF1").classList.add("on"); }],
+      [900,()=>{ at(".srmk-h",.4); }],[400,tap],[200,()=>{ type("perdão",100); }],[900,()=>{ F.classList.remove("show"); R(card("Mateus 18,21","📝 sua nota","perdão"," n")+card("Estudo de Lucas","📒 anotação avulsa","perdão"," n")); }],
+      [1600,()=>{ cap("Filtre pela legenda das marcações"); at("#srmF2"); }],[600,tap],[200,()=>{ q("#srmF2").innerHTML='<i class="srmk-dot"></i>Promessas ▾'; q("#srmF2").classList.add("on"); R(card("Mateus 18,21","📝 Promessas","perdão"," n")); }],
+      [1500,()=>{ cap("Ou só as anotações avulsas, feitas no Estudo"); }],[400,()=>{ q("#srmF2").textContent="Anotações avulsas ▾"; R(card("Estudo de Lucas","📒 anotação avulsa","perdão"," n")); }],[2000,null]];
+    const run=()=>{ V.classList.remove("rdon"); q("#srmQ").textContent=""; R(""); cap(""); F.className="tvf"; q("#srmF1").textContent=k==="srn"?"Todas as traduções ▾":"Todas as traduções ▾"; q("#srmF1").classList.remove("on"); q("#srmF2").textContent=k==="srn"?"Legenda: todas ▾":"Livro: todos ▾"; q("#srmF2").classList.remove("on");
+      let acc=0; S.forEach(([d,fn])=>{ acc+=d; TVT.push(setTimeout(()=>{ if(!on) return; if(fn) fn(); else run(); },acc)); }); };
+    TVSTOP.push(()=>{ on=false; }); setTimeout(run,250); }
+  const openSr=`<div class="tact"><button class="btn ghost" data-tsr="1"><svg class="mico" viewBox="0 0 24 24" style="display:inline-block;vertical-align:-3px;margin-right:4px;width:15px;height:15px"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>Abrir a busca</button></div>`;
+  const wireSr=()=>{ document.querySelectorAll("#tStep [data-tsr]").forEach(b=>b.onclick=()=>{ endTour(); setTimeout(()=>$("openSearch").click(),250); }); };
+  const SRS=[
+    ()=>({i:"🔍",h:"Busque uma passagem",p:"Toque na lupa e digite a referência como estiver acostumado: Jo 3,16, João 3:16, 1Cor 13,4-7 ou só Sl 23. Dá para pedir várias de uma vez separando com “;”. Ao digitar o começo do livro, aparecem sugestões. Tocando no resultado, o capítulo inteiro abre para ler e ouvir, mesmo que não esteja no seu plano.",
+      html:srMock("srr")+openSr, after:()=>{ srPlay("srr"); wireSr(); }}),
+    ()=>({i:"🔤",h:"Busque por palavras",p:"Escreva uma ou várias palavras, ou uma frase exata entre aspas. Por padrão a busca olha em todas as traduções e mostra um card para cada uma, assim você sabe de qual é cada resultado. Dá para filtrar por livro ou por tradução, escolher temas prontos e rever buscas anteriores. Se escrever errado, ele sugere: “Você quis dizer…”.",
+      html:srMock("srw")+openSr, after:()=>{ srPlay("srw"); wireSr(); }}),
+    ()=>({i:"📝",h:"Busque nas suas anotações",p:"Troque “Todas as traduções” por “Nas minhas anotações” para procurar no que você escreveu. Como cada anotação fica ligada a uma legenda das marcações, dá para filtrar por legenda, ou ver só as anotações avulsas, feitas direto no Estudo.",
+      html:srMock("srn")+openSr, after:()=>{ srPlay("srn"); wireSr(); }})
+  ];
+  const TG=[
+    {k:"inicio",i:"📖",t:"Primeiros passos",d:"Começar, carregar a Bíblia, voz e onde ficam seus dados",h:["Bem-vindo à sua leitura","Quando você começou?","Carregue sua Bíblia","Escolha uma voz","Progresso na planilha","Seus dados ficam no seu celular"]},
+    {k:"plano",i:"🧩",t:"Plano de leitura",d:"Data de início, montar seu plano e acompanhar o progresso",h:["Quando você começou?","Monte o seu plano","Progresso na planilha","Seus dados ficam no seu celular"]},
+    {k:"aparencia",i:"🎨",t:"Aparência",d:"Tema, fundo, botões, tamanho da letra e brilho",h:["A cara do app","Fundo e estilo da leitura","Os botões","Tamanho da leitura","Como o texto aparece","Brilho e bateria"]},
+    {k:"audio",i:"🎧",t:"Leitura e áudio",d:"Voz, modo podcast, bilíngue e outras traduções",h:["Escolha uma voz","Modo podcast","Bíblia bilíngue","Outras traduções"]},
+    {k:"estudo",i:"🖍",t:"Estudo",d:"Marcações e notas, imagens, mapa e modo foco",h:["Marcações e notas","Imagens das passagens","Botão Mapa","Botão Foco"]},
+    {k:"busca",i:"🔍",t:"Busca",d:"Referências, palavras e suas anotações",x:SRS}
+  ];
+  const stepsOf=g=>{ if(g.x) return g.x.slice(); const f=full(); return g.h.map(h=>f.find(fn=>hd(fn)===h)).filter(Boolean); };
+  const hubHTML=(skip)=>`<div class="thub">${TG.filter(g=>g.k!==skip).map(g=>`<button type="button" data-tset="${g.k}"><i>${g.i}</i><span><b>${g.t}</b><small>${g.d} · ${stepsOf(g).length} passos</small></span></button>`).join("")}</div>`;
+  const wireHub=()=>document.querySelectorAll("#tStep [data-tset]").forEach(b=>b.onclick=()=>runSet(b.dataset.tset));
+  const endStep=k=>()=>({i:"✨",h:"Pronto!",p:"Quer conhecer outra parte do app? Escolha um tour abaixo ou toque em Concluir. Os tours ficam sempre no menu lateral, em “Tours do app”.",html:hubHTML(k),after:wireHub});
+  const hubStep=()=>({i:"✨",h:"Tours do app",p:"Escolha o assunto que você quer conhecer. Cada tour é curtinho e mostra como fazer na prática.",html:hubHTML(),after:wireHub});
+  const setSteps=a=>{ full(); TOUR.length=0; a.forEach(f=>TOUR.push(f)); };
+  const _st=startTour;
+  function runSet(k){ const g=TG.find(x=>x.k===k); if(!g) return; let a=stepsOf(g);
+    if(k==="inicio"){ const fim=full().find(fn=>hd(fn)==="Tudo pronto!"); if(fim) a.push(()=>{ const s=fim(); s.html=(s.html||"")+`<div class="thubt">Quer conhecer mais? Escolha um tour:</div>`+hubHTML("inicio"); const af=s.after; s.after=()=>{ if(af) af(); wireHub(); }; return s; }); }
+    else a.push(endStep(k));
+    TSET=k; setSteps(a); _st(0); }
+  window.tourHub=()=>{ TSET="hub"; setSteps([hubStep]); _st(0); };
+  window.tourRun=runSet;
+  startTour=function(i){ if(!i) return runSet("inicio"); if(i===TOUR_PREFS) return runSet("aparencia"); return _st(i); };
+  const _et=endTour; endTour=function(){ _et(); if(TFULL){ TOUR.length=0; TFULL.forEach(f=>TOUR.push(f)); } TSET=null; };
+  const _dt=drawTour; drawTour=function(){ _dt(); if(TSET&&tStepI===TOUR.length-1){ $("tNext").textContent=TSET==="inicio"?"Começar a ler":(TSET==="hub"?"Fechar":"Concluir"); } };
+  // menu lateral: "Tours do app" abre a escolha
+  const di=document.querySelector('.ditem[data-act="tour"]');
+  if(di){ di.querySelector("b").textContent="Tours do app"; di.querySelector("em").textContent="Início, plano, aparência, busca…";
+    di.addEventListener("click",e=>{ e.stopImmediatePropagation(); e.preventDefault(); try{ closeDrawer(); }catch(x){} setTimeout(tourHub,200); },true); }
 }
 </script>
 </body>
