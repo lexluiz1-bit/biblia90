@@ -8,9 +8,16 @@
 //    SENHA   -> se definida, só quem souber a senha consegue usar
 //    LIMITE  -> perguntas por aparelho por dia (padrão 15)
 //    MODELO  -> modelo do Workers AI (padrão abaixo)
+//    LIMITE_FORA -> perguntas fora do tema recusadas por aparelho por dia (padrão 50)
+//  Economia: antes de responder, uma triagem curtinha (cerca de 1 neuron) confere se
+//  a pergunta é sobre a Bíblia ou a fé. Se não for, recusa sem gastar a resposta
+//  completa e sem descontar do limite diário da pessoa.
 // =====================================================================
 const MODELO_PADRAO = "@cf/google/gemma-4-26b-a4b-it";
 const LIMITE_POR_PESSOA = 15;
+const LIMITE_FORA = 50;
+const RECUSA = "Desculpe, eu só ajudo com perguntas sobre a Bíblia e a fé. Pergunte, por exemplo, sobre um sentimento, um personagem ou um versículo.";
+const TRIAGEM = "Você faz a triagem de perguntas de um aplicativo da Bíblia. Responda só SIM ou NAO. Responda SIM se a pergunta tiver qualquer relação com Bíblia, Deus, fé, religião, oração, moral, sentimentos, família, trabalho, sofrimento ou vida pessoal. Responda NAO só se for claramente sobre outro assunto, como esporte, receitas, política, notícias, tecnologia, compras, jogos, piadas, tarefas escolares ou contas.";
 // Regras fixas do servidor: o app não consegue trocá-las (evita uso do servidor para outros fins
 // e reduz respostas inventadas). A IA só pode usar o resumo e as passagens que o app envia.
 const REGRAS = "Você é um assistente de estudo bíblico de um aplicativo de leitura da Bíblia. Responda sempre em português do Brasil, com tom acolhedor e simples, em no máximo 4 frases curtas. Não tome partido entre igrejas. Use SOMENTE o resumo e as passagens que vierem na mensagem: não cite nenhuma outra referência bíblica, não invente versículos, nomes, datas ou fatos, e não escreva citações entre aspas. Mencione apenas as referências recebidas, entre parênteses. Se o material recebido não responder à pergunta, diga com honestidade que não encontrou isso nas passagens e sugira ler o capítulo ou conversar com um padre ou pastor. Se a pergunta não tiver relação com a Bíblia ou a fé, diga gentilmente que só ajuda com a Bíblia.";
@@ -36,25 +43,40 @@ export default {
     // só a última mensagem do usuário é usada; as regras são sempre as do servidor
     const ult = (Array.isArray(body.messages) ? body.messages : []).filter(m => m && m.role === "user" && typeof m.content === "string").pop();
     if (!ult) return J({ erro: "vazio" }, 400);
-    const msgs = [{ role: "system", content: REGRAS }, { role: "user", content: ult.content.slice(0, 5000) }];
+    const msgs = [{ role: "system", content: REGRAS }, { role: "user", content: ult.content.slice(0, 3000) }];
 
     // limite por aparelho (só se o KV CONTAGEM estiver vinculado)
     const dia = new Date().toISOString().slice(0, 10);
     const quem = (req.headers.get("X-Cliente") || "").replace(/[^a-z0-9-]/gi, "").slice(0, 40) || ("ip-" + (req.headers.get("CF-Connecting-IP") || "?"));
-    let usados = 0, chave = "";
+    let usados = 0, chave = "", foraN = 0;
+    const limFora = Number(env.LIMITE_FORA || LIMITE_FORA);
     if (env.CONTAGEM) {
       chave = dia + ":" + await hash(quem);
-      try { usados = Number(await env.CONTAGEM.get(chave) || 0); } catch (e) { usados = 0; }
+      try { usados = Number(await env.CONTAGEM.get(chave) || 0); foraN = Number(await env.CONTAGEM.get(chave + ":fora") || 0); } catch (e) {}
       if (usados >= lim) return J({ erro: "limite", limite: lim, restantes: 0 }, 429);
+    }
+    const restantes = env.CONTAGEM ? Math.max(0, lim - usados) : null;
+
+    // triagem barata: só a pergunta, sem as passagens, e resposta de 1 palavra
+    const pergunta = ((ult.content.match(/^Pergunta[^:\n]*:\s*(.+)$/m) || [])[1] || ult.content).slice(0, 300);
+    if (foraN < limFora) {
+      try {
+        const t = await env.AI.run(modelo, { messages: [{ role: "system", content: TRIAGEM }, { role: "user", content: pergunta }], max_tokens: 4, temperature: 0 });
+        const v = String(lerTexto(t)).trim().toUpperCase();
+        if (/^N[AÃ]O\b/.test(v)) {
+          if (env.CONTAGEM) { try { await env.CONTAGEM.put(chave + ":fora", String(foraN + 1), { expirationTtl: 172800 }); } catch (e) {} }
+          return J({ choices: [{ message: { role: "assistant", content: RECUSA } }], modelo, limite: lim, restantes, fora: true });
+        }
+      } catch (e) { /* se a triagem falhar, segue para a resposta normal */ }
     }
 
     try {
       const r = await env.AI.run(modelo, {
         messages: msgs,
-        max_tokens: 300,
+        max_tokens: 200,
         temperature: 0.2,
       });
-      const txt = (r && (r.response || (r.choices && r.choices[0] && r.choices[0].message && r.choices[0].message.content) || (r.result && r.result.response))) || "";
+      const txt = lerTexto(r);
       // se a cota grátis de gravações do KV (1.000 por dia) acabar, a resposta continua sendo entregue
       if (env.CONTAGEM) { try { await env.CONTAGEM.put(chave, String(usados + 1), { expirationTtl: 172800 }); } catch (e) {} }
       return J({ choices: [{ message: { role: "assistant", content: String(txt) } }], modelo, limite: lim, restantes: env.CONTAGEM ? Math.max(0, lim - usados - 1) : null });
@@ -65,6 +87,10 @@ export default {
     }
   },
 };
+
+function lerTexto(r) {
+  return (r && (r.response || (r.choices && r.choices[0] && r.choices[0].message && r.choices[0].message.content) || (r.result && r.result.response))) || "";
+}
 
 async function hash(s) {
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
