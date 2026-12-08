@@ -5974,18 +5974,21 @@ function srParseRefs(q){
   const parts=q.split(/\s*;\s*/).filter(Boolean), out=[];
   for(const p0 of parts){ const p=p0.trim().replace(/[–—]/g,"-");
     const m=p.match(/^((?:[1-3]|i{1,3})?\s*\.?\s*[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ\s.]*?)\s*\.?\s*(\d{1,3})(?:\s*([:,.]|\s)\s*(\d[\d\s,.:\-a-z]*))?\s*$/i);
-    if(!m) return null; const b=bookId(m[1]); if(!b) return null; const c=+m[2];
-    if(m[4]==null){ out.push({b,c,v1:null,c2:c,v2:null}); continue; }
+    if(!m) return null; const c=+m[2]; const b0=bookId(m[1]);
+    // "Pedro 4,5" sem o número: tenta 1, 2 e 3 Pedro (só os que têm esse capítulo)
+    const bs=b0?[b0]:["1","2","3"].map(n=>bookId(n+" "+m[1].trim())).filter((x,i,a)=>x&&a.indexOf(x)===i&&(!CH[x]||CH[x]>=c));
+    if(!bs.length) return null; const push=o=>bs.forEach(b=>out.push(Object.assign({},o,{b})));
+    if(m[4]==null){ push({c,v1:null,c2:c,v2:null}); continue; }
     const sep=m[3].trim()||":", spec=m[4].replace(/\s+/g,"");
     // intervalo que atravessa capítulos: 2-3:4 / 2-3,4
     const esep=sep==="."?"\\.":sep; let x=spec.match(new RegExp("^(\\d{1,3})[a-z]?-(\\d{1,3})"+esep+"(\\d{1,3})[a-z]?$","i"));
     if(x&&+x[2]<=c) x=null;
-    if(x){ out.push({b,c,v1:+x[1],c2:+x[2],v2:+x[3]}); continue; }
+    if(x){ push({c,v1:+x[1],c2:+x[2],v2:+x[3]}); continue; }
     const toks=spec.split(sep===":"?/[,.]/:/[.,]/).filter(Boolean), vs=[];
     for(const t of toks){ const y=t.match(/^(\d{1,3})[a-z]?(?:-(\d{1,3})[a-z]?)?$/i); if(!y) return null; const a1=+y[1], a2=y[2]?+y[2]:a1; vs.push([Math.min(a1,a2),Math.max(a1,a2)]); }
     if(!vs.length) return null;
-    if(vs.length===1) out.push({b,c,v1:vs[0][0],c2:c,v2:vs[0][1]});
-    else { vs.sort((u,w)=>u[0]-w[0]); out.push({b,c,c2:c,v1:vs[0][0],v2:vs[vs.length-1][1],vs}); } }
+    if(vs.length===1) push({c,v1:vs[0][0],c2:c,v2:vs[0][1]});
+    else { vs.sort((u,w)=>u[0]-w[0]); push({c,c2:c,v1:vs[0][0],v2:vs[vs.length-1][1],vs}); } }
   return out.length?out:null;
 }
 const srInVs=(r,c,n)=>!r.vs||r.vs.some(([a,z])=>n>=a&&n<=z);
