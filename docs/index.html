@@ -680,6 +680,11 @@ body:not([data-tab=plano]) #pgCard{display:none!important}
 html:not(.nomap) #autoBtn{bottom:calc(var(--tabh) + var(--ph) + 12px + 54px + env(safe-area-inset-bottom))!important}
 body.focus #toTop,body.focus #autoBtn,body.focus #focusBtn,body.focus #mapBtn,body.focus #legBtn{bottom:calc(var(--ph) + 12px + env(safe-area-inset-bottom))!important}
 body:not([data-tab=hoje]) #focusBtn,body:not([data-tab=hoje]) #autoBtn{display:none!important}
+.llmst{display:block;margin:8px 12px 0;padding:6px 10px;border-radius:12px;border:1px dashed var(--line);background:transparent;color:var(--muted);font:inherit;font-size:12.5px;text-align:left;cursor:pointer}
+.llmst.on{border-style:solid;border-color:var(--accent);color:var(--accent);font-weight:600}
+.llmp{margin:6px 12px 0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);max-height:45%;overflow:auto}
+.llmp p{margin:6px 0}.llmp .row{flex-wrap:wrap;gap:6px}
+
 .askety{display:grid;gap:6px;margin:8px 0 4px}
 .aske{display:grid;grid-template-columns:auto 1fr;gap:1px 10px;align-items:baseline;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--accent) 6%,var(--bg));border:1px solid color-mix(in srgb,var(--accent) 22%,transparent)}
 .askel{grid-row:span 3;align-self:center;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--accent);writing-mode:horizontal-tb;min-width:62px}
@@ -6773,6 +6778,39 @@ const ASK_N=[["Adão","adao","אָדָם","adam","humano; ligado a adamah, “te
     return res; };
   window.askEtyBox=(o)=>`<div class="askety">${o.map(([L,orig,tr,mean])=>`<div class="aske"><span class="askel">${LN[L]||L}</span><b class="askeo" dir="auto">${esc(orig)}</b><span class="asket">${esc(tr)}</span>${mean?`<span class="askem">${esc(mean)}</span>`:""}</div>`).join("")}</div>`;
 }
+// ---------- IA no aparelho (experimental): Qwen2.5 via WebLLM/WebGPU, sem chave e sem servidor ----------
+window.LLM={ready:false,loading:false,pct:0,msg:"",engine:null,id:null,err:""};
+{ const MODELS={big:{n:"Qwen 2.5 · 1,5B",sz:"≈ 1 GB",f16:"Qwen2.5-1.5B-Instruct-q4f16_1-MLC",f32:"Qwen2.5-1.5B-Instruct-q4f32_1-MLC"},
+                small:{n:"Qwen 2.5 · 0,5B",sz:"≈ 400 MB",f16:"Qwen2.5-0.5B-Instruct-q4f16_1-MLC",f32:"Qwen2.5-0.5B-Instruct-q4f32_1-MLC"}};
+  let WL=null; const lib=async()=>WL||(WL=await import("https://esm.run/@mlc-ai/web-llm"));
+  async function gpu(){ try{ if(!navigator.gpu) return null; const a=await navigator.gpu.requestAdapter(); return a||null; }catch(e){ return null; } }
+  window.llmSupport=async()=>{ const a=await gpu(); return a?{ok:true,f16:a.features&&a.features.has&&a.features.has("shader-f16")}:{ok:false}; };
+  const upd=()=>{ document.querySelectorAll(".llmst").forEach(e=>e.textContent=LLM.ready?"🧪 IA no aparelho: ligada":LLM.loading?`🧪 Baixando IA… ${LLM.pct}%`:"🧪 IA no aparelho"); document.querySelectorAll(".llmst").forEach(e=>e.classList.toggle("on",LLM.ready)); if($("llmPanel")&&$("llmPanel").style.display!=="none") llmPanel(true); };
+  window.llmLoad=async(size)=>{ if(LLM.loading) return; const s=await llmSupport(); if(!s.ok){ LLM.err="Este aparelho ou navegador não tem WebGPU. Precisa de Chrome 121+ no Android 12+ ou iPhone com iOS 26+."; upd(); return; }
+    const M=MODELS[size]||MODELS.big, id=s.f16?M.f16:M.f32; LLM.loading=true; LLM.err=""; LLM.pct=0; upd();
+    try{ const W=await lib(); LLM.engine=await W.CreateMLCEngine(id,{initProgressCallback:p=>{ LLM.pct=Math.round((p.progress||0)*100); LLM.msg=p.text||""; upd(); }});
+      LLM.id=id; LLM.ready=true; LS.set("llmModel",size); toast("IA no aparelho pronta ✓"); }
+    catch(e){ LLM.err="Não consegui carregar a IA: "+(e&&e.message?e.message.slice(0,140):"erro")+(location.protocol==="https:"&&/claude/.test(location.host)?" (dentro do Claude ela não funciona; use o app do GitHub)":""); LLM.engine=null; }
+    LLM.loading=false; upd(); };
+  window.llmOff=async(del)=>{ try{ if(LLM.engine) await LLM.engine.unload(); }catch(e){} const id=LLM.id; LLM.engine=null; LLM.ready=false; LS.set("llmModel","");
+    if(del){ try{ const W=await lib(); for(const M of Object.values(MODELS)) for(const x of [M.f16,M.f32]) try{ await W.deleteModelAllInfoInCache(x); }catch(e){} toast("Modelo apagado do aparelho"); }catch(e){} } upd(); };
+  // resposta com a IA, apoiada no que o app já encontrou (tema + versículos da Bíblia do aparelho)
+  window.llmAnswer=async(q,a,vers,onTok)=>{ const n=(window.uNm&&uNm())||"";
+    const sys="Você é um assistente de estudo bíblico dentro de um aplicativo de leitura da Bíblia. Responda sempre em português do Brasil, com tom acolhedor e simples, em no máximo 4 frases curtas. Não tome partido entre igrejas católica e evangélicas. Use somente as passagens e o resumo fornecidos: não cite outros versículos, não invente citações nem fatos e não copie o texto dos versículos; mencione apenas as referências entre parênteses. Se a pergunta não tiver relação com a Bíblia ou a fé, diga gentilmente que só ajuda com a Bíblia.";
+    const ctx=[`Pergunta${n?" de "+n:""}: ${q}`, a.txt&&a.txt.length?`Resumo de apoio: ${a.txt.join(" ")}`:"", vers.length?"Passagens:\n"+vers.map(v=>`${v.lbl}: ${v.vs.map(x=>x[1]).join(" ").slice(0,500)}`).join("\n"):""].filter(Boolean).join("\n\n");
+    const st=await LLM.engine.chat.completions.create({messages:[{role:"system",content:sys},{role:"user",content:ctx}],stream:true,temperature:0.4,max_tokens:260});
+    let out=""; for await (const c of st){ const d=c.choices&&c.choices[0]&&c.choices[0].delta&&c.choices[0].delta.content; if(d){ out+=d; onTok(out); } } return out.trim(); };
+  window.llmPanel=(keep)=>{ const P=$("llmPanel"); if(!P) return; if(!keep&&P.style.display!=="none"){ P.style.display="none"; return; } P.style.display="";
+    const cur=LS.get("llmModel","");
+    P.innerHTML=`<b>🧪 IA no aparelho (experimental)</b><p class="small">Um modelo de linguagem pequeno (Qwen 2.5) roda dentro do seu celular: sem chave, sem servidor e sem mandar suas perguntas para a internet. O app escolhe o tema e os versículos e a IA escreve a explicação. Modelos pequenos podem errar: confira sempre na Bíblia.</p>
+      ${LLM.ready?`<p class="small">✓ Ligada: ${esc(LLM.id||"")}</p><div class="row"><button class="btn ghost sm" id="llmOffB">Desligar</button><button class="btn ghost sm" id="llmDelB">Desligar e apagar do aparelho</button></div>`
+      :LLM.loading?`<div class="srpb"><i style="width:${Math.max(6,LLM.pct)}%"></i></div><p class="small">${esc(LLM.msg||"Preparando…")}</p>`
+      :`<p class="small">O primeiro download é grande: use o Wi-Fi. Depois fica guardado no aparelho.</p><div class="row"><button class="btn sm" id="llmBig">Baixar o melhor em português (${MODELS.big.sz})</button><button class="btn ghost sm" id="llmSm">Versão menor (${MODELS.small.sz})</button></div>`}
+      ${LLM.err?`<p class="small late">${esc(LLM.err)}</p>`:""}<p class="small">Precisa de Chrome 121+ no Android 12+ (celulares intermediários ou melhores) ou iPhone com iOS 26+.</p>`;
+    const on=(i,f)=>{ const b=$(i); if(b) b.onclick=f; }; on("llmBig",()=>llmLoad("big")); on("llmSm",()=>llmLoad("small")); on("llmOffB",()=>llmOff(false)); on("llmDelB",()=>llmOff(true)); };
+  // religa sozinho se já foi baixado antes (carrega do cache do aparelho)
+  window.llmAuto=()=>{ const m=LS.get("llmModel",""); if(m&&!LLM.ready&&!LLM.loading) llmLoad(m); };
+}
 { const F=s=>" "+fold(String(s)).replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim()+" ";
   const has=(T,k)=>T.includes(fold(k));
   const nm=()=>(window.uNm&&uNm())||"";
@@ -6832,7 +6870,7 @@ const ASK_N=[["Adão","adao","אָדָם","adam","humano; ligado a adamah, “te
   // ---------- interface ----------
   const sh=document.createElement("div"); sh.className="sheet"; sh.id="askSheet";
   sh.innerHTML=`<div class="panel askp"><div class="askh"><span class="askav">💬</span><b>Pergunte à Bíblia</b><button type="button" class="askib" id="askNew" title="Nova conversa">＋</button><button type="button" class="askib" data-close title="Fechar">✕</button></div>
-    <div class="askm" id="askM"></div><div class="aski"><input id="askIn" type="text" enterkeyhint="send" placeholder="Escreva a sua pergunta…" autocomplete="off"><button type="button" id="askGo" aria-label="Enviar">↑</button></div></div>`;
+    <button type="button" class="llmst" id="llmChip">🧪 IA no aparelho</button><div id="llmPanel" class="llmp" style="display:none"></div><div class="askm" id="askM"></div><div class="aski"><input id="askIn" type="text" enterkeyhint="send" placeholder="Escreva a sua pergunta…" autocomplete="off"><button type="button" id="askGo" aria-label="Enviar">↑</button></div></div>`;
   document.body.appendChild(sh); sh.addEventListener("click",e=>{ if(e.target===sh||e.target.hasAttribute("data-close")) sh.classList.remove("open"); });
   const M=$("askM"); let H=LS.get("askHist",[]); const save=()=>{ LS.set("askHist",H.slice(-40)); };
   const scroll=()=>{ M.scrollTop=M.scrollHeight; };
@@ -6863,6 +6901,10 @@ const ASK_N=[["Adão","adao","אָדָם","adam","humano; ligado a adamah, “te
     bub("me",esc(q)); H.push({u:q}); const ty=bub("bot typing",'<span class="askdots"><i></i><i></i><i></i></span>');
     let a=answer(q); if(a.txt[0]==="Me dê outro versículo"||/outro versiculo/.test(F(q))){ const last=[...H].reverse().find(x=>x.a&&x.a.tag&&ASK_T.some(t=>t.t===x.a.tag)); const t=last?ASK_T.find(x=>x.t===last.a.tag):ASK_T[Math.floor(Math.random()*ASK_T.length)];
       const pool=ASK_T.filter(x=>x!==t&&x.t!=="Luto"); const o=t&&last?t:pool[Math.floor(Math.random()*pool.length)]; a={tag:o.t,txt:[last?"Mais uma passagem sobre esse assunto:":"Uma passagem para hoje:"],refs:[o.r[(H.length)%o.r.length]],chips:["Me dê outro versículo"],pray:o.o}; }
+    if(LLM.ready&&a.tag&&!["Cuidado","Olá","Sobre","Busca","Passagem","Etimologia","No original"].includes(a.tag)){
+      let lb=null; try{ const vers=(await Promise.all((a.refs||[]).slice(0,3).map(r=>refData(r)))).filter(v=>v&&v.vs.length); ty.remove(); const b=lb=bub("bot",`<span class="askt">${esc(a.tag)} · IA no aparelho</span>`); const p=document.createElement("p"); b.appendChild(p);
+        const txt=await llmAnswer(q,a,vers,t=>{ p.textContent=t; scroll(); }); b.remove(); a=Object.assign({},a,{txt:[txt||a.txt.join(" ")],tag:a.tag+" · IA no aparelho"}); await renderAns(a,false); H.push({a}); save(); busy=false; return; }
+      catch(e){ if(lb) lb.remove(); M.appendChild(ty); /* volta para o assistente simulado */ } }
     await new Promise(r=>setTimeout(r,500+Math.min(900,q.length*15))); ty.remove();
     await renderAns(a,true); H.push({a}); save(); busy=false; }
   function intro(){ const n=nm(); const b=bub("bot",`<span class="askt">Olá${n?", "+esc(n):""}!</span><p>Pergunte sobre um sentimento, uma dúvida, um personagem ou um versículo. Eu respondo com passagens da Bíblia que está no seu app.</p><p class="small">Assistente simulado do app, sem inteligência artificial: segue um roteiro de temas e não substitui um padre, pastor ou acompanhamento.</p>`);
@@ -6870,7 +6912,8 @@ const ASK_N=[["Adão","adao","אָדָם","adam","humano; ligado a adamah, “te
   function draw(){ M.innerHTML=""; intro(); H.forEach(x=>{ if(x.u) bub("me",esc(x.u)); else if(x.a) renderAns(x.a,false); }); setTimeout(scroll,50); }
   $("askGo").onclick=()=>send($("askIn").value); $("askIn").onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); send($("askIn").value); } };
   $("askNew").onclick=()=>{ H=[]; save(); draw(); };
-  window.askOpen=(q)=>{ draw(); openSheet("askSheet"); if(q) setTimeout(()=>send(q),300); };
+  $("llmChip").onclick=()=>llmPanel();
+  window.askOpen=(q)=>{ draw(); openSheet("askSheet"); try{ llmAuto(); }catch(e){} if(q) setTimeout(()=>send(q),300); };
   // entradas: menu lateral, cartão do Hoje e aba Estudo
   const ref=document.querySelector('.ditem[data-act="remind"]')||document.querySelector('.ditem[data-act="sheet"]');
   if(ref) ref.insertAdjacentHTML("beforebegin",`<button class="ditem" data-act="ask"><i>💬</i><span><b>Pergunte à Bíblia</b><em>Passagens para o que você está vivendo</em></span></button>`);
@@ -6878,7 +6921,7 @@ const ASK_N=[["Adão","adao","אָדָם","adam","humano; ligado a adamah, “te
   document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="ask"]'); if(!b) return; e.stopPropagation(); e.preventDefault(); try{ closeDrawer(); }catch(_){} askOpen(); },true);
   // tour (Estudo)
   { const k=TOUR.findIndex(f=>{ try{ return f().h==="Marcações e notas"; }catch(e){ return false; } });
-    TOUR.splice(k>=0?k:TOUR.length-1,0,()=>({i:"💬",h:"Pergunte à Bíblia",p:"Escreva o que está sentindo ou o que quer saber, como “estou ansioso”, “quem foi Elias?”, “o que diz Jo 3,16?”, “explique a leitura de hoje” ou até etimologia: “de onde vem a palavra Evangelho?”, “o que significa o nome Pedro?”, “como se diz amor em grego?”. O assistente responde com uma explicação curta, uma oração e os versículos tirados da Bíblia do seu app, que você pode abrir e ouvir. É um assistente simulado, sem inteligência artificial.",
+    TOUR.splice(k>=0?k:TOUR.length-1,0,()=>({i:"💬",h:"Pergunte à Bíblia",p:"Escreva o que está sentindo ou o que quer saber, como “estou ansioso”, “quem foi Elias?”, “o que diz Jo 3,16?”, “explique a leitura de hoje” ou até etimologia: “de onde vem a palavra Evangelho?”, “o que significa o nome Pedro?”, “como se diz amor em grego?”. O assistente responde com uma explicação curta, uma oração e os versículos tirados da Bíblia do seu app, que você pode abrir e ouvir. Por padrão é um assistente simulado; no app do GitHub dá para ligar, em 🧪 IA no aparelho, uma inteligência artificial pequena que roda dentro do celular, sem chave e sem internet depois de baixada.",
       html:`<div class="tact"><button class="btn ghost" id="tAsk">💬 Experimentar</button></div>`, after:()=>{ $("tAsk").onclick=()=>{ endTour(); setTimeout(()=>askOpen(),250); }; }})); }
 }
 </script>
