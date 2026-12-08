@@ -680,6 +680,13 @@ body:not([data-tab=plano]) #pgCard{display:none!important}
 html:not(.nomap) #autoBtn{bottom:calc(var(--tabh) + var(--ph) + 12px + 54px + env(safe-area-inset-bottom))!important}
 body.focus #toTop,body.focus #autoBtn,body.focus #focusBtn,body.focus #mapBtn,body.focus #legBtn{bottom:calc(var(--ph) + 12px + env(safe-area-inset-bottom))!important}
 body:not([data-tab=hoje]) #focusBtn,body:not([data-tab=hoje]) #autoBtn{display:none!important}
+.acfl{display:block;margin:6px 0;font-size:12.5px;color:var(--muted)}.acfl input{display:block;width:100%;box-sizing:border-box;margin-top:3px;font:inherit;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.acftut{margin:8px 0;padding-left:20px;font-size:13px;line-height:1.45}.acftut li{margin-bottom:5px}
+.acfdados{margin-top:10px;text-align:center}
+.dsec,.dsec *{text-transform:none!important;letter-spacing:normal!important}.dsec li{font-weight:400!important;color:var(--ink)!important}
+.dsec{margin:10px 0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card)}.dsec b{font-size:14.5px}.dsec ul{margin:6px 0 0;padding-left:18px;font-size:13.5px;line-height:1.45}
+.dact{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.btn.dang{color:#c0392b;border-color:#c0392b}.btn.sm.dang:not(.ghost){background:#c0392b;color:#fff}
+
 .llmst{display:flex;align-items:center;justify-content:space-between;gap:8px}.llmst i{font-style:normal;font-size:15px}
 .acf{max-height:62%!important}
 .acfhd{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}.acfhd b{font-size:15px}
@@ -6835,6 +6842,7 @@ window.LLM={ready:false,loading:false,pct:0,msg:"",engine:null,id:null,err:""};
   window.aiReady=()=>{ const m=mode(); return m==="claude"?!!SMP:m==="online"?navigator.onLine:m==="local"?LLM.ready:false; };
   const SYS="Você é um assistente de estudo bíblico dentro de um aplicativo de leitura da Bíblia. Responda sempre em português do Brasil, com tom acolhedor e simples, em no máximo 4 frases curtas. Não tome partido entre igrejas católica e evangélicas. Use somente as passagens e o resumo fornecidos: não cite outros versículos, não invente citações nem fatos e não copie o texto dos versículos; mencione apenas as referências entre parênteses. Se a pergunta não tiver relação com a Bíblia ou a fé, diga gentilmente que só ajuda com a Bíblia.";
   const ctxOf=(q,a,vers)=>{ const n=(window.uNm&&uNm())||""; return [`Pergunta${n?" de "+n:""}: ${q}`, a.txt&&a.txt.length?`Resumo de apoio: ${a.txt.join(" ")}`:"", vers.length?"Passagens:\n"+vers.map(v=>`${v.lbl}: ${v.vs.map(x=>x[1]).join(" ").slice(0,500)}`).join("\n"):""].filter(Boolean).join("\n\n"); };
+  window.AI_SYS=SYS; window.aiCtx=ctxOf;
   window.aiAnswer=async(q,a,vers,onTok)=>{ const m=mode(), ctx=ctxOf(q,a,vers);
     if(m==="local") return llmAnswer(q,a,vers,onTok);
     if(m==="claude"){ try{ const r=await SMP(SYS+"\n\n"+ctx,{modelTier:"quick",cache:false,onText:({text})=>onTok(text)}); return r.text; }
@@ -6958,7 +6966,7 @@ window.LLM={ready:false,loading:false,pct:0,msg:"",engine:null,id:null,err:""};
     bub("me",esc(q)); H.push({u:q}); const ty=bub("bot typing",'<span class="askdots"><i></i><i></i><i></i></span>');
     let a=answer(q); if(a.txt[0]==="Me dê outro versículo"||/outro versiculo/.test(F(q))){ const last=[...H].reverse().find(x=>x.a&&x.a.tag&&ASK_T.some(t=>t.t===x.a.tag)); const t=last?ASK_T.find(x=>x.t===last.a.tag):ASK_T[Math.floor(Math.random()*ASK_T.length)];
       const pool=ASK_T.filter(x=>x!==t&&x.t!=="Luto"); const o=t&&last?t:pool[Math.floor(Math.random()*pool.length)]; a={tag:o.t,txt:[last?"Mais uma passagem sobre esse assunto:":"Uma passagem para hoje:"],refs:[o.r[(H.length)%o.r.length]],chips:["Me dê outro versículo"],pray:o.o}; }
-    if(aiReady()&&a.tag&&!["Cuidado","Olá","Sobre","Busca","Passagem","Etimologia","No original"].includes(a.tag)){ const ML={claude:"IA do Claude",online:"IA online",local:"IA no aparelho"}[LS.get("askMode","sim")]||"IA";
+    if(aiReady()&&a.tag&&!["Cuidado","Olá","Sobre","Busca","Passagem","Etimologia","No original"].includes(a.tag)){ const ML={claude:"IA do Claude",online:"IA online",local:"IA no aparelho",app:"Servidor do app",meu:"Meu servidor"}[LS.get("askMode","sim")]||"IA";
       let lb=null; try{ const vers=(await Promise.all((a.refs||[]).slice(0,3).map(r=>refData(r)))).filter(v=>v&&v.vs.length); ty.remove(); const b=lb=bub("bot",`<span class="askt">${esc(a.tag)} · ${ML}</span><p class="small">pensando…</p>`); const p=document.createElement("p"); b.appendChild(p);
         const txt=await aiAnswer(q,a,vers,t=>{ const w=b.querySelector("p.small"); if(w) w.remove(); p.textContent=t; scroll(); }); b.remove(); a=Object.assign({},a,{txt:[txt||a.txt.join(" ")],tag:a.tag+" · "+ML}); await renderAns(a,false); H.push({a}); save(); busy=false; return; }
       catch(e){ if(lb) lb.remove(); M.appendChild(ty); a=Object.assign({},a,{tag:a.tag+" · simulado (IA indisponível agora)"}); } }
@@ -6980,6 +6988,114 @@ window.LLM={ready:false,loading:false,pct:0,msg:"",engine:null,id:null,err:""};
   { const k=TOUR.findIndex(f=>{ try{ return f().h==="Marcações e notas"; }catch(e){ return false; } });
     TOUR.splice(k>=0?k:TOUR.length-1,0,()=>({i:"💬",h:"Pergunte à Bíblia",p:"Escreva o que está sentindo ou o que quer saber, como “estou ansioso”, “quem foi Elias?”, “o que diz Jo 3,16?”, “explique a leitura de hoje” ou até etimologia: “de onde vem a palavra Evangelho?”, “o que significa o nome Pedro?”, “como se diz amor em grego?”. O assistente responde com uma explicação curta, uma oração e os versículos tirados da Bíblia do seu app, que você pode abrir e ouvir. Por padrão é um assistente simulado. Na engrenagem ⚙ você escolhe se quer usar uma IA de verdade (online grátis, no aparelho ou, dentro do Claude, a IA do Claude), com os prós, contras e riscos de cada uma.",
       html:`<div class="tact"><button class="btn ghost" id="tAsk">💬 Experimentar</button></div>`, after:()=>{ $("tAsk").onclick=()=>{ endTour(); setTimeout(()=>askOpen(),250); }; }})); }
+}
+// ---------- servidor de IA próprio (Cloudflare Worker ou compatível com OpenAI) + servidor do app com limite diário ----------
+const B90_AI_URL=""; // endereço do servidor de IA do app (Cloudflare Worker); vazio = opção escondida
+const B90_AI_LIMIT=15; // perguntas por aparelho por dia no servidor do app
+const WORKER_SRC="// =====================================================================\n//  Servidor de IA do app \"B\u00edblia em 90 dias\" (Cloudflare Worker)\n//  - Recebe a pergunta do app, pede a resposta ao Workers AI e devolve.\n//  - N\u00c3O guarda perguntas nem respostas.\n//  - Se voc\u00ea vincular um KV chamado CONTAGEM, conta s\u00f3 QUANTAS perguntas\n//    cada aparelho fez no dia (um c\u00f3digo an\u00f4nimo), para aplicar o limite.\n//  Vari\u00e1veis opcionais (Configura\u00e7\u00f5es > Vari\u00e1veis):\n//    SENHA   -> se definida, s\u00f3 quem souber a senha consegue usar\n//    LIMITE  -> perguntas por aparelho por dia (padr\u00e3o 15)\n//    MODELO  -> modelo do Workers AI (padr\u00e3o abaixo)\n// =====================================================================\nconst MODELO_PADRAO = \"@cf/google/gemma-4-26b-a4b-it\";\nconst LIMITE_POR_PESSOA = 15;\n\nexport default {\n  async fetch(req, env) {\n    const cors = {\n      \"Access-Control-Allow-Origin\": \"*\",\n      \"Access-Control-Allow-Methods\": \"GET, POST, OPTIONS\",\n      \"Access-Control-Allow-Headers\": \"Content-Type, Authorization, X-Cliente\",\n    };\n    const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...cors, \"Content-Type\": \"application/json; charset=utf-8\" } });\n    if (req.method === \"OPTIONS\") return new Response(null, { headers: cors });\n    const lim = Number(env.LIMITE || LIMITE_POR_PESSOA);\n    const modelo = env.MODELO || MODELO_PADRAO;\n    if (req.method === \"GET\") return J({ ok: true, app: \"biblia90\", modelo, limite: lim, senha: !!env.SENHA, contagem: !!env.CONTAGEM });\n    if (req.method !== \"POST\") return J({ erro: \"metodo\" }, 405);\n    if (env.SENHA && (req.headers.get(\"Authorization\") || \"\") !== \"Bearer \" + env.SENHA) return J({ erro: \"senha\" }, 401);\n    if (!env.AI) return J({ erro: \"sem_ai\", detalhe: \"Vincule o Workers AI com o nome AI.\" }, 500);\n\n    let body;\n    try { body = await req.json(); } catch (e) { return J({ erro: \"json\" }, 400); }\n    const msgs = (Array.isArray(body.messages) ? body.messages : [])\n      .filter(m => m && [\"system\", \"user\", \"assistant\"].includes(m.role) && typeof m.content === \"string\")\n      .slice(-6).map(m => ({ role: m.role, content: m.content.slice(0, 6000) }));\n    if (!msgs.length) return J({ erro: \"vazio\" }, 400);\n\n    // limite por aparelho (s\u00f3 se o KV CONTAGEM estiver vinculado)\n    const dia = new Date().toISOString().slice(0, 10);\n    const quem = (req.headers.get(\"X-Cliente\") || \"\").replace(/[^a-z0-9-]/gi, \"\").slice(0, 40) || (\"ip-\" + (req.headers.get(\"CF-Connecting-IP\") || \"?\"));\n    let usados = 0, chave = \"\";\n    if (env.CONTAGEM) {\n      chave = dia + \":\" + await hash(quem);\n      usados = Number(await env.CONTAGEM.get(chave) || 0);\n      if (usados >= lim) return J({ erro: \"limite\", limite: lim, restantes: 0 }, 429);\n    }\n\n    try {\n      const r = await env.AI.run(modelo, {\n        messages: msgs,\n        max_tokens: Math.min(400, Number(body.max_tokens) || 300),\n        temperature: typeof body.temperature === \"number\" ? body.temperature : 0.4,\n      });\n      const txt = (r && (r.response || (r.choices && r.choices[0] && r.choices[0].message && r.choices[0].message.content) || (r.result && r.result.response))) || \"\";\n      if (env.CONTAGEM) await env.CONTAGEM.put(chave, String(usados + 1), { expirationTtl: 172800 });\n      return J({ choices: [{ message: { role: \"assistant\", content: String(txt) } }], modelo, limite: lim, restantes: env.CONTAGEM ? Math.max(0, lim - usados - 1) : null });\n    } catch (e) {\n      const m = String((e && e.message) || e);\n      const cota = /neuron|quota|limit|4006|429/i.test(m);\n      return J({ erro: cota ? \"cota\" : \"ia\", detalhe: m.slice(0, 200) }, cota ? 429 : 502);\n    }\n  },\n};\n\nasync function hash(s) {\n  const d = await crypto.subtle.digest(\"SHA-256\", new TextEncoder().encode(s));\n  return [...new Uint8Array(d)].slice(0, 12).map(b => b.toString(16).padStart(2, \"0\")).join(\"\");\n}\n";
+{ const cid=()=>{ let c=LS.get("aiCid",""); if(!c){ c=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2)); LS.set("aiCid",c); } return c; };
+  const today=()=>new Date().toISOString().slice(0,10);
+  const usedToday=()=>{ const o=LS.get("aiDay",{}); return o.d===today()?(o.n||0):0; };
+  const addUse=(rest)=>{ const n=usedToday()+1; LS.set("aiDay",{d:today(),n,rest:rest==null?null:rest}); };
+  const restApp=()=>{ const o=LS.get("aiDay",{}); const r=o.d===today()&&o.rest!=null?o.rest:B90_AI_LIMIT-usedToday(); return Math.max(0,r); };
+  const MEU=()=>LS.get("aiMeu",{url:"",key:"",model:""});
+  async function srvAsk(url,key,model,msgs){ const ctl=new AbortController(), t=setTimeout(()=>ctl.abort(),45000);
+    try{ const h={"Content-Type":"application/json","X-Cliente":cid()}; if(key) h.Authorization="Bearer "+key;
+      const r=await fetch(url,{method:"POST",headers:h,signal:ctl.signal,body:JSON.stringify({model:model||undefined,messages:msgs,temperature:0.4,max_tokens:300,stream:false})});
+      let j=null; try{ j=await r.json(); }catch(e){}
+      if(!r.ok){ const e=new Error((j&&(j.erro||j.error&&(j.error.message||j.error)))||("HTTP "+r.status)); e.code=(j&&j.erro)||("http"+r.status); e.j=j; throw e; }
+      const txt=j&&((j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||j.response||(j.message&&j.message.content))||"";
+      if(!String(txt).trim()){ const e=new Error("resposta vazia"); e.code="vazio"; throw e; } return {txt:String(txt).trim(),j}; }
+    finally{ clearTimeout(t); } }
+  window.aiSrvTest=async(url,key,model)=>srvAsk(url,key,model,[{role:"user",content:"Responda apenas: Olá! A IA está funcionando."}]);
+  const _ready=aiReady; window.aiReady=aiReady=()=>{ const m=LS.get("askMode","sim");
+    if(m==="app") return !!B90_AI_URL&&navigator.onLine&&restApp()>0; if(m==="meu") return !!MEU().url&&navigator.onLine; return _ready(); };
+  const _ans=aiAnswer; window.aiAnswer=aiAnswer=async(q,a,vers,onTok)=>{ const m=LS.get("askMode","sim");
+    if(m!=="app"&&m!=="meu") return _ans(q,a,vers,onTok);
+    const msgs=[{role:"system",content:AI_SYS},{role:"user",content:aiCtx(q,a,vers)}];
+    try{ const M=MEU(); const {txt,j}=m==="app"?await srvAsk(B90_AI_URL,"","",msgs):await srvAsk(M.url,M.key,M.model,msgs);
+      if(m==="app") addUse(j&&j.restantes!=null?j.restantes:null); onTok(txt); askModeLbl(); return txt; }
+    catch(e){ if(m==="app"&&(e.code==="limite")){ LS.set("aiDay",{d:today(),n:B90_AI_LIMIT,rest:0}); askModeLbl(); toast(`Você usou as ${B90_AI_LIMIT} perguntas de hoje no servidor do app. Amanhã libera de novo.`,null,4500); }
+      else if(e.code==="cota") toast("O servidor de IA atingiu o limite do dia. Respondi com o assistente simulado.",null,4000);
+      else if(e.code==="senha"||e.code==="http401") toast("Senha do servidor incorreta (⚙ → Meu servidor).",null,4000);
+      throw e; } };
+  const LBL2={app:"Servidor do app",meu:"Meu servidor"};
+  const _lbl=askModeLbl; window.askModeLbl=askModeLbl=()=>{ const m=LS.get("askMode","sim"); if(!LBL2[m]) return _lbl(); const e=$("llmChip"); if(!e) return;
+    let t=LBL2[m]; if(m==="app") t+=` · restam ${restApp()} hoje`; if(m==="meu"&&!MEU().url) t+=" · não configurado"; if(!navigator.onLine) t+=" · sem internet";
+    e.innerHTML=`<span>Respondendo com: <b>${esc(t)}</b></span><i>⚙</i>`; e.classList.add("on"); };
+  const card=(k,ic,t,tags,pros,cons,extra)=>{ const on=LS.get("askMode","sim")===k; return `<div class="acfo${on?" on":""}" data-m2="${k}"><div class="acfh"><span class="acfr">${on?"●":"○"}</span><b>${ic} ${t}</b></div>
+      <div class="acft">${tags.map(x=>`<span>${x}</span>`).join("")}</div>
+      <div class="acfpc"><div><em>A favor</em><ul>${pros.map(x=>`<li>${x}</li>`).join("")}</ul></div><div><em>Contra / riscos</em><ul>${cons.map(x=>`<li>${x}</li>`).join("")}</ul></div></div>${extra||""}</div>`; };
+  let showTut=false, DRAFT=null;
+  const _draw=askCfgDraw; window.askCfgDraw=askCfgDraw=()=>{ if($("aiUrl")) DRAFT={url:$("aiUrl").value,key:$("aiKey").value,model:$("aiMod").value}; _draw(); const P=$("askCfg"); if(!P) return; const M=DRAFT||MEU(), m=LS.get("askMode","sim");
+    const meuX=`<div class="acfx"><label class="acfl">Endereço do servidor<input id="aiUrl" type="url" inputmode="url" placeholder="https://minha-ia.seu-nome.workers.dev" value="${esc(M.url||"")}"></label>
+      <label class="acfl">Senha de acesso (opcional)<input id="aiKey" type="password" autocomplete="off" placeholder="só se você criou a variável SENHA" value="${esc(M.key||"")}"></label>
+      <label class="acfl">Modelo (opcional, para Ollama/LM Studio/OpenRouter)<input id="aiMod" type="text" autocomplete="off" placeholder="ex.: qwen2.5:7b" value="${esc(M.model||"")}"></label>
+      <div class="row"><button class="btn sm" id="aiSave">Salvar e usar</button><button class="btn ghost sm" id="aiTest">Testar conexão</button></div><p class="small" id="aiTestR"></p>
+      <div class="row"><button class="btn ghost sm" id="aiCopy">📋 Copiar código do servidor</button><button class="btn ghost sm" id="aiTut">${showTut?"Esconder":"Como montar"} o passo a passo</button></div>
+      ${showTut?`<ol class="acftut">
+        <li>Crie uma conta grátis em <b>dash.cloudflare.com</b> (dá pelo navegador do celular).</li>
+        <li>Vá em <b>Workers e Pages → Criar → Começar com "Hello World"</b>, dê um nome (ex.: <i>minha-ia-biblia</i>) e toque em <b>Implantar</b>.</li>
+        <li>Toque em <b>Editar código</b>, apague tudo, cole o código copiado aqui no app e toque em <b>Implantar</b>.</li>
+        <li>No Worker, abra <b>Configurações → Vinculações → Adicionar → Workers AI</b> e use o nome <b>AI</b>.</li>
+        <li>(Opcional, recomendado) Para limitar as perguntas por dia: em <b>Armazenamento → KV</b> crie um namespace e vincule ao Worker com o nome <b>CONTAGEM</b>. O padrão é 15 por aparelho; mude com a variável <b>LIMITE</b>.</li>
+        <li>(Opcional) Para só você usar: em <b>Configurações → Variáveis</b> crie <b>SENHA</b> (como segredo) e coloque a mesma senha aqui.</li>
+        <li>Copie o endereço do Worker (termina em <i>.workers.dev</i>), cole acima e toque em <b>Testar conexão</b>.</li></ol>
+        <p class="small">O plano grátis da Cloudflare dá 10.000 "neurons" por dia; cada resposta do app gasta poucas dezenas, o que costuma render centenas de respostas por dia. O código não guarda perguntas nem respostas.</p>
+        <p class="small"><b>Quer usar o seu computador?</b> Instale o <b>Ollama</b>, rode <i>ollama pull qwen2.5:7b</i>, inicie com a variável <i>OLLAMA_ORIGINS=*</i> e, para o celular alcançar o PC com segurança, crie um túnel <i>cloudflared</i> (https). O endereço fica <i>https://seu-tunel/v1/chat/completions</i> e o modelo <i>qwen2.5:7b</i>.</p>`:""}</div>`;
+    let html=card("meu","🔧","Meu servidor de IA",["0 MB","precisa de internet","os dados vão para o SEU servidor"],["Você controla tudo: onde roda, quem usa e o que é guardado","Qualidade boa (modelo Gemma de 26B na Cloudflare, ou o que você escolher)","Grátis dentro da cota da sua conta Cloudflare"],["Precisa montar uma vez (passo a passo abaixo, dá pelo celular)","Depende da sua conta/servidor estar no ar","Pode errar ou inventar: confira na Bíblia"],meuX);
+    if(B90_AI_URL) html=card("app","☁️","Servidor do app",["0 MB","precisa de internet",`limite: ${B90_AI_LIMIT} perguntas por dia`],["Sem montar nada: é só ativar","Boa qualidade (modelo Gemma de 26B)","O código do servidor é aberto e não guarda as perguntas"],[`Limite de ${B90_AI_LIMIT} perguntas por dia por aparelho (restam ${restApp()} hoje)`,"As perguntas passam pelo servidor do criador do app, na Cloudflare","A cota é dividida entre todos os usuários: em dias de muito uso pode acabar","Pode errar ou inventar: confira na Bíblia"],m!=="app"?`<div class="acfx"><p class="small"><b>Ao ativar</b>, cada pergunta, com o resumo e os versículos escolhidos pelo app, é enviada pela internet ao servidor do app (Cloudflare). Nada é guardado lá; só um contador anônimo de quantas perguntas este aparelho fez hoje.</p><button class="btn sm" id="aiAppOn">Entendi, ativar o servidor do app</button></div>`:"")+html;
+    const anchor=P.querySelector('.acfo[data-m="local"]'); if(anchor) anchor.insertAdjacentHTML("beforebegin",html); else P.insertAdjacentHTML("beforeend",html);
+    P.insertAdjacentHTML("beforeend",`<p class="small acfdados"><button class="lnk" id="aiDados">🔒 Ver onde ficam todos os seus dados</button></p>`);
+    // na lista original, desmarca o modo se for app/meu
+    if(LBL2[m]) P.querySelectorAll('.acfo[data-m]').forEach(c=>{ c.classList.remove("on"); const r=c.querySelector(".acfr"); if(r) r.textContent="○"; });
+    P.querySelectorAll('.acfo[data-m2]').forEach(c=>c.onclick=e=>{ if(e.target.closest("button,input,label,a,ol")) return; const k=c.dataset.m2;
+      if(k==="app"&&LS.get("askMode","sim")!=="app"){ const b=$("aiAppOn"); if(b) b.scrollIntoView({block:"nearest"}); return; }
+      if(k==="meu"&&!MEU().url){ $("aiUrl").focus(); return; } LS.set("askMode",k); askCfgDraw(); askModeLbl(); });
+    const on=(id,f)=>{ const b=$(id); if(b) b.onclick=f; };
+    on("aiAppOn",()=>{ LS.set("askMode","app"); askCfgDraw(); askModeLbl(); toast("Servidor do app ativado"); });
+    const read=()=>({url:($("aiUrl").value||"").trim(),key:($("aiKey").value||"").trim(),model:($("aiMod").value||"").trim()});
+    on("aiSave",()=>{ const v=read(); if(!/^https?:\/\//i.test(v.url)){ $("aiTestR").textContent="Coloque um endereço começando com https://"; return; } LS.set("aiMeu",v); LS.set("askMode","meu"); DRAFT=null; $("aiUrl").value=v.url; askCfgDraw(); askModeLbl(); toast("Meu servidor salvo ✓"); });
+    on("aiTest",async()=>{ const v=read(), R=$("aiTestR"); if(!/^https?:\/\//i.test(v.url)){ R.textContent="Coloque um endereço começando com https://"; return; } R.textContent="Testando…";
+      try{ const {txt,j}=await aiSrvTest(v.url,v.key,v.model); R.textContent=`✓ Funcionou! Resposta: “${txt.slice(0,80)}”${j&&j.modelo?` · modelo ${j.modelo}`:""}${j&&j.restantes!=null?` · restam ${j.restantes} hoje`:""}`; }
+      catch(e){ R.textContent="✗ Não funcionou: "+({senha:"senha incorreta",http401:"senha incorreta",limite:"limite do dia atingido",cota:"a cota do dia da Cloudflare acabou",sem_ai:"falta vincular o Workers AI com o nome AI"}[e.code]||(e.name==="AbortError"?"o servidor demorou demais":(e.message||"erro de conexão")))+"."; } });
+    on("aiCopy",async()=>{ try{ await navigator.clipboard.writeText(WORKER_SRC); toast("Código copiado ✓ Cole no editor do Worker"); }catch(e){ const t=document.createElement("textarea"); t.value=WORKER_SRC; document.body.appendChild(t); t.select(); try{ document.execCommand("copy"); toast("Código copiado ✓"); }catch(_){ toast("Não consegui copiar"); } t.remove(); } });
+    on("aiTut",()=>{ showTut=!showTut; askCfgDraw(); });
+    on("aiDados",()=>{ try{ dadosOpen(); }catch(e){} }); };
+}
+// ---------- "Seus dados": onde fica cada informação, e como baixar ou apagar ----------
+{ const sh=document.createElement("div"); sh.className="sheet"; sh.id="dadosSheet";
+  sh.innerHTML=`<div class="panel"><h3>🔒 Seus dados</h3><div id="dadosB"></div><div class="row"><button class="btn ghost" data-close>Fechar</button></div></div>`;
+  document.body.appendChild(sh); sh.addEventListener("click",e=>{ if(e.target===sh||e.target.hasAttribute("data-close")) sh.classList.remove("open"); });
+  const sz=n=>n>1e6?(n/1e6).toLocaleString("pt-BR",{maximumFractionDigits:1})+" MB":Math.max(1,Math.round(n/1024))+" KB";
+  async function draw(){ const B=$("dadosB"); let ls=0,n=0; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k.startsWith("b90_")){ n++; ls+=(localStorage.getItem(k)||"").length*2; } }
+    let est=""; try{ const e=await navigator.storage.estimate(); est=sz(e.usage||0); }catch(e){}
+    const mode=LS.get("askMode","sim"), MEU=LS.get("aiMeu",{}), hist=(LS.get("askHist",[])||[]).length;
+    const fora={sim:"Nada: o Pergunte à Bíblia responde dentro do aparelho.",local:"Nada: a IA roda dentro do aparelho (só o modelo foi baixado da internet).",claude:"As perguntas do Pergunte vão para o Claude, na sua conta.",online:"As perguntas do Pergunte vão para a Pollinations.ai (terceiros).",app:"As perguntas do Pergunte passam pelo servidor do app (Cloudflare), sem serem guardadas.",meu:`As perguntas do Pergunte vão para o seu servidor: ${esc(MEU.url||"(não configurado)")}`}[mode]||"";
+    B.innerHTML=`<p class="small">Este app não tem conta nem servidor guardando seus dados. Veja onde está cada coisa e o que você pode fazer:</p>
+      <div class="dsec"><b>📱 No seu aparelho</b><ul><li>Progresso, marcações, anotações, estudos, planos, preferências e seu nome (${n} itens, ${sz(ls)})</li><li>Conversas do Pergunte à Bíblia: ${hist} mensagens</li><li>Bíblia carregada, traduções importadas, foto de fundo, áudios do podcast e IA baixada (arquivos do app no total: ${est||"—"})</li></ul></div>
+      <div class="dsec"><b>📊 Na sua planilha Google</b><ul><li>Só se você vincular uma planilha sua. Ela fica na sua conta Google; o app só lê e escreve nela quando você usa.</li></ul></div>
+      <div class="dsec"><b>🌐 O que sai do aparelho agora</b><ul><li>${fora}</li><li>Traduções e o dicionário são baixados do site do app, sem enviar nada seu.</li><li>Leitura em voz alta usa as vozes do próprio celular.</li></ul></div>
+      <div class="dsec"><b>Ações</b><div class="dact">
+        <button class="btn ghost sm" id="dBk">💾 Baixar meus dados (backup)</button>
+        <button class="btn ghost sm" id="dAsk">Apagar conversas do Pergunte</button>
+        <button class="btn ghost sm" id="dSrv">Esquecer meu servidor de IA</button>
+        <button class="btn ghost sm" id="dLlm">Apagar a IA baixada</button>
+        <button class="btn ghost sm dang" id="dAll">Apagar TODOS os dados deste aparelho</button></div><div id="dConf"></div></div>`;
+    const on=(id,f)=>{ const b=$(id); if(b) b.onclick=f; };
+    on("dBk",()=>{ sh.classList.remove("open"); setTimeout(()=>bkOpen(),200); });
+    on("dAsk",()=>{ LS.set("askHist",[]); toast("Conversas apagadas"); draw(); });
+    on("dSrv",()=>{ LS.set("aiMeu",{url:"",key:"",model:""}); if(["meu"].includes(LS.get("askMode","sim"))) LS.set("askMode","sim"); toast("Servidor esquecido"); draw(); try{ askModeLbl(); }catch(e){} });
+    on("dLlm",async()=>{ try{ await llmOff(true); }catch(e){} if(LS.get("askMode","sim")==="local") LS.set("askMode","sim"); draw(); });
+    on("dAll",()=>{ $("dConf").innerHTML=`<div class="bkconf"><p class="small"><b>Tem certeza?</b> Isso apaga progresso, marcações, anotações, estudos, planos, preferências, a Bíblia carregada e tudo o mais deste aparelho. Não dá para desfazer. Se quiser guardar, baixe o backup antes.</p><div class="row"><button class="btn sm dang" id="dAll2">Sim, apagar tudo</button><button class="btn ghost sm" id="dNo">Cancelar</button></div></div>`;
+      on("dNo",()=>{ $("dConf").innerHTML=""; });
+      on("dAll2",async()=>{ const ks=[]; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k.startsWith("b90_")) ks.push(k); } ks.forEach(k=>localStorage.removeItem(k));
+        try{ const db=await idb(); await new Promise(r=>{ const t=db.transaction("kv","readwrite"); t.objectStore("kv").clear(); t.oncomplete=r; t.onerror=r; }); }catch(e){}
+        try{ await llmOff(true); }catch(e){} toast("Todos os dados deste aparelho foram apagados"); setTimeout(()=>location.reload(),900); }); }); }
+  window.dadosOpen=()=>{ draw(); openSheet("dadosSheet"); };
+  const ref=document.querySelector('.ditem[data-act="backup"]'); if(ref) ref.insertAdjacentHTML("afterend",`<button class="ditem" data-act="dados"><i>🔒</i><span><b>Seus dados</b><em>Onde fica cada coisa; baixar ou apagar</em></span></button>`);
+  const pf=document.querySelector("#prefsSheet .panel h3"); if(pf) pf.insertAdjacentHTML("afterend",`<p class="small"><button class="lnk" data-act="dados">🔒 Seus dados: onde ficam e como apagar</button></p>`);
+  document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="dados"]'); if(!b) return; e.stopPropagation(); e.preventDefault(); try{ closeDrawer(); }catch(_){} try{ $("prefsSheet").classList.remove("open"); }catch(_){} setTimeout(dadosOpen,150); },true);
 }
 </script>
 </body>
