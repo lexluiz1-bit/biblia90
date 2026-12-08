@@ -679,6 +679,13 @@ body[data-tab=hoje] .t-plano,body[data-tab=hoje] .t-estudo,body[data-tab=plano] 
 html:not(.nomap) #autoBtn{bottom:calc(var(--tabh) + var(--ph) + 12px + 54px + env(safe-area-inset-bottom))!important}
 body.focus #toTop,body.focus #autoBtn,body.focus #focusBtn,body.focus #mapBtn,body.focus #legBtn{bottom:calc(var(--ph) + 12px + env(safe-area-inset-bottom))!important}
 body:not([data-tab=hoje]) #focusBtn,body:not([data-tab=hoje]) #autoBtn{display:none!important}
+.askety{display:grid;gap:6px;margin:8px 0 4px}
+.aske{display:grid;grid-template-columns:auto 1fr;gap:1px 10px;align-items:baseline;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--accent) 6%,var(--bg));border:1px solid color-mix(in srgb,var(--accent) 22%,transparent)}
+.askel{grid-row:span 3;align-self:center;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--accent);writing-mode:horizontal-tb;min-width:62px}
+.askeo{text-align:left;font-size:20px;line-height:1.3;font-family:"SBL Hebrew","Ezra SIL","Noto Serif Hebrew","Noto Serif",Georgia,serif;font-weight:500}
+.asket{font-style:italic;font-size:13.5px;color:var(--ink)}.askem{font-size:12.5px;color:var(--muted)}
+.askesrc{margin-top:4px}
+
 #askSheet .panel.askp{display:flex;flex-direction:column;height:min(88vh,calc(100% - 8px));padding:0;overflow:hidden}
 .askh{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}.askh b{flex:1;font-size:16px}
 .askav{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;font-size:15px}
@@ -6697,6 +6704,74 @@ const ASK_G=[
  {n:"Salmos",k:["o que sao os salmos","livro dos salmos"],d:"Livro de 150 orações e cânticos de Israel: louvor, lamento, gratidão, pedido de perdão. A numeração muda entre a Ave Maria (católica, da Vulgata) e as Bíblias evangélicas (hebraica) do salmo 10 ao 147.",r:["Sl* 23","Sl* 51","Sl* 150"]},
  {n:"Graça",k:["o que e graca","graca de deus"],d:"Favor e amor de Deus dados de graça, sem que seja preciso merecer. É a forma como Deus age para perdoar, salvar e transformar.",r:["Ef 2,8","2Cor 12,9"]}
 ];
+// ---------- etimologia para o "Pergunte à Bíblia" (textos escritos para o app; dicionário STEPBible CC BY 4.0) ----------
+const ASK_E=[
+ {w:"Bíblia",k:["biblia"],o:[["gr","τὰ βιβλία","ta biblía","os livros"]],d:"Vem do grego ta biblía, “os livros”, plural de biblíon (livrinho, rolo). A palavra lembra o býblos, o papiro, e a cidade fenícia de Biblos, famosa por exportá-lo. Ou seja: a Bíblia é uma biblioteca, não um livro só."},
+ {w:"Evangelho",k:["evangelho"],o:[["gr","εὐαγγέλιον","euangélion","boa notícia"]],d:"Do grego eu (bom) + angelía (anúncio): “boa notícia”. Era a palavra usada para anunciar vitórias e nascimentos de imperadores; os cristãos a usaram para anunciar Jesus.",r:["Mc 1,1"]},
+ {w:"Apóstolo",k:["apostolo"],o:[["gr","ἀπόστολος","apóstolos","enviado"]],d:"Do verbo grego apostéllō, “enviar”. Apóstolo é literalmente “enviado”: alguém mandado com uma missão em nome de outro.",r:["Mc 3,14"]},
+ {w:"Anjo",k:["anjo"],o:[["gr","ἄγγελος","ángelos","mensageiro"],["he","מַלְאָךְ","mal’akh","mensageiro"]],d:"Tanto o grego ángelos quanto o hebraico mal’akh significam “mensageiro”. O nome descreve a função: quem leva uma mensagem de Deus."},
+ {w:"Igreja",k:["igreja"],o:[["gr","ἐκκλησία","ekklēsía","assembleia (dos chamados)"],["he","קָהָל","qahal","assembleia"]],d:"Do grego ekklēsía, de ek (para fora) + kaléō (chamar): a assembleia dos que foram convocados. Antes de ser prédio, a igreja é o povo reunido. O latim ecclesia deu “igreja” e “eclesial”.",r:["Mt 16,18"]},
+ {w:"Cristo",k:["cristo"],o:[["gr","Χριστός","Christós","ungido"]],d:"Christós é o grego para “ungido”, tradução do hebraico mashíach (Messias). Não é sobrenome: “Jesus Cristo” quer dizer “Jesus, o Ungido”."},
+ {w:"Messias",k:["messias"],o:[["he","מָשִׁיחַ","mashíach","ungido"]],d:"Do hebraico mashíach, “ungido”, do verbo mashach, ungir com óleo. Reis, sacerdotes e profetas eram ungidos; Israel esperava um Ungido definitivo, da família de Davi.",r:["1Sm 16,13","Jo 1,41"]},
+ {w:"Jesus",k:["jesus"],o:[["he","יְהוֹשֻׁעַ / יֵשׁוּעַ","Yehoshua / Yeshua","o Senhor salva"],["gr","Ἰησοῦς","Iēsoûs","forma grega"]],d:"Jesus é a forma grega (Iēsoûs) do hebraico Yehoshua ou Yeshua, “o Senhor salva”. É o mesmo nome de Josué. Por isso o anjo diz: “ele salvará o seu povo”.",r:["Mt 1,21"]},
+ {w:"Emanuel",k:["emanuel"],o:[["he","עִמָּנוּ אֵל","Immanu El","Deus conosco"]],d:"Do hebraico Immanu-El: immanu (conosco) + El (Deus). “Deus conosco.”",r:["Is 7,14","Mt 1,23"]},
+ {w:"Aleluia",k:["aleluia"],o:[["he","הַלְלוּ־יָהּ","hallelu-Yah","louvem o Senhor"]],d:"Do hebraico hallelu (louvem) + Yah (forma curta do nome de Deus): “louvem o Senhor”. Aparece muitas vezes nos Salmos e no Apocalipse.",r:["Ap 19,1"]},
+ {w:"Amém",k:["amem"],o:[["he","אָמֵן","amen","firme, verdadeiro"]],d:"Do hebraico amen, da raiz ’-m-n, que dá ideia de firmeza e confiança. Dizer amém é dizer “é verdade, assim seja”. Da mesma raiz vem emunáh, fé e fidelidade."},
+ {w:"Hosana",k:["hosana"],o:[["he","הוֹשִׁיעָה נָּא","hoshi‘a na","salva, por favor"]],d:"Do hebraico hoshi‘a na, “salva, por favor!”. Era um pedido de socorro que virou aclamação de festa, gritada na entrada de Jesus em Jerusalém.",r:["Mt 21,9"]},
+ {w:"Páscoa",k:["pascoa"],o:[["he","פֶּסַח","pesach","passagem"],["gr","πάσχα","páscha","forma grega"]],d:"Do hebraico pesach, ligado a “passar por cima”: na noite da libertação, o anjo passou pelas casas marcadas com sangue. Para os cristãos, é a passagem de Jesus da morte para a vida.",r:["Ex 12,13"]},
+ {w:"Pentecostes",k:["pentecostes"],o:[["gr","πεντηκοστή","pentēkostḗ","quinquagésimo (dia)"]],d:"Do grego pentēkostḗ, “quinquagésimo”: a festa cinquenta dias depois da Páscoa.",r:["At 2,1"]},
+ {w:"Batismo",k:["batismo","batizar"],o:[["gr","βαπτίζω","baptízō","mergulhar"]],d:"Do grego baptízō, “mergulhar, imergir”. A imagem é de alguém que mergulha na água e sai para uma vida nova.",r:["Rm 6,4"]},
+ {w:"Eucaristia",k:["eucaristia"],o:[["gr","εὐχαριστία","eucharistía","ação de graças"]],d:"Do grego eu (bom) + cháris (graça): “ação de graças”. Nos Evangelhos, Jesus “deu graças” (eucharistḗsas) antes de partir o pão.",r:["Lc 22,19"]},
+ {w:"Graça",k:["graca"],o:[["gr","χάρις","cháris","favor, dom"],["he","חֵן","chen","favor"]],d:"O grego cháris quer dizer favor, presente dado de boa vontade. O latim gratia deu “graça”, “grátis” e “gratidão”: tudo o que é recebido sem pagar.",r:["Ef 2,8"]},
+ {w:"Fé",k:["fe "],o:[["gr","πίστις","pístis","confiança, fidelidade"],["he","אֱמוּנָה","emunáh","firmeza, fidelidade"]],d:"No grego, pístis é confiança e fidelidade; no hebraico, emunáh vem da mesma raiz de amém e tem a ideia de firmeza, de algo em que se pode apoiar. Fé bíblica é mais confiar do que apenas concordar.",r:["Hb 11,1"]},
+ {w:"Amor",k:["amor"],o:[["gr","ἀγάπη","agápē","amor que se doa"],["gr","φιλία","philía","amizade"],["he","חֶסֶד","chésed","amor fiel, misericórdia"]],d:"O Novo Testamento usa sobretudo agápē, o amor que busca o bem do outro, e também philía, a amizade. No hebraico, chésed é o amor fiel de Deus, que não desiste da aliança.",r:["1Jo 4,8"]},
+ {w:"Espírito",k:["espirito"],o:[["he","רוּחַ","rúach","sopro, vento"],["gr","πνεῦμα","pneûma","sopro, vento"]],d:"Rúach (hebraico) e pneûma (grego) significam sopro, vento, fôlego. Por isso a Bíblia brinca com a imagem do vento ao falar do Espírito. O latim spiritus também vem de spirare, respirar.",r:["Gn 1,2","Jo 3,8"]},
+ {w:"Alma",k:["alma"],o:[["he","נֶפֶשׁ","néfesh","fôlego, ser vivo"],["gr","ψυχή","psychḗ","vida, alma"]],d:"Néfesh, no hebraico, começa com a ideia de garganta e fôlego e passa a significar o ser vivo inteiro. O grego psychḗ deu “psicologia”. O latim anima também lembra sopro."},
+ {w:"Pecado",k:["pecado"],o:[["he","חָטָא","chata’","errar o alvo"],["gr","ἁμαρτία","hamartía","errar o alvo"]],d:"Tanto o hebraico chata’ quanto o grego hamartía têm a imagem de “errar o alvo”: não acertar o caminho para o qual fomos feitos.",r:["Rm 3,23"]},
+ {w:"Conversão",k:["conversao","arrepend"],o:[["gr","μετάνοια","metánoia","mudança de mente"],["he","תְּשׁוּבָה","teshuváh","volta, retorno"]],d:"No grego, metánoia é mudar a mente, o jeito de pensar. No hebraico, teshuváh vem de shuv, “voltar”: dar meia-volta e retornar para Deus.",r:["Mc 1,15"]},
+ {w:"Salvação",k:["salvac"],o:[["he","יְשׁוּעָה","yeshu‘áh","salvação"],["gr","σωτηρία","sōtēría","salvação, livramento"]],d:"O hebraico yeshu‘áh é da mesma raiz do nome Jesus. O latim salus, que deu “salvação”, também significa saúde: salvar é devolver a vida inteira."},
+ {w:"Paz",k:["paz","shalom"],o:[["he","שָׁלוֹם","shalom","inteireza, bem-estar"]],d:"Shalom não é só ausência de guerra: é inteireza, tudo no lugar, bem-estar completo. É também a saudação do dia a dia em hebraico.",r:["Jo 14,27"]},
+ {w:"Sábado",k:["sabado"],o:[["he","שַׁבָּת","shabbat","cessar, descansar"]],d:"Do hebraico shabbat, do verbo “cessar”: o dia em que se para o trabalho para descansar e lembrar de Deus.",r:["Gn 2,2-3"]},
+ {w:"Abba",k:["abba","aba "],o:[["ar","אַבָּא","abba","pai"]],d:"Palavra aramaica para “pai”, do jeito carinhoso e próximo de uma família. Jesus a usou ao orar no Getsêmani.",r:["Mc 14,36","Rm 8,15"]},
+ {w:"Maranata",k:["maranata"],o:[["ar","מָרַנָא תָא","marana tha","Senhor, vem!"]],d:"Expressão aramaica: “Senhor, vem!” (ou “o Senhor vem”). Era uma oração dos primeiros cristãos.",r:["1Cor 16,22","Ap 22,20"]},
+ {w:"Satanás e Diabo",k:["satanas","diabo"],o:[["he","שָׂטָן","satan","adversário, acusador"],["gr","διάβολος","diábolos","caluniador, o que divide"]],d:"Satan, em hebraico, é “adversário, acusador”. Diábolos, em grego, vem de dia-bállō, “jogar através, separar”: o caluniador, o que divide."},
+ {w:"Profeta",k:["profeta"],o:[["he","נָבִיא","navi’","chamado, porta-voz"],["gr","προφήτης","prophḗtēs","o que fala em nome de"]],d:"O grego prophḗtēs é “o que fala diante ou em nome de alguém”. O hebraico navi’ é o chamado, o porta-voz de Deus. Prever o futuro é só uma parte disso."},
+ {w:"Salmo",k:["salmo"],o:[["gr","ψαλμός","psalmós","canto com instrumento"],["he","תְּהִלִּים","tehillim","louvores"]],d:"Do grego psalmós, canto acompanhado de instrumento de cordas (psállō, tocar). Em hebraico, o livro se chama Tehillim, “louvores”."},
+ {w:"Gênesis",k:["genesis"],o:[["gr","γένεσις","génesis","origem"],["he","בְּרֵאשִׁית","Bereshit","no princípio"]],d:"Génesis é “origem, nascimento” em grego. Em hebraico o livro se chama pela primeira palavra: Bereshit, “No princípio”."},
+ {w:"Êxodo",k:["exodo"],o:[["gr","ἔξοδος","éxodos","saída"]],d:"Do grego éx (para fora) + hodós (caminho): “saída”, a saída do Egito."},
+ {w:"Deuteronômio",k:["deuteronomio"],o:[["gr","δευτερονόμιον","deuteronómion","segunda lei"]],d:"Do grego deúteros (segundo) + nómos (lei): “segunda lei”, porque o livro retoma e repete a Lei antes da entrada na terra prometida."},
+ {w:"Apocalipse",k:["apocalipse"],o:[["gr","ἀποκάλυψις","apokálypsis","revelação"]],d:"Do grego apokálypsis, “tirar o véu, revelar”. Não quer dizer catástrofe: é uma revelação, cheia de imagens, de que Deus vence no fim.",r:["Ap 1,1"]},
+ {w:"Testamento",k:["testamento"],o:[["he","בְּרִית","berit","aliança"],["gr","διαθήκη","diathḗkē","aliança, disposição"]],d:"“Testamento” vem do latim testamentum, que traduziu o grego diathḗkē e o hebraico berit: aliança. Antigo e Novo Testamento = Antiga e Nova Aliança."},
+ {w:"Bispo, presbítero e diácono",k:["bispo","presbitero","diacono"],o:[["gr","ἐπίσκοπος","epískopos","supervisor"],["gr","πρεσβύτερος","presbýteros","ancião"],["gr","διάκονος","diákonos","servidor"]],d:"Epískopos é “o que vigia, supervisor”; presbýteros, “o mais velho, ancião”; diákonos, “servidor”. São funções das primeiras comunidades cristãs."},
+ {w:"Fariseu",k:["fariseu"],o:[["he","פְּרוּשִׁים","perushim","separados"]],d:"Provavelmente do hebraico/aramaico perushim, “separados”: um grupo que buscava viver a Lei com muito rigor."},
+ {w:"Rabi",k:["rabi","rabino"],o:[["he","רַבִּי","rabbi","meu mestre"]],d:"Rabbi quer dizer “meu mestre”, de rav, grande. Era como os discípulos chamavam Jesus.",r:["Jo 1,38"]},
+ {w:"Getsêmani",k:["getsemani"],o:[["ar","גַּת שְׁמָנִים","gat shmanim","prensa de azeite"]],d:"Do aramaico gat shmanim, “prensa de azeite”: um jardim de oliveiras onde Jesus orou antes de ser preso."},
+ {w:"Gólgota e Calvário",k:["golgota","calvario"],o:[["ar","גָּלְגָּלְתָּא","gulgalta","caveira"]],d:"Gólgota vem do aramaico gulgalta, “caveira”. O latim traduziu como calvaria, de onde vem “Calvário”.",r:["Mc 15,22"]},
+ {w:"Belém",k:["belem"],o:[["he","בֵּית לֶחֶם","Beit Lechem","casa do pão"]],d:"Do hebraico Beit Lechem, “casa do pão”: a cidade de Davi onde nasceu Jesus, que se chamou “pão da vida”.",r:["Mq 5,1","Jo 6,35"]},
+ {w:"Jerusalém",k:["jerusalem"],o:[["he","יְרוּשָׁלַיִם","Yerushalaim","—"]],d:"A origem é discutida; a tradição liga o nome a shalom, “paz”, e costuma traduzir como “cidade da paz”."},
+ {w:"Israel",k:["israel"],o:[["he","יִשְׂרָאֵל","Yisra’el","aquele que luta com Deus"]],d:"Nome dado a Jacó depois de lutar a noite inteira: costuma ser explicado como “aquele que luta com Deus” ou “Deus luta, Deus prevalece”.",r:["Gn 32,29"]},
+ {w:"Hebreu",k:["hebreu"],o:[["he","עִבְרִי","‘ivri","hebreu"]],d:"Do hebraico ‘ivri; a explicação mais comum é “o que vem do outro lado”, do outro lado do rio Eufrates, lembrando a viagem de Abraão."}
+];
+const ASK_N=[["Adão","adao","אָדָם","adam","humano; ligado a adamah, “terra”"],["Eva","eva","חַוָּה","Chavah","ligado a “vida”: “mãe de todos os viventes” (Gn 3,20)"],["Abraão","abraao","אַבְרָהָם","Avraham","“pai de uma multidão” (Gn 17,5)"],["Sara","sara","שָׂרָה","Sarah","“princesa”"],["Isaac","isaac","יִצְחָק","Yitschaq","“ele ri” (Gn 21,6)"],["Jacó","jaco","יַעֲקֹב","Ya‘aqov","ligado a “calcanhar”: “o que segura o calcanhar”, “o que suplanta” (Gn 25,26)"],["José","jose","יוֹסֵף","Yosef","“que Deus acrescente” (Gn 30,24)"],["Moisés","moises","מֹשֶׁה","Mosheh","explicado pela Bíblia como “tirado das águas” (Ex 2,10); talvez ligado ao egípcio mose, “filho”"],["Josué","josue","יְהוֹשֻׁעַ","Yehoshua","“o Senhor salva” (o mesmo nome de Jesus)"],["Samuel","samuel","שְׁמוּאֵל","Shemu’el","ligado a “nome de Deus” ou “ouvido por Deus” (1Sm 1,20)"],["Davi","davi","דָּוִד","David","“amado”"],["Salomão","salomao","שְׁלֹמֹה","Shlomoh","ligado a shalom, “paz”"],["Elias","elias","אֵלִיָּהוּ","Eliyahu","“meu Deus é o Senhor”"],["Isaías","isaias","יְשַׁעְיָהוּ","Yesha‘yahu","“o Senhor salva”"],["Jeremias","jeremias","יִרְמְיָהוּ","Yirmeyahu","“o Senhor exalta” ou “o Senhor estabelece”"],["Ezequiel","ezequiel","יְחֶזְקֵאל","Yechezq’el","“Deus fortalece”"],["Daniel","daniel","דָּנִיֵּאל","Dani’el","“Deus é meu juiz”"],["Noé","noe","נֹחַ","Noach","ligado a “descanso, consolo” (Gn 5,29)"],["Miguel","miguel","מִיכָאֵל","Mikha’el","“quem é como Deus?”"],["Gabriel","gabriel","גַּבְרִיאֵל","Gavri’el","“Deus é forte” ou “homem de Deus”"],["Rafael","rafael","רְפָאֵל","Refa’el","“Deus cura”"],["Maria","maria","מִרְיָם","Miryam","forma de Miriam; o significado é discutido (“amada”, “senhora”, entre outros)"],["João","joao","יוֹחָנָן","Yochanan","“o Senhor é favorável, o Senhor tem misericórdia”"],["Pedro","pedro","Πέτρος / כֵּיפָא","Pétros / Kefa","“pedra”, em grego e em aramaico (Mt 16,18)"],["Tomé","tome","תְּאוֹמָא","Te’oma","“gêmeo” em aramaico; em grego, Dídimo (Jo 11,16)"],["Mateus","mateus","מַתִּתְיָהוּ","Mattityahu","“dom do Senhor”"],["Paulo","paulo","Παῦλος","Paûlos","nome latino, “pequeno”; seu nome hebraico era Saulo (Sha’ul, “pedido”)"],["Ana","ana","חַנָּה","Channah","“graça, favor”"],["Isabel","isabel","אֱלִישֶׁבַע","Elisheva","“Deus é juramento”, “Deus é plenitude”"],["Zacarias","zacarias","זְכַרְיָה","Zekharyah","“o Senhor se lembrou”"],["Ester","ester","אֶסְתֵּר","Ester","provavelmente do persa, “estrela”; em hebraico se chamava Hadassa, “murta”"],["Rute","rute","רוּת","Rut","talvez “amiga, companheira”"],["Lázaro","lazaro","אֶלְעָזָר","El‘azar","“Deus ajudou”"],["Madalena","madalena","מִגְדָּל","Migdal","“de Magdala”, cidade cujo nome quer dizer “torre”"]];
+{ const LN={he:"Hebraico",gr:"Grego",ar:"Aramaico"};
+  const ETY_RE=/ (etimolog|origem da palavra|origem do nome|origem de |de onde vem|significa o nome|significado do nome|o nome [a-z]+ significa|nome [a-z]+ quer dizer|em grego|em hebraico|em aramaico|no original|lingua original|palavra original|raiz da palavra|como se diz )/;
+  window.askEty=(T)=>{ if(!ETY_RE.test(T)) return null; const n0=T.match(/ nome (?:de |do |da )?([a-z]+)/), has=k=>T.includes(fold(k));
+    // nomes próprios
+    const nm=ASK_N.find(x=>T.includes(" "+x[1]+" ")); if(nm&&(n0||/ nome /.test(T)||!ASK_E.some(e=>e.k.some(k=>has(k))))) return {tag:"Etimologia",txt:[`O nome ${nm[0]} vem de ${/[α-ω]/i.test(nm[2])?"":"hebraico "}${nm[3]}: ${nm[4]}.`],ety:{o:[[/[α-ωΑ-Ω]/.test(nm[2])?"gr":"he",nm[2],nm[3],""]]},refs:[],chips:["O que significa o nome Jesus?","De onde vem a palavra Bíblia?"]};
+    const e=ASK_E.find(x=>x.k.some(k=>has(k))); if(e) return {tag:"Etimologia",txt:[e.d],ety:{o:e.o},refs:e.r||[],chips:ASK_E.filter(x=>x!==e).sort(()=>Math.random()-.5).slice(0,2).map(x=>`De onde vem a palavra ${x.w.split(" ")[0]}?`)};
+    // dicionário: pega a palavra-alvo
+    const stop=new Set("etimologia etimologico etimologica origem palavra nome de da do o a os as que qual como se diz em grego hebraico aramaico no na original lingua significa significado quer dizer vem onde raiz e para biblia".split(" "));
+    const m=T.match(/ (?:palavra|diz|de onde vem|significa|origem d[aeo]) ([a-z]+)/)||T.match(/ ([a-z]{3,}) (?:em grego|em hebraico|em aramaico|no original)/);
+    let w=m&&!stop.has(m[1])?m[1]:T.trim().split(" ").filter(x=>x.length>=3&&!stop.has(x)).pop();
+    if(!w) return null; const lang=/ em grego /.test(T)?"gr":/ em (hebraico|aramaico) /.test(T)?"he":null;
+    return {tag:"No original",txt:[`Procurei “${w}” no dicionário de hebraico, aramaico e grego da Bíblia.`],lex:{w,lang},refs:[],chips:["De onde vem a palavra Evangelho?","O que significa o nome Pedro?"]}; };
+  let IDX=null;
+  async function lexIdx(){ if(IDX) return IDX; const out={he:[],gr:[]}; for(const L of ["he","gr"]){ try{ const d=await olexLoad(L); Object.entries(d.s||{}).forEach(([k,v])=>{ if(!v||!v[0]) return; out[L].push([k,v,(" "+fold(v[3]||"").replace(/[^a-z ]+/g," ")+" ")]); }); }catch(e){} } return IDX=out; }
+  window.askLex=async(w,lang)=>{ const I=await lexIdx(), f=fold(w), st=f.length>=6?f.slice(0,f.length-2):f, res=[];
+    for(const L of lang?[lang]:["he","gr"]){ const hit=I[L].filter(([k,v,g])=>!/nome/.test(v[2]||"")&&(g.includes(" "+f+" ")||(st.length>=4&&g.includes(" "+st)))).sort((a,b)=>(b[1][4]||0)-(a[1][4]||0)).slice(0,lang?4:2); res.push(...hit.map(h=>[L,h])); }
+    return res; };
+  window.askEtyBox=(o)=>`<div class="askety">${o.map(([L,orig,tr,mean])=>`<div class="aske"><span class="askel">${LN[L]||L}</span><b class="askeo" dir="auto">${esc(orig)}</b><span class="asket">${esc(tr)}</span>${mean?`<span class="askem">${esc(mean)}</span>`:""}</div>`).join("")}</div>`;
+}
 { const F=s=>" "+fold(String(s)).replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim()+" ";
   const has=(T,k)=>T.includes(fold(k));
   const nm=()=>(window.uNm&&uNm())||"";
@@ -6721,6 +6796,7 @@ const ASK_G=[
       const txt=[`No dia ${t.d} do seu plano a leitura é: ${t.refs}.`]; if(P){ txt.push(`Época: ${P.k} (${P.when}). ${P.txt}`); if(P.who) txt.push(`Personagens em destaque: ${P.who}.`); }
       const st=t.segs.map(([b,a])=>STUDY&&STUDY[`${NAME[b]} ${a==null?1:a}`]).find(x=>x&&x.res); if(st) txt.push(`Das suas anotações de estudo: ${String(st.res).slice(0,400)}${String(st.res).length>400?"…":""}`);
       const first=t.segs[0]; return A({tag:"Leitura de hoje",txt,refs:first?[`${first[0]} ${first[1]==null?1:first[1]},1-3`]:[],chips:["Abrir a leitura de hoje",P&&P.who?`Quem foi ${P.who.split(",")[0].trim()}?`:"Como orar?"],act:"hoje"}); } }
+    { const e=askEty(T); if(e) return A(e); }
     const refs=findRefs(q);
     if(refs.length){ const ctx=["explic","contexto","significa","quer dizer","entender"].some(k=>has(T,k)); const txt=[]; const r0=(srParseRefs(refs[0])||[])[0];
       if(r0){ const d=chDay(r0.b,r0.c); const P=d?dayPeriods(d).map(i=>PERIODS[i])[0]:null;
@@ -6729,8 +6805,8 @@ const ASK_G=[
       return A({tag:"Passagem",txt,refs:refs.slice(0,4),chips:r0?[`Explique o contexto de ${srRefTxt(r0)}`,"Me dê outro versículo parecido"]:[]}); }
     const pick=(L)=>{ let best=null,bs=0; L.forEach(x=>{ const s=x.k.reduce((a,k)=>a+(has(T,k)?k.length:0),0); if(s>bs){ bs=s; best=x; } }); return best; };
     const askWho=/ (quem foi|quem e|quem eram|me fale de|me fala de|historia de|conte sobre|fale sobre) /.test(T);
-    const p=pick(ASK_P); if(p&&(askWho||words.length<=4)) return A({tag:"Personagem",txt:[`${p.n}: ${p.d}`],refs:p.r,chips:["Quem foi Moisés?","Quem foi Pedro?","Explique a leitura de hoje"].filter(x=>!F(x).includes(fold(p.n.split(/[ ,]/)[0]))).slice(0,2)});
-    const g=pick(ASK_G); if(g&&(/ (o que e|o que sao|o que significa|significado|que quer dizer) /.test(T)||words.length<=3)) return A({tag:"O que é",txt:[`${g.n}: ${g.d}`],refs:g.r,chips:["O que é aliança?","O que é parábola?","O que é o Reino de Deus?"].filter(x=>!F(x).includes(fold(g.n.split(" ")[0]))).slice(0,2)});
+    const p=pick(ASK_P); if(p&&(askWho||words.length<=4)) return A({tag:"Personagem",txt:[`${p.n}: ${p.d}`],refs:p.r,chips:(ASK_N.find(x=>F(p.n).includes(" "+x[1]+" "))?[`O que significa o nome ${p.n.split(/[ ,]/)[0]}?`]:[]).concat(["Quem foi Moisés?","Quem foi Pedro?","Explique a leitura de hoje"].filter(x=>!F(x).includes(fold(p.n.split(/[ ,]/)[0]))).slice(0,1))});
+    const g=pick(ASK_G); if(g&&(/ (o que e|o que sao|o que significa|significado|que quer dizer) /.test(T)||words.length<=3)) { const ee=ASK_E.find(x=>x.k.some(k=>F(g.n).includes(fold(k)))); return A({tag:"O que é",txt:[`${g.n}: ${g.d}`],refs:g.r,chips:[ee?`De onde vem a palavra ${ee.w.split(" ")[0]}?`:null,...["O que é aliança?","O que é parábola?","O que é o Reino de Deus?"].filter(x=>!F(x).includes(fold(g.n.split(" ")[0])))].filter(Boolean).slice(0,2)}); }
     // temas
     const sc=ASK_T.map(t=>[t,t.k.reduce((a,k)=>a+(has(T,k)?1+k.length/10:0),0)*(t.w||1)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
     if(sc.length){ const t=sc[0][0], other=sc[1]&&sc[1][0];
@@ -6770,6 +6846,10 @@ const ASK_G=[
   async function renderAns(a,anim){ const b=bub("bot",""); if(a.tag) b.insertAdjacentHTML("beforeend",`<span class="askt">${esc(a.tag)}</span>`);
     for(const t of a.txt){ const p=document.createElement("p"); b.appendChild(p);
       if(anim){ const ws=t.split(/(\s+)/); for(let i=0;i<ws.length;i+=3){ p.textContent+=ws.slice(i,i+3).join(""); scroll(); await new Promise(r=>setTimeout(r,28)); } } else p.textContent=t; }
+    if(a.ety&&a.ety.o) b.insertAdjacentHTML("beforeend",askEtyBox(a.ety.o));
+    if(a.lex){ const sp=document.createElement("div"); sp.className="askv"; sp.innerHTML='<i class="srspin"></i>'; b.appendChild(sp); let L=[]; try{ L=await askLex(a.lex.w,a.lex.lang); }catch(e){}
+      if(L.length){ sp.outerHTML=askEtyBox(L.map(([lg,h])=>[lg,h[1][0],h[1][1],`${h[1][3]} · ${h[1][2]} · ${h[1][4]}× na Bíblia`]))+'<p class="small askesrc">Dicionário: STEPBible (CC BY 4.0), significados em português.</p>'; }
+      else sp.outerHTML='<p>Não achei essa palavra no dicionário. Tente outra forma, por exemplo no singular ou no infinitivo (“amar”, “pão”).</p>'; scroll(); }
     let refs=a.refs; if(a.search){ refs=await searchWords(a.search); if(!refs.length){ const p=document.createElement("p"); p.textContent="Não encontrei nada com essas palavras. Tente dizer o assunto de outro jeito, por exemplo: “estou com medo”, “quem foi Elias?” ou “o que diz Sl 23?”."; b.appendChild(p); a=Object.assign({},a,{chips:["Estou com medo","Quem foi Elias?","Explique a leitura de hoje"]}); } }
     for(const r of refs) await verseCard(r,b);
     if(a.pray) b.insertAdjacentHTML("beforeend",`<div class="askpr">🙏 <b>Oração:</b> ${esc(a.pray)}</div>`);
@@ -6785,7 +6865,7 @@ const ASK_G=[
     await new Promise(r=>setTimeout(r,500+Math.min(900,q.length*15))); ty.remove();
     await renderAns(a,true); H.push({a}); save(); busy=false; }
   function intro(){ const n=nm(); const b=bub("bot",`<span class="askt">Olá${n?", "+esc(n):""}!</span><p>Pergunte sobre um sentimento, uma dúvida, um personagem ou um versículo. Eu respondo com passagens da Bíblia que está no seu app.</p><p class="small">Assistente simulado do app, sem inteligência artificial: segue um roteiro de temas e não substitui um padre, pastor ou acompanhamento.</p>`);
-    b.appendChild(chipsEl(["Como encontrar paz em tempos difíceis?","Explique a leitura de hoje","Quem foi Moisés?","Versículos sobre perdão","O que diz Jo 3,16?"])); }
+    b.appendChild(chipsEl(["Como encontrar paz em tempos difíceis?","Explique a leitura de hoje","Quem foi Moisés?","De onde vem a palavra Evangelho?","O que significa o nome Pedro?","Como se diz amor em grego?"])); }
   function draw(){ M.innerHTML=""; intro(); H.forEach(x=>{ if(x.u) bub("me",esc(x.u)); else if(x.a) renderAns(x.a,false); }); setTimeout(scroll,50); }
   $("askGo").onclick=()=>send($("askIn").value); $("askIn").onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); send($("askIn").value); } };
   $("askNew").onclick=()=>{ H=[]; save(); draw(); };
@@ -6797,7 +6877,7 @@ const ASK_G=[
   document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="ask"]'); if(!b) return; e.stopPropagation(); e.preventDefault(); try{ closeDrawer(); }catch(_){} askOpen(); },true);
   // tour (Estudo)
   { const k=TOUR.findIndex(f=>{ try{ return f().h==="Marcações e notas"; }catch(e){ return false; } });
-    TOUR.splice(k>=0?k:TOUR.length-1,0,()=>({i:"💬",h:"Pergunte à Bíblia",p:"Escreva o que está sentindo ou o que quer saber, como “estou ansioso”, “quem foi Elias?”, “o que diz Jo 3,16?” ou “explique a leitura de hoje”. O assistente responde com uma explicação curta, uma oração e os versículos tirados da Bíblia do seu app, que você pode abrir e ouvir. É um assistente simulado, sem inteligência artificial.",
+    TOUR.splice(k>=0?k:TOUR.length-1,0,()=>({i:"💬",h:"Pergunte à Bíblia",p:"Escreva o que está sentindo ou o que quer saber, como “estou ansioso”, “quem foi Elias?”, “o que diz Jo 3,16?”, “explique a leitura de hoje” ou até etimologia: “de onde vem a palavra Evangelho?”, “o que significa o nome Pedro?”, “como se diz amor em grego?”. O assistente responde com uma explicação curta, uma oração e os versículos tirados da Bíblia do seu app, que você pode abrir e ouvir. É um assistente simulado, sem inteligência artificial.",
       html:`<div class="tact"><button class="btn ghost" id="tAsk">💬 Experimentar</button></div>`, after:()=>{ $("tAsk").onclick=()=>{ endTour(); setTimeout(()=>askOpen(),250); }; }})); }
 }
 </script>
