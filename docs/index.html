@@ -679,6 +679,29 @@ body[data-tab=hoje] .t-plano,body[data-tab=hoje] .t-estudo,body[data-tab=plano] 
 html:not(.nomap) #autoBtn{bottom:calc(var(--tabh) + var(--ph) + 12px + 54px + env(safe-area-inset-bottom))!important}
 body.focus #toTop,body.focus #autoBtn,body.focus #focusBtn,body.focus #mapBtn,body.focus #legBtn{bottom:calc(var(--ph) + 12px + env(safe-area-inset-bottom))!important}
 body:not([data-tab=hoje]) #focusBtn,body:not([data-tab=hoje]) #autoBtn{display:none!important}
+#askSheet .panel.askp{display:flex;flex-direction:column;height:min(88vh,calc(100% - 8px));padding:0;overflow:hidden}
+.askh{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}.askh b{flex:1;font-size:16px}
+.askav{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;font-size:15px}
+.askib{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;cursor:pointer}
+.askm{flex:1;overflow-y:auto;padding:12px 12px 6px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
+.askb{max-width:92%;padding:10px 12px;border-radius:16px;font-size:14.5px;line-height:1.5}
+.askb p{margin:0 0 7px}.askb p:last-child{margin-bottom:0}
+.askb.me{align-self:flex-end;background:color-mix(in srgb,var(--accent) 14%,var(--card));border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);border-bottom-right-radius:5px}
+.askb.bot{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:5px}
+.askt{display:inline-block;margin-bottom:6px;padding:1px 8px;border-radius:9px;font-size:11px;font-weight:700;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.askdots{display:inline-flex;gap:4px;padding:3px 2px}.askdots i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:askd 1s infinite}.askdots i:nth-child(2){animation-delay:.15s}.askdots i:nth-child(3){animation-delay:.3s}
+@keyframes askd{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+.askv{margin:8px 0 4px;padding:9px 10px;border-radius:12px;border-left:3px solid var(--accent);background:color-mix(in srgb,var(--accent) 5%,var(--bg))}
+.askv .srspin{display:block;width:16px;height:16px;border-width:2.5px}
+.askvh{display:flex;justify-content:space-between;gap:8px;margin-bottom:4px}.askvh b{color:var(--accent);font-size:13.5px}.askvh small{color:var(--muted);font-size:11px}
+.askv p{margin:0 0 3px;font-family:var(--serif,Georgia,serif);font-size:14.5px}.askv sup{color:var(--accent);font-weight:700;font-size:10px}
+.askva{display:flex;gap:6px;margin-top:6px}.askva button{padding:3px 9px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:12px;cursor:pointer}
+.askpr{margin-top:8px;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--ink) 5%,transparent);font-size:13.5px;font-style:italic}.askpr b{font-style:normal}
+.askc{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}.askc button{padding:5px 11px;border-radius:14px;border:1px solid var(--accent);background:transparent;color:var(--accent);font:inherit;font-size:12.5px;cursor:pointer;text-align:left}
+.aski{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg)}
+.aski input{flex:1;min-width:0;font:inherit;font-size:15px;padding:10px 14px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+#askGo{width:42px;height:42px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:18px;font-weight:700;cursor:pointer}
+
 .pgring .pgr0{stroke:color-mix(in srgb,var(--ink) 12%,transparent)}.pgring .pgr1{stroke:var(--accent);transition:stroke-dashoffset .6s}
 .pgcard{display:flex!important;align-items:center;gap:14px;width:100%;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
 .pgcard>div{flex:1;min-width:0}.pgcard>div>b{display:block;font-size:16px}.pgcard span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
@@ -6377,7 +6400,7 @@ doSearch=async function(live){
     {k:"plano",i:"🧩",t:"Plano de leitura",d:"Data de início, montar seu plano, progresso, lembrete e backup",h:["Quando você começou?","Monte o seu plano","Progresso da leitura","Progresso na planilha","Seus dados ficam no seu celular","Lembrete e backup"]},
     {k:"aparencia",i:"🎨",t:"Aparência",d:"Tema, fundo, botões, tamanho da letra e brilho",h:["A cara do app","Fundo e estilo da leitura","Os botões","Tamanho da leitura","Como o texto aparece","Brilho e bateria"]},
     {k:"audio",i:"🎧",t:"Leitura e áudio",d:"Voz, modo podcast, bilíngue e outras traduções",h:["Escolha uma voz","Modo podcast","Bíblia bilíngue","Outras traduções"]},
-    {k:"estudo",i:"🖍",t:"Estudo",d:"Marcações e notas, imagens, mapa e modo foco",h:["Marcações e notas","Imagens das passagens","Botão Mapa","Botão Foco"]},
+    {k:"estudo",i:"🖍",t:"Estudo",d:"Pergunte à Bíblia, marcações e notas, imagens, mapa e modo foco",h:["Pergunte à Bíblia","Marcações e notas","Imagens das passagens","Botão Mapa","Botão Foco"]},
     {k:"busca",i:"🔍",t:"Busca",d:"Referências, palavras e suas anotações",x:SRS}
   ];
   const stepsOf=g=>{ if(g.x) return g.x.slice(); const f=full(); return g.h.map(h=>f.find(fn=>hd(fn)===h)).filter(Boolean); };
@@ -6557,6 +6580,225 @@ doSearch=async function(live){
   { const k=TOUR.findIndex(f=>{ try{ return f().h==="Monte o seu plano"; }catch(e){ return false; } });
     TOUR.splice(k>=0?k+1:TOUR.length-1,0,()=>({i:"📊",h:"Progresso da leitura",p:"Na aba Plano, o cartão Progresso da leitura mostra quanto da Bíblia você já leu: a porcentagem da Bíblia inteira, do Antigo e do Novo Testamento, e cada livro com seus capítulos. Os dias marcados como lidos contam sozinhos; capítulos lidos por fora você marca tocando no número, ou no botão do leitor da busca.",
       html:`<div class="tact"><button class="btn ghost" id="tPg">📊 Ver meu progresso</button></div>`, after:()=>{ $("tPg").onclick=()=>{ endTour(); setTimeout(pgOpen,250); }; }})); }
+}
+// ---------- "Pergunte à Bíblia": assistente simulado (sem IA), roteiro de temas + a Bíblia do app ----------
+const ASK_T=[
+ {t:"Ansiedade",w:1.6,k:["ansie","ansios","ansiedad","preocup","angust","aflit","estress","nervos","agonia","inquiet"],r:["Fl 4,6-7","1Pd 5,7","Mt 6,31-34"],
+  a:"A ansiedade aparece quando carregamos sozinhos o que ainda não aconteceu. A Bíblia não manda fingir que está tudo bem: ela convida a entregar cada preocupação a Deus em oração, um dia de cada vez, e promete uma paz que não depende das circunstâncias.",o:"Senhor, eu te entrego o que me tira o sono. Guarda meu coração e minha mente na tua paz."},
+ {t:"Medo",w:1.6,k:["medo","temor","assust","pavor","insegur","receio","panico"],r:["Is 41,10","Js 1,9","2Tm 1,7"],
+  a:"“Não tenha medo” é uma das frases que mais se repetem na Bíblia. Ela não promete ausência de perigo, mas a presença de Deus no meio dele: quem caminha com Ele não caminha sozinho.",o:"Deus, segura a minha mão. Que a tua presença seja maior que o meu medo."},
+ {t:"Tristeza",w:1.6,k:["trist","desanim","deprim","chorand","chorar","vazio","abatid","melancol","pra baixo"],r:["Mt 11,28-30","2Cor 4,16-18","Is 43,2"],
+  a:"A Bíblia dá espaço para a tristeza: muitos salmos são orações de quem chora. Jesus chama para perto quem está cansado e sobrecarregado e oferece descanso. Se a tristeza for profunda ou longa, procure também alguém de confiança ou um profissional: isso não é falta de fé.",o:"Senhor, tu conheces o peso que eu carrego. Dá-me descanso e coloca pessoas boas no meu caminho."},
+ {t:"Luto",w:1.6,k:["luto","faleceu","falecimento","morreu","perdi meu","perdi minha","morte de","saudade","enterro","velorio"],r:["Jo 11,25-26","Mt 5,4","Ap 21,4","1Ts 4,13-14"],
+  a:"Perder alguém dói, e a Bíblia não esconde isso: diante do túmulo de um amigo, Jesus chorou. A fé não apaga a saudade, mas abre a esperança da ressurreição e da vida em Deus, onde não haverá mais lágrimas.",o:"Senhor, consola o meu coração e guarda quem eu amo. Que a saudade se transforme em esperança."},
+ {t:"Solidão",w:1.6,k:["sozinh","solid","abandon","ninguem me","isolad","rejeit"],r:["Dt 31,6","Mt 28,20","Is 49,15-16"],
+  a:"Mesmo quando as pessoas falham, Deus promete não abandonar. A Bíblia compara esse cuidado ao de uma mãe que não esquece o próprio filho. Vale também dar um passo em direção aos outros: uma comunidade, um grupo, um amigo.",o:"Deus, lembra-me de que nunca estou só. Abre portas para boas amizades."},
+ {t:"Perdão",k:["perdo","perdao","magoa","rancor","ofend","ressentim","traic","traiu"],r:["Mt 6,14-15","Ef 4,32","Cl 3,13","Mt 18,21-22"],
+  a:"Perdoar não é dizer que o erro não importou, nem é sempre voltar ao que era antes. É soltar o direito de cobrar a dívida e deixar a justiça com Deus. Costuma ser um caminho, não um momento: pode recomeçar todo dia.",o:"Senhor, como tu me perdoas, ajuda-me a perdoar. Cura a ferida que ainda dói."},
+ {t:"Culpa e recomeço",w:1.6,k:["culpa","pequei","pecad","arrepend","vergonha","errei","fiz algo errado","recomec"],r:["1Jo 1,9","Lc 15,20-24","Is 1,18","Rm 8,1"],
+  a:"A parábola do filho que volta para casa mostra o coração de Deus: o pai corre ao encontro antes do discurso de desculpas terminar. Reconhecer o erro é o primeiro passo; o perdão de Deus abre a porta para recomeçar.",o:"Pai, reconheço o meu erro. Recebe-me de volta e renova o meu coração."},
+ {t:"Esperança",k:["esperanc","desesper","futuro","sem saida","nao aguento","dias melhores"],r:["Jr 29,11","Rm 15,13","Lm 3,22-24","Rm 8,28"],
+  a:"A esperança bíblica não é otimismo: é confiança em quem cumpre promessas. Até no livro das Lamentações, escrito depois de uma grande tragédia, aparece a certeza de que a misericórdia de Deus se renova a cada manhã.",o:"Deus da esperança, enche-me de confiança no que preparas para mim."},
+ {t:"Fé e dúvida",w:1.6,k:["duvid","acreditar","crer","fe fraca","minha fe","nao sei se deus","deus existe","incredul"],r:["Mc 9,23-24","Hb 11,1","Jo 20,27-29"],
+  a:"Ter dúvidas não expulsa ninguém da fé. Um pai disse a Jesus: “Eu creio, mas ajuda a minha falta de fé”, e foi atendido. Tomé também duvidou e foi acolhido. A fé cresce caminhando, com perguntas honestas.",o:"Senhor, eu creio; aumenta a minha fé."},
+ {t:"Força e cansaço",w:1.6,k:["cansad","cansac","exaust","esgot","fraco","fraquez","sem forc","forca"],r:["Is 40,29-31","Mt 11,28","2Cor 12,9-10","Fl 4,13"],
+  a:"A Bíblia fala de força renovada para quem espera em Deus: não é a força de quem nunca cai, mas de quem se levanta apoiado nele. Paulo aprendeu que, na fraqueza, a graça de Deus age ainda mais.",o:"Senhor, renova as minhas forças hoje. Que a tua graça me baste."},
+ {t:"Amor",k:["amor","amar ","o que e amar","amo "],r:["1Cor 13,4-7","1Jo 4,7-8","Jo 15,12-13"],
+  a:"Para a Bíblia, amor é mais escolha do que sentimento: é paciente, gentil, não guarda rancor. A medida é o próprio Deus, que é amor, e Jesus, que deu a vida pelos amigos.",o:"Deus, ensina-me a amar como tu amas, nas pequenas coisas de hoje."},
+ {t:"Casamento",k:["casament","marido","esposa","noiv","casal","namor","conjuge"],r:["Gn 2,24","Ecl 4,9-12","Ef 5,25","1Cor 13,4-7"],
+  a:"A Bíblia apresenta o casamento como aliança: dois que se tornam uma só carne e cuidam um do outro. O texto do Eclesiastes lembra que “o cordão de três dobras não se rompe facilmente”: o casal com Deus no meio.",o:"Senhor, abençoa o nosso amor. Dá-nos paciência, diálogo e perdão."},
+ {t:"Família e filhos",k:["famil","filho","filha","meus pais","minha mae","meu pai","criar","educar"],r:["Js 24,15","Pr 22,6","Ef 6,1-4","Cl 3,20-21"],
+  a:"A família aparece na Bíblia com todas as suas imperfeições, e mesmo assim como lugar de bênção. Há conselhos para filhos e pais: honrar, ensinar com paciência e não provocar desânimo.",o:"Deus, protege a minha família e faz da nossa casa um lugar de paz."},
+ {t:"Amizade",k:["amig","amizade"],r:["Pr 17,17","Ecl 4,9-10","Jo 15,13-15"],
+  a:"“O amigo ama em todo o tempo”, diz Provérbios. Jesus chamou os discípulos de amigos e mostrou que amizade verdadeira tem lealdade e entrega.",o:"Senhor, obrigado pelos amigos que me deste. Faz de mim um bom amigo."},
+ {t:"Gratidão",k:["gratid","agradec","grato","grata","reconhec"],r:["1Ts 5,18","Cl 3,15-17","Sl* 100"],
+  a:"A Bíblia convida a dar graças em todas as circunstâncias, não só quando tudo vai bem. A gratidão muda o olhar: faz perceber o que Deus já fez e alimenta a confiança no que virá.",o:"Obrigado, Senhor, por tudo o que me deste hoje, até pelo que ainda não percebi."},
+ {t:"Oração",k:["orar","oracao","rezar","reza","prece","como falar com deus"],r:["Mt 6,9-13","Lc 11,9-10","Rm 8,26","1Ts 5,17"],
+  a:"Jesus ensinou o Pai-Nosso como modelo: louvor, entrega à vontade de Deus, pedido do pão de cada dia, perdão e proteção. Não precisa de palavras bonitas: quando não sabemos o que dizer, o Espírito ajuda.",o:"Pai, ensina-me a orar. Que eu fale contigo como quem fala com quem me ama."},
+ {t:"Sabedoria e decisões",k:["sabedor","decis","decidir","escolh","duvida entre","qual caminho","direcao","discern","conselho"],r:["Tg 1,5","Pr 3,5-6","Pr 16,3"],
+  a:"Tiago diz que quem precisa de sabedoria pode pedir a Deus, que dá com generosidade. Provérbios aconselha confiar nele em vez de se apoiar só no próprio entendimento. Na prática: ore, ouça bons conselhos e dê um passo de cada vez.",o:"Senhor, dá-me sabedoria para esta decisão e paz para seguir o teu caminho."},
+ {t:"Trabalho e dinheiro",k:["trabalh","emprego","desempreg","dinheiro","divid","financ","contas","salario","negocio"],r:["Mt 6,33","Fl 4,19","Cl 3,23","Hb 13,5"],
+  a:"A Bíblia valoriza o trabalho feito com dedicação, “como para o Senhor”, e alerta contra o amor ao dinheiro. Jesus convida a buscar primeiro o Reino de Deus e confiar que o necessário não vai faltar.",o:"Senhor, abençoa o trabalho das minhas mãos e cuida das minhas necessidades."},
+ {t:"Doença e cura",k:["doen","doent","cura","curar","saude","hospital","cirurg","diagnost","tratamento"],r:["Tg 5,14-15","Is 53,4-5","Mt 11,28","2Cor 4,16"],
+  a:"Jesus passou boa parte do seu ministério perto dos doentes. A Bíblia incentiva a oração pelos enfermos e o cuidado da comunidade. Rezar e buscar tratamento caminham juntos.",o:"Senhor, toca com a tua mão quem está doente. Dá força, alívio e bons cuidados."},
+ {t:"Paz",k:["paz","calma","tranquil","sereni"],r:["Jo 14,27","Fl 4,7","Is 26,3"],
+  a:"A paz que Jesus oferece não é a ausência de problemas: é a certeza de não estar sozinho dentro deles. Ele mesmo disse que essa paz é diferente da que o mundo dá.",o:"Senhor, acalma o meu coração com a tua paz."},
+ {t:"Alegria",k:["alegr","feliz","felicid","contente"],r:["Fl 4,4","Ne 8,10","Jo 15,11"],
+  a:"Paulo escreveu “alegrem-se sempre no Senhor” de dentro de uma prisão. A alegria bíblica não depende de tudo dar certo; nasce de saber que somos amados por Deus.",o:"Senhor, que a tua alegria seja a minha força."},
+ {t:"Raiva",w:1.6,k:["raiva","ira ","irrit","furios","odio","brig"],r:["Tg 1,19-20","Ef 4,26-27","Pr 15,1"],
+  a:"Sentir raiva é humano; a Bíblia pede cuidado com o que fazemos com ela: “irem-se, mas não pequem” e “não deixem o sol se pôr sobre a sua ira”. Ouvir mais e falar menos ajuda muito.",o:"Senhor, acalma o que ferve em mim e dá-me palavras que constroem."},
+ {t:"Tentação e vícios",w:1.6,k:["tentac","vicio","viciad","recaid","cair de novo","pornog","bebida","jogo"],r:["1Cor 10,13","Mt 26,41","Tg 1,12"],
+  a:"Paulo garante que nenhuma tentação é maior do que podemos suportar, e que Deus sempre abre uma saída. Vigiar, orar e pedir ajuda a pessoas de confiança fazem parte dessa saída.",o:"Senhor, fortalece-me na hora da tentação e mostra-me a saída."},
+ {t:"Propósito",k:["proposit","sentido da vida","vocac","missao","para que eu","chamado"],r:["Jr 29,11","Ef 2,10","Rm 12,1-2","Mt 5,14-16"],
+  a:"A Bíblia diz que somos obra de Deus, criados para o bem. O propósito costuma aparecer no caminho: servir, usar os dons que recebemos e ser luz onde estamos.",o:"Senhor, mostra-me para que me criaste e ajuda-me a viver isso hoje."},
+ {t:"Salvação e graça",k:["salvac","salvo","graca","vida eterna","ser salvo","como ir para o ceu"],r:["Jo 3,16","Ef 2,8-9","Tt 3,4-5","Rm 10,9"],
+  a:"O centro da mensagem cristã é o amor de Deus que vem ao nosso encontro: em Jesus, Ele oferece perdão e vida nova como presente. As tradições cristãs explicam de jeitos diferentes como vivemos essa graça, mas todas a recebem como dom de Deus.",o:"Obrigado, Deus, pelo teu amor que me alcança sem eu merecer."},
+ {t:"Espírito Santo",k:["espirito santo","dons do espirito","fruto do espirito"],r:["Jo 14,26","At 2,1-4","Gl 5,22-23"],
+  a:"Jesus prometeu o Espírito Santo como ajudador que ensina e lembra suas palavras. Em Pentecostes, Ele desce sobre os discípulos. Gálatas descreve o seu fruto: amor, alegria, paz, paciência, bondade…",o:"Vem, Espírito Santo, renova o meu coração."},
+ {t:"Paciência e espera",k:["pacienc","esperar","demora","espera ","quando deus vai"],r:["Ecl 3,1-8","Is 40,31","Tg 5,7-8","Rm 12,12"],
+  a:"“Há um tempo para tudo”, diz o Eclesiastes. A espera faz parte da história de quase todos os personagens bíblicos: Abraão, José, Davi. Esperar em Deus é diferente de esperar parado: é confiar enquanto se faz a parte que cabe.",o:"Senhor, dá-me paciência para esperar o teu tempo."},
+ {t:"Sofrimento",w:1.6,k:["sofriment","sofrend","sofro","injust","por que deus permite","por que comigo","dor "],r:["Rm 8,18","Jo 16,33","2Cor 4,17","Rm 8,28"],
+  a:"A Bíblia não dá uma explicação simples para o sofrimento; o livro de Jó mostra que respostas fáceis podem ferir. Ela garante, porém, que Deus está presente na dor, que Jesus também sofreu, e que o sofrimento não tem a última palavra.",o:"Senhor, não entendo tudo, mas confio em ti. Fica comigo nesta dor."},
+ {t:"Caridade e próximo",k:["pobre","ajudar","caridade","servir","proximo","solidar","doar"],r:["Mt 25,35-40","Tg 2,14-17","1Jo 3,17-18"],
+  a:"Jesus se identifica com quem tem fome, sede, está doente ou preso: “a mim o fizeste”. Para Tiago, fé sem obras está morta. O amor ao próximo é o jeito concreto de amar a Deus.",o:"Senhor, abre os meus olhos para quem precisa perto de mim."},
+ {t:"Céu e vida eterna",k:["ceu","paraiso","eternidade","depois da morte","ressurreic"],r:["Jo 14,2-3","1Cor 2,9","Ap 21,3-4","Fl 3,20-21"],
+  a:"Jesus falou de muitas moradas na casa do Pai e prometeu preparar um lugar. A Bíblia descreve a vida eterna como estar com Deus, sem morte, luto nem dor, algo que “os olhos não viram”.",o:"Senhor, mantém viva em mim a esperança do encontro contigo."},
+ {t:"Humildade",k:["humild","orgulh","soberb","vaidad"],r:["Fl 2,3-8","Tg 4,10","Mi 6,8"],
+  a:"O exemplo maior de humildade na Bíblia é o próprio Jesus, que se fez servo. Miqueias resume o que Deus pede: praticar a justiça, amar a misericórdia e caminhar humildemente com Ele.",o:"Senhor, livra-me do orgulho e ensina-me a servir."}
+];
+const ASK_P=[
+ {n:"Jesus",k:["jesus","cristo","messias"],d:"Centro da fé cristã. Nasceu em Belém, cresceu em Nazaré e, por volta dos 30 anos, começou a anunciar o Reino de Deus na Galileia, com parábolas, curas e acolhida aos excluídos. Foi crucificado em Jerusalém e, segundo os Evangelhos, ressuscitou ao terceiro dia.",r:["Jo 3,16","Mt 5,1-12","Lc 24,5-7"]},
+ {n:"Maria, mãe de Jesus",k:["maria mae","virgem maria","nossa senhora","mae de jesus"],d:"Jovem de Nazaré que respondeu “sim” ao anúncio do anjo e se tornou mãe de Jesus. Acompanhou o filho até a cruz e estava com os discípulos em Pentecostes. Seu cântico, o Magnificat, é uma das orações mais antigas da Igreja.",r:["Lc 1,26-38","Lc 1,46-55","Jo 19,25-27"]},
+ {n:"José, esposo de Maria",k:["jose esposo","sao jose","jose carpinteiro","jose pai de jesus"],d:"Carpinteiro de Nazaré, descendente de Davi. Homem justo e silencioso: acolheu Maria, protegeu o menino na fuga para o Egito e o criou como filho.",r:["Mt 1,18-24","Mt 2,13-15"]},
+ {n:"Abraão",k:["abraao","abrao"],d:"Pai do povo de Israel e chamado “pai da fé”. Saiu de Ur, na Mesopotâmia, confiando na promessa de Deus de terra e descendência, que se cumpriu com o nascimento de Isaac, já na velhice.",r:["Gn 12,1-4","Gn 15,5-6","Hb 11,8"]},
+ {n:"Sara",k:["sara "],d:"Esposa de Abraão. Riu quando ouviu que teria um filho na velhice, e o nome do filho, Isaac, lembra esse riso.",r:["Gn 18,10-14","Gn 21,1-6"]},
+ {n:"Isaac",k:["isaac","isaque"],d:"Filho da promessa, nascido de Abraão e Sara já idosos. Pai de Esaú e Jacó.",r:["Gn 21,1-3","Gn 22,1-2"]},
+ {n:"Jacó",k:["jaco","israel (jaco)"],d:"Neto de Abraão. Depois de lutar com Deus numa noite, recebeu o nome de Israel. Seus doze filhos deram origem às doze tribos.",r:["Gn 28,10-15","Gn 32,25-29"]},
+ {n:"José do Egito",k:["jose do egito","jose filho de jaco","irmaos de jose"],d:"Filho preferido de Jacó, vendido pelos irmãos como escravo. No Egito, chegou a governador, salvou muitos da fome e perdoou os irmãos.",r:["Gn 37,3-4","Gn 45,4-8","Gn 50,20"]},
+ {n:"Noé",k:["noe","arca","diluvio"],d:"Homem justo numa geração violenta. Construiu a arca e, depois do dilúvio, recebeu de Deus a aliança simbolizada pelo arco-íris.",r:["Gn 6,9","Gn 9,12-15"]},
+ {n:"Adão e Eva",k:["adao","eva ","primeiro homem"],d:"Os primeiros seres humanos no relato do Gênesis, criados à imagem de Deus. A desobediência no jardim do Éden explica, na narrativa bíblica, a entrada do mal e da morte no mundo.",r:["Gn 1,27","Gn 2,7","Gn 3,8-9"]},
+ {n:"Moisés",k:["moises"],d:"Libertador e legislador de Israel. Criado no palácio do faraó, foi chamado por Deus na sarça ardente, conduziu o povo para fora do Egito e recebeu a Lei no monte Sinai.",r:["Ex 3,1-10","Ex 14,21-22","Ex 20,1-17"]},
+ {n:"Josué",k:["josue"],d:"Sucessor de Moisés. Conduziu o povo na entrada em Canaã, a terra prometida.",r:["Js 1,9","Js 24,15"]},
+ {n:"Gedeão",k:["gedeao","gideao"],d:"Juiz de Israel, de família pequena e cheio de inseguranças, que Deus usou para libertar o povo com apenas trezentos homens.",r:["Jz 6,12-16","Jz 7,7"]},
+ {n:"Sansão",k:["sansao","dalila"],d:"Juiz de Israel conhecido pela força extraordinária, ligada ao voto de nazireu. Sua história mistura coragem e fraquezas.",r:["Jz 13,24-25","Jz 16,28-30"]},
+ {n:"Rute",k:["rute","noemi","boaz"],d:"Moabita que, viúva, escolheu ficar com a sogra Noemi: “o teu povo será o meu povo, o teu Deus será o meu Deus”. É bisavó do rei Davi.",r:["Rt 1,16-17","Rt 4,13-17"]},
+ {n:"Samuel",k:["samuel"],d:"Profeta e último juiz de Israel. Ainda menino, ouviu Deus chamar no templo e respondeu: “Fala, que o teu servo escuta”. Ungiu Saul e depois Davi como reis.",r:["1Sm 3,8-10","1Sm 16,7"]},
+ {n:"Davi",k:["davi","golias"],d:"Pastor de Belém que venceu o gigante Golias e se tornou o maior rei de Israel. Poeta e músico, a tradição atribui a ele muitos salmos. Errou gravemente, mas soube se arrepender.",r:["1Sm 17,45-47","2Sm 7,12-16","Sl* 23"]},
+ {n:"Salomão",k:["salomao"],d:"Filho de Davi, rei conhecido pela sabedoria, que pediu a Deus em vez de riqueza. Construiu o primeiro templo de Jerusalém.",r:["1Rs 3,9-12","1Rs 8,27"]},
+ {n:"Elias",k:["elias"],d:"Profeta do reino do Norte que enfrentou os profetas de Baal no monte Carmelo. Cansado e com medo, encontrou Deus numa brisa suave.",r:["1Rs 18,36-39","1Rs 19,11-13"]},
+ {n:"Isaías",k:["isaias"],d:"Grande profeta de Jerusalém. Anunciou juízo e consolo, e as profecias do Emanuel e do Servo sofredor, que os cristãos leem à luz de Jesus.",r:["Is 6,8","Is 7,14","Is 53,4-5"]},
+ {n:"Jeremias",k:["jeremias"],d:"Profeta que viveu a queda de Jerusalém. Chamado ainda jovem, sofreu rejeição, mas anunciou uma nova aliança escrita no coração.",r:["Jr 1,4-8","Jr 29,11","Jr 31,31-33"]},
+ {n:"Daniel",k:["daniel","cova dos leoes"],d:"Jovem levado para a Babilônia que permaneceu fiel a Deus na corte estrangeira. Sobreviveu à cova dos leões e teve visões sobre o futuro.",r:["Dn 1,8","Dn 6,17-23"]},
+ {n:"Jonas",k:["jonas","baleia","ninive"],d:"Profeta que fugiu do chamado de Deus para pregar em Nínive, foi engolido por um grande peixe e, ao fim, viu a cidade se converter, aprendendo sobre a misericórdia de Deus.",r:["Jn 1,1-3","Jn 2,1-2","Jn 4,10-11"]},
+ {n:"Jó",k:["jo (o livro)","historia de jo","o justo jo"],d:"Homem justo que perdeu bens, filhos e saúde. O livro discute o sofrimento do inocente; no fim, Jó encontra Deus e é restaurado.",r:["Jó 1,21","Jó 19,25","Jó 42,5"]},
+ {n:"Ester",k:["ester","mardoqueu"],d:"Jovem judia que se tornou rainha da Pérsia e arriscou a vida para salvar o seu povo: “quem sabe se não foi para uma hora como esta?”.",r:["Est 4,14-16"]},
+ {n:"Neemias",k:["neemias"],d:"Copeiro do rei persa que voltou a Jerusalém para reconstruir os muros, unindo oração e trabalho.",r:["Ne 1,4","Ne 8,10"]},
+ {n:"João Batista",k:["joao batista"],d:"Profeta que preparou o caminho de Jesus, pregando a conversão no deserto e batizando no rio Jordão. Apontou para Jesus: “Eis o Cordeiro de Deus”.",r:["Mt 3,1-3","Jo 1,29","Jo 3,30"]},
+ {n:"Pedro",k:["pedro","simao pedro"],d:"Pescador da Galileia chamado por Jesus, líder dos apóstolos. Impulsivo, negou Jesus três vezes, foi perdoado e pregou com coragem em Pentecostes.",r:["Mt 16,15-18","Lc 22,61-62","Jo 21,15-17"]},
+ {n:"Paulo",k:["paulo","saulo"],d:"Perseguidor dos cristãos que encontrou Jesus no caminho de Damasco. Tornou-se o grande missionário entre os não judeus e escreveu muitas cartas do Novo Testamento.",r:["At 9,3-6","Gl 2,20","2Tm 4,7"]},
+ {n:"João, o apóstolo",k:["joao apostolo","apostolo joao","discipulo amado"],d:"Pescador, irmão de Tiago, um dos mais próximos de Jesus. A tradição o liga ao quarto Evangelho, às cartas de João e ao Apocalipse.",r:["Jo 13,23","1Jo 4,8"]},
+ {n:"Maria Madalena",k:["madalena"],d:"Discípula que acompanhou Jesus e esteve junto à cruz. Foi a primeira a ver Jesus ressuscitado e a anunciar aos apóstolos.",r:["Jo 20,11-18"]},
+ {n:"Tomé",k:["tome"],d:"Apóstolo que só quis acreditar vendo as marcas de Jesus. Ao encontrá-lo, fez uma das confissões mais fortes: “Meu Senhor e meu Deus!”.",r:["Jo 20,24-29"]},
+ {n:"Judas Iscariotes",k:["judas"],d:"Um dos doze apóstolos, que entregou Jesus às autoridades por trinta moedas de prata.",r:["Mt 26,14-16","Mt 27,3-5"]},
+ {n:"Lázaro",k:["lazaro"],d:"Amigo de Jesus, irmão de Marta e Maria de Betânia. Jesus chorou diante do seu túmulo e o trouxe de volta à vida.",r:["Jo 11,25-26","Jo 11,35","Jo 11,43-44"]}
+];
+const ASK_G=[
+ {n:"Aliança",k:["alianca"],d:"Compromisso entre Deus e o seu povo, com promessas dos dois lados. A Bíblia passa por várias alianças (com Noé, Abraão, Moisés, Davi) até a nova aliança em Jesus.",r:["Gn 9,13","Jr 31,33","Lc 22,20"]},
+ {n:"Evangelho",k:["evangelho","boa noticia","boa nova"],d:"“Boa notícia”: o anúncio de que Deus se aproximou em Jesus. Também é o nome dos quatro livros que contam a vida de Jesus: Mateus, Marcos, Lucas e João.",r:["Mc 1,14-15","Rm 1,16"]},
+ {n:"Parábola",k:["parabola"],d:"História curta tirada do dia a dia (sementes, ovelhas, moedas) que Jesus usava para ensinar sobre o Reino de Deus e provocar quem ouvia a pensar.",r:["Mt 13,3-9","Lc 15,4-7"]},
+ {n:"Profeta",k:["profeta","profecia"],d:"Alguém chamado para falar em nome de Deus ao seu tempo: denunciar injustiças, chamar à conversão e anunciar esperança. Prever o futuro é só uma pequena parte disso.",r:["Jr 1,9","Am 5,24"]},
+ {n:"Apóstolo",k:["apostolo"],d:"“Enviado”. Os doze escolhidos por Jesus para estar com ele e anunciar o Reino; depois o termo inclui outros missionários, como Paulo.",r:["Mc 3,13-15","Mt 28,19-20"]},
+ {n:"Reino de Deus",k:["reino de deus","reino dos ceus"],d:"Tema central da pregação de Jesus: Deus reinando com justiça, paz e misericórdia. Já começou com Jesus e se completa no fim dos tempos.",r:["Mc 1,15","Mt 6,33","Lc 17,20-21"]},
+ {n:"Páscoa",k:["pascoa"],d:"No Antigo Testamento, a festa que celebra a libertação do Egito. Para os cristãos, a festa da morte e ressurreição de Jesus, que aconteceu justamente na época da Páscoa judaica.",r:["Ex 12,13-14","1Cor 5,7","Lc 24,1-6"]},
+ {n:"Pentecostes",k:["pentecostes"],d:"Festa judaica cinquenta dias depois da Páscoa. Nela, o Espírito Santo desceu sobre os discípulos, e por isso é considerada o nascimento da Igreja.",r:["At 2,1-4"]},
+ {n:"Batismo",k:["batismo","batizar","batizado"],d:"Sinal de entrada na vida cristã, com água, em nome do Pai, do Filho e do Espírito Santo. Jesus foi batizado por João no Jordão e enviou os discípulos a batizar.",r:["Mt 3,16-17","Mt 28,19","Rm 6,4"]},
+ {n:"Ressurreição",k:["ressurreic","ressuscit"],d:"A vitória de Jesus sobre a morte, ao terceiro dia, base da fé cristã. Também a esperança de que os que morrem em Deus vão ressuscitar.",r:["1Cor 15,3-8","Jo 11,25","1Cor 15,20"]},
+ {n:"Lei (Torá)",k:["lei de moises","tora","dez mandamentos","mandamento"],d:"Os ensinamentos dados por Deus a Israel, reunidos nos cinco primeiros livros. Jesus resumiu a Lei em amar a Deus e ao próximo.",r:["Ex 20,1-17","Mt 22,36-40"]},
+ {n:"Salmos",k:["o que sao os salmos","livro dos salmos"],d:"Livro de 150 orações e cânticos de Israel: louvor, lamento, gratidão, pedido de perdão. A numeração muda entre a Ave Maria (católica, da Vulgata) e as Bíblias evangélicas (hebraica) do salmo 10 ao 147.",r:["Sl* 23","Sl* 51","Sl* 150"]},
+ {n:"Graça",k:["o que e graca","graca de deus"],d:"Favor e amor de Deus dados de graça, sem que seja preciso merecer. É a forma como Deus age para perdoar, salvar e transformar.",r:["Ef 2,8","2Cor 12,9"]}
+];
+{ const F=s=>" "+fold(String(s)).replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim()+" ";
+  const has=(T,k)=>T.includes(fold(k));
+  const nm=()=>(window.uNm&&uNm())||"";
+  const STOP=new Set("a o os as um uma uns umas de do da dos das em no na nos nas por para pra pelo pela com sem que qual quais quem como onde quando porque por que e ou mas se nao sim eu tu ele ela nos vos eles elas me te se lhe meu minha meus minhas seu sua seus suas teu tua isso isto esse essa este esta aquele aquela ja mais muito muita tem ter ser estar sobre diz dizer fala falar biblia versiculo versiculos passagem passagens texto textos deus senhor algum alguma tudo todo toda voce voces sou esta estou".split(" "));
+  // ---------- motor ----------
+  function findRefs(q){ const out=[]; const re=/(?:[1-3]\s?)?[A-Za-zÀ-ÿ]{2,}\.?\s*\d{1,3}(?:\s*[:,.]\s*\d{1,3}(?:\s*[-–]\s*\d{1,3})?(?:\s*[,.]\s*\d{1,3}(?:\s*[-–]\s*\d{1,3})?)*)?/g; let m;
+    while((m=re.exec(q))){ const s=m[0].trim(); const r=srParseRefs(s); if(r&&!srParseRefs.amb) out.push(s); } return out; }
+  function todayInfo(){ const d=state.day||1, p=PLAN[d-1]; if(!p) return null;
+    const refs=p.s.map(([b,a,z])=>`${NAME[b]}${a==null?"":" "+a+(z!==a?"–"+z:"")}`).join(" · ");
+    const per=dayPeriods(d).map(i=>PERIODS[i]).filter(Boolean); return {d,refs,per,segs:p.s}; }
+  function answer(q){ const T=F(q), words=T.trim().split(" ").filter(Boolean), n=nm();
+    const A=(o)=>Object.assign({txt:[],refs:[],chips:[]},o);
+    if(["suicid","me matar","tirar minha vida","tirar a minha vida","nao quero mais viver","quero morrer","acabar com tudo","me machucar","automutil","me cortar"].some(k=>has(T,k)))
+      return A({tag:"Cuidado",txt:[`${n?n+", o":"O"} que você está sentindo importa muito, e você não precisa passar por isso sozinho${n?"":"(a)"}.`,"Por favor, fale agora com alguém: o CVV atende 24 horas, de graça, pelo telefone 188 ou pelo chat em cvv.org.br. Se estiver em perigo imediato, ligue 192 (SAMU) ou vá a um pronto-socorro. Procure também alguém de confiança: um familiar, um amigo, um padre ou pastor.","Jesus disse: “Venham a mim todos os que estão cansados e sobrecarregados”. Você é amado(a) por Deus, e a sua vida tem valor."],refs:["Mt 11,28"],chips:["Estou muito triste","Como orar?"]});
+    if(words.length<=4&&/^ (oi|ola|olá|bom dia|boa tarde|boa noite|e ai|eai|paz|salve|hey)\b/.test(T))
+      return A({tag:"Olá",txt:[`Olá${n?", "+n:""}! Sobre o que você quer conversar? Posso sugerir passagens para um momento difícil, explicar a leitura de hoje, mostrar um versículo ou contar quem foi um personagem.`],chips:["Explique a leitura de hoje","Como encontrar paz?","Quem foi Davi?","Versículos sobre esperança"]});
+    if(words.length<=5&&["obrigad","valeu","amem","muito bom","gostei"].some(k=>has(T,k)))
+      return A({tag:"",txt:[`Amém! Fico feliz em ajudar${n?", "+n:""}. Quando quiser, é só perguntar de novo.`],chips:["Me dê um versículo de esperança","Explique a leitura de hoje"]});
+    if(["quem e voce","quem é você","o que voce e","como voce funciona","voce e uma ia","voce e um robo","voce e inteligencia"].some(k=>has(T,fold(k))))
+      return A({tag:"Sobre",txt:["Sou um assistente simulado do app: não sou uma inteligência artificial. Reconheço temas (ansiedade, perdão, luto, família…), referências bíblicas, personagens e palavras, e respondo com explicações escritas para o app e com os versículos tirados da Bíblia que está no seu celular.","Não substituo um padre, pastor ou acompanhamento profissional, mas posso ajudar você a encontrar passagens e entender melhor a leitura."],chips:["Explique a leitura de hoje","Versículos sobre perdão","Quem foi Paulo?"]});
+    if(["leitura de hoje","leitura do dia","explique a leitura","explica a leitura","o que leio hoje","o que eu leio hoje","resumo de hoje","leitura de hj"].some(k=>has(T,k))){ const t=todayInfo(); if(t){ const P=t.per[0];
+      const txt=[`No dia ${t.d} do seu plano a leitura é: ${t.refs}.`]; if(P){ txt.push(`Época: ${P.k} (${P.when}). ${P.txt}`); if(P.who) txt.push(`Personagens em destaque: ${P.who}.`); }
+      const st=t.segs.map(([b,a])=>STUDY&&STUDY[`${NAME[b]} ${a==null?1:a}`]).find(x=>x&&x.res); if(st) txt.push(`Das suas anotações de estudo: ${String(st.res).slice(0,400)}${String(st.res).length>400?"…":""}`);
+      const first=t.segs[0]; return A({tag:"Leitura de hoje",txt,refs:first?[`${first[0]} ${first[1]==null?1:first[1]},1-3`]:[],chips:["Abrir a leitura de hoje",P&&P.who?`Quem foi ${P.who.split(",")[0].trim()}?`:"Como orar?"],act:"hoje"}); } }
+    const refs=findRefs(q);
+    if(refs.length){ const ctx=["explic","contexto","significa","quer dizer","entender"].some(k=>has(T,k)); const txt=[]; const r0=(srParseRefs(refs[0])||[])[0];
+      if(r0){ const d=chDay(r0.b,r0.c); const P=d?dayPeriods(d).map(i=>PERIODS[i])[0]:null;
+        txt.push(refs.length>1?"Aqui estão os trechos que você pediu:":`Aqui está ${srRefTxt(r0)}${d?`, que está no dia ${d} do seu plano`:""}.`);
+        if((ctx||refs.length===1)&&P) txt.push(`Contexto: ${P.k}. ${P.txt}`); }
+      return A({tag:"Passagem",txt,refs:refs.slice(0,4),chips:r0?[`Explique o contexto de ${srRefTxt(r0)}`,"Me dê outro versículo parecido"]:[]}); }
+    const pick=(L)=>{ let best=null,bs=0; L.forEach(x=>{ const s=x.k.reduce((a,k)=>a+(has(T,k)?k.length:0),0); if(s>bs){ bs=s; best=x; } }); return best; };
+    const askWho=/ (quem foi|quem e|quem eram|me fale de|me fala de|historia de|conte sobre|fale sobre) /.test(T);
+    const p=pick(ASK_P); if(p&&(askWho||words.length<=4)) return A({tag:"Personagem",txt:[`${p.n}: ${p.d}`],refs:p.r,chips:["Quem foi Moisés?","Quem foi Pedro?","Explique a leitura de hoje"].filter(x=>!F(x).includes(fold(p.n.split(/[ ,]/)[0]))).slice(0,2)});
+    const g=pick(ASK_G); if(g&&(/ (o que e|o que sao|o que significa|significado|que quer dizer) /.test(T)||words.length<=3)) return A({tag:"O que é",txt:[`${g.n}: ${g.d}`],refs:g.r,chips:["O que é aliança?","O que é parábola?","O que é o Reino de Deus?"].filter(x=>!F(x).includes(fold(g.n.split(" ")[0]))).slice(0,2)});
+    // temas
+    const sc=ASK_T.map(t=>[t,t.k.reduce((a,k)=>a+(has(T,k)?1+k.length/10:0),0)*(t.w||1)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+    if(sc.length){ const t=sc[0][0], other=sc[1]&&sc[1][0];
+      const lead=n&&Math.random()<.5, tx=lead&&/^(A|O|As|Os|Um|Uma) /.test(t.a)?t.a[0].toLowerCase()+t.a.slice(1):t.a;
+      return A({tag:t.t,txt:[(lead&&/^(a|o|as|os|um|uma) |^[A-ZÁÉÍÓÚ]/.test(tx)?n+", ":"")+tx],refs:t.r,pray:t.o,chips:[other?`Versículos sobre ${other.t.toLowerCase()}`:"Como orar?","Me dê outro versículo"]}); }
+    if(p) return A({tag:"Personagem",txt:[`${p.n}: ${p.d}`],refs:p.r,chips:[]});
+    if(g) return A({tag:"O que é",txt:[`${g.n}: ${g.d}`],refs:g.r,chips:[]});
+    // busca por palavras
+    const kw=words.filter(w=>w.length>=4&&!STOP.has(w));
+    if(kw.length) return A({tag:"Busca",search:kw.slice(0,3),txt:[`Procurei na Bíblia por “${kw.slice(0,3).join(" ")}”.`],chips:["Abrir na busca completa"]});
+    return A({tag:"",txt:["Não entendi bem. Você pode perguntar, por exemplo: “Como lidar com a ansiedade?”, “Quem foi Elias?”, “O que diz Jo 3,16?” ou “Explique a leitura de hoje”."],chips:["Como lidar com a ansiedade?","Quem foi Elias?","Explique a leitura de hoje"]}); }
+  // versículos (texto vem da Bíblia do app)
+  async function refData(rs){ let heb=false,s=rs; if(s.startsWith("Sl* ")){ heb=true; s="Sl "+s.slice(4); } const r=(srParseRefs(s)||[])[0]; if(!r) return null; let lbl=srRefTxt(r);
+    if(heb){ const h=r.c, am=SR_HEB2AM[h]||h; r.c=r.c2=am; lbl=`Salmo ${h}`+(BIBLE&&am!==h?` (na Ave Maria: ${am})`:""); }
+    let id=BIBLE&&BIBLE[r.b]?"am":(srTrList().find(t=>t.id!=="am")||{}).id, bk=null;
+    if(id==="am") bk=BIBLE[r.b]; else if(id){ await srEnsure([id]); const am=SRB()[r.b]; bk=am&&trBook(id,r.b,am); }
+    const vs=[]; if(bk) for(let c=r.c;c<=r.c2;c++) (bk[c]||[]).forEach(([vn,vt])=>{ if(!vt) return; const n2=parseInt(vn,10); if(r.v1==null||((c>r.c||n2>=r.v1)&&(c<r.c2||n2<=r.v2)&&srInVs(r,c,n2))) vs.push([vn,vt]); });
+    return {r,lbl,id,vs:r.v1==null?vs.slice(0,4):vs.slice(0,8),more:r.v1==null&&vs.length>4}; }
+  async function searchWords(kw){ const id=BIBLE?"am":(srTrList().find(t=>t.id!=="am")||{}).id; if(!id) return []; if(id!=="am") await srEnsure([id]);
+    const st=kw.map(w=>w.length>=6?srStem(w):w), ph=kw.join(" "), hits=[]; srFolded(id).forEach(([b,c,v,ft])=>{ const k=st.filter(w=>ft.includes(w)).length; if(k) hits.push([k*10+(ft.includes(ph)?25:0)+(CATH.indexOf(b)>=NT0?1:0),b,c,v]); });
+    hits.sort((a,b)=>b[0]-a[0]); return hits.slice(0,3).map(([k,b,c,v])=>`${b} ${c},${v}`); }
+  // ---------- interface ----------
+  const sh=document.createElement("div"); sh.className="sheet"; sh.id="askSheet";
+  sh.innerHTML=`<div class="panel askp"><div class="askh"><span class="askav">💬</span><b>Pergunte à Bíblia</b><button type="button" class="askib" id="askNew" title="Nova conversa">＋</button><button type="button" class="askib" data-close title="Fechar">✕</button></div>
+    <div class="askm" id="askM"></div><div class="aski"><input id="askIn" type="text" enterkeyhint="send" placeholder="Escreva a sua pergunta…" autocomplete="off"><button type="button" id="askGo" aria-label="Enviar">↑</button></div></div>`;
+  document.body.appendChild(sh); sh.addEventListener("click",e=>{ if(e.target===sh||e.target.hasAttribute("data-close")) sh.classList.remove("open"); });
+  const M=$("askM"); let H=LS.get("askHist",[]); const save=()=>{ LS.set("askHist",H.slice(-40)); };
+  const scroll=()=>{ M.scrollTop=M.scrollHeight; };
+  const bub=(cls,html)=>{ const d=document.createElement("div"); d.className="askb "+cls; d.innerHTML=html; M.appendChild(d); scroll(); return d; };
+  function chipsEl(list){ const w=document.createElement("div"); w.className="askc"; list.filter(Boolean).forEach(t=>{ const b=document.createElement("button"); b.type="button"; b.textContent=t; b.onclick=()=>send(t); w.appendChild(b); }); return w; }
+  async function verseCard(rs,host){ const c=document.createElement("div"); c.className="askv"; c.innerHTML='<i class="srspin"></i>'; host.appendChild(c);
+    const D=await refData(rs); if(!D){ c.remove(); return; }
+    c.innerHTML=`<div class="askvh"><b>${esc(D.lbl)}</b><small>${esc(D.id?srTrName(D.id):"")}</small></div>${D.vs.length?D.vs.map(([vn,vt])=>`<p><sup>${esc(vn)}</sup> ${esc(vt)}</p>`).join(""):'<p class="small">Carregue a Bíblia para ver o texto aqui.</p>'}${D.more?'<p class="small">…</p>':""}
+      <div class="askva"><button type="button" data-a="rd">📖 Ler</button><button type="button" data-a="cp">📋 Copiar</button></div>`;
+    c.querySelector('[data-a="rd"]').onclick=()=>{ frOpen(D.r.b,D.r.c,D.r.v1); };
+    c.querySelector('[data-a="cp"]').onclick=async()=>{ try{ await navigator.clipboard.writeText(D.vs.map(x=>x[1]).join(" ")+` (${D.lbl})`); toast("Copiado ✓"); }catch(e){ toast("Não consegui copiar"); } }; scroll(); }
+  async function renderAns(a,anim){ const b=bub("bot",""); if(a.tag) b.insertAdjacentHTML("beforeend",`<span class="askt">${esc(a.tag)}</span>`);
+    for(const t of a.txt){ const p=document.createElement("p"); b.appendChild(p);
+      if(anim){ const ws=t.split(/(\s+)/); for(let i=0;i<ws.length;i+=3){ p.textContent+=ws.slice(i,i+3).join(""); scroll(); await new Promise(r=>setTimeout(r,28)); } } else p.textContent=t; }
+    let refs=a.refs; if(a.search){ refs=await searchWords(a.search); if(!refs.length){ const p=document.createElement("p"); p.textContent="Não encontrei nada com essas palavras. Tente dizer o assunto de outro jeito, por exemplo: “estou com medo”, “quem foi Elias?” ou “o que diz Sl 23?”."; b.appendChild(p); a=Object.assign({},a,{chips:["Estou com medo","Quem foi Elias?","Explique a leitura de hoje"]}); } }
+    for(const r of refs) await verseCard(r,b);
+    if(a.pray) b.insertAdjacentHTML("beforeend",`<div class="askpr">🙏 <b>Oração:</b> ${esc(a.pray)}</div>`);
+    const ch=a.chips||[]; if(ch.length){ const w=chipsEl(ch); w.querySelectorAll("button").forEach(x=>{ const t=x.textContent;
+        if(t==="Abrir a leitura de hoje") x.onclick=()=>{ sh.classList.remove("open"); try{ $("todayBtn").click(); setTab("hoje"); }catch(e){} };
+        if(t==="Abrir na busca completa") x.onclick=()=>{ sh.classList.remove("open"); $("openSearch").click(); setTimeout(()=>{ $("searchIn").value=(a.search||[]).join(" "); doSearch(); },300); }; }); b.appendChild(w); }
+    scroll(); }
+  let busy=false;
+  async function send(q){ q=String(q||"").trim(); if(!q||busy) return; busy=true; $("askIn").value="";
+    bub("me",esc(q)); H.push({u:q}); const ty=bub("bot typing",'<span class="askdots"><i></i><i></i><i></i></span>');
+    let a=answer(q); if(a.txt[0]==="Me dê outro versículo"||/outro versiculo/.test(F(q))){ const last=[...H].reverse().find(x=>x.a&&x.a.tag&&ASK_T.some(t=>t.t===x.a.tag)); const t=last?ASK_T.find(x=>x.t===last.a.tag):ASK_T[Math.floor(Math.random()*ASK_T.length)];
+      const pool=ASK_T.filter(x=>x!==t&&x.t!=="Luto"); const o=t&&last?t:pool[Math.floor(Math.random()*pool.length)]; a={tag:o.t,txt:[last?"Mais uma passagem sobre esse assunto:":"Uma passagem para hoje:"],refs:[o.r[(H.length)%o.r.length]],chips:["Me dê outro versículo"],pray:o.o}; }
+    await new Promise(r=>setTimeout(r,500+Math.min(900,q.length*15))); ty.remove();
+    await renderAns(a,true); H.push({a}); save(); busy=false; }
+  function intro(){ const n=nm(); const b=bub("bot",`<span class="askt">Olá${n?", "+esc(n):""}!</span><p>Pergunte sobre um sentimento, uma dúvida, um personagem ou um versículo. Eu respondo com passagens da Bíblia que está no seu app.</p><p class="small">Assistente simulado do app, sem inteligência artificial: segue um roteiro de temas e não substitui um padre, pastor ou acompanhamento.</p>`);
+    b.appendChild(chipsEl(["Como encontrar paz em tempos difíceis?","Explique a leitura de hoje","Quem foi Moisés?","Versículos sobre perdão","O que diz Jo 3,16?"])); }
+  function draw(){ M.innerHTML=""; intro(); H.forEach(x=>{ if(x.u) bub("me",esc(x.u)); else if(x.a) renderAns(x.a,false); }); setTimeout(scroll,50); }
+  $("askGo").onclick=()=>send($("askIn").value); $("askIn").onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); send($("askIn").value); } };
+  $("askNew").onclick=()=>{ H=[]; save(); draw(); };
+  window.askOpen=(q)=>{ draw(); openSheet("askSheet"); if(q) setTimeout(()=>send(q),300); };
+  // entradas: menu lateral, cartão do Hoje e aba Estudo
+  const ref=document.querySelector('.ditem[data-act="remind"]')||document.querySelector('.ditem[data-act="sheet"]');
+  if(ref) ref.insertAdjacentHTML("beforebegin",`<button class="ditem" data-act="ask"><i>💬</i><span><b>Pergunte à Bíblia</b><em>Passagens para o que você está vivendo</em></span></button>`);
+  const ds=$("dayStudyBtn"); if(ds) ds.insertAdjacentHTML("afterend",`<button class="btn ghost" id="askBtnHoje" data-act="ask">💬 Pergunte</button>`);
+  document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="ask"]'); if(!b) return; e.stopPropagation(); e.preventDefault(); try{ closeDrawer(); }catch(_){} askOpen(); },true);
+  // tour (Estudo)
+  { const k=TOUR.findIndex(f=>{ try{ return f().h==="Marcações e notas"; }catch(e){ return false; } });
+    TOUR.splice(k>=0?k:TOUR.length-1,0,()=>({i:"💬",h:"Pergunte à Bíblia",p:"Escreva o que está sentindo ou o que quer saber, como “estou ansioso”, “quem foi Elias?”, “o que diz Jo 3,16?” ou “explique a leitura de hoje”. O assistente responde com uma explicação curta, uma oração e os versículos tirados da Bíblia do seu app, que você pode abrir e ouvir. É um assistente simulado, sem inteligência artificial.",
+      html:`<div class="tact"><button class="btn ghost" id="tAsk">💬 Experimentar</button></div>`, after:()=>{ $("tAsk").onclick=()=>{ endTour(); setTimeout(()=>askOpen(),250); }; }})); }
 }
 </script>
 </body>
