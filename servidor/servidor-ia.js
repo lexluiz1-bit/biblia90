@@ -11,6 +11,9 @@
 // =====================================================================
 const MODELO_PADRAO = "@cf/google/gemma-4-26b-a4b-it";
 const LIMITE_POR_PESSOA = 15;
+// Regras fixas do servidor: o app não consegue trocá-las (evita uso do servidor para outros fins
+// e reduz respostas inventadas). A IA só pode usar o resumo e as passagens que o app envia.
+const REGRAS = "Você é um assistente de estudo bíblico de um aplicativo de leitura da Bíblia. Responda sempre em português do Brasil, com tom acolhedor e simples, em no máximo 4 frases curtas. Não tome partido entre igrejas. Use SOMENTE o resumo e as passagens que vierem na mensagem: não cite nenhuma outra referência bíblica, não invente versículos, nomes, datas ou fatos, e não escreva citações entre aspas. Mencione apenas as referências recebidas, entre parênteses. Se o material recebido não responder à pergunta, diga com honestidade que não encontrou isso nas passagens e sugira ler o capítulo ou conversar com um padre ou pastor. Se a pergunta não tiver relação com a Bíblia ou a fé, diga gentilmente que só ajuda com a Bíblia.";
 
 export default {
   async fetch(req, env) {
@@ -30,10 +33,10 @@ export default {
 
     let body;
     try { body = await req.json(); } catch (e) { return J({ erro: "json" }, 400); }
-    const msgs = (Array.isArray(body.messages) ? body.messages : [])
-      .filter(m => m && ["system", "user", "assistant"].includes(m.role) && typeof m.content === "string")
-      .slice(-6).map(m => ({ role: m.role, content: m.content.slice(0, 6000) }));
-    if (!msgs.length) return J({ erro: "vazio" }, 400);
+    // só a última mensagem do usuário é usada; as regras são sempre as do servidor
+    const ult = (Array.isArray(body.messages) ? body.messages : []).filter(m => m && m.role === "user" && typeof m.content === "string").pop();
+    if (!ult) return J({ erro: "vazio" }, 400);
+    const msgs = [{ role: "system", content: REGRAS }, { role: "user", content: ult.content.slice(0, 5000) }];
 
     // limite por aparelho (só se o KV CONTAGEM estiver vinculado)
     const dia = new Date().toISOString().slice(0, 10);
@@ -48,8 +51,8 @@ export default {
     try {
       const r = await env.AI.run(modelo, {
         messages: msgs,
-        max_tokens: Math.min(400, Number(body.max_tokens) || 300),
-        temperature: typeof body.temperature === "number" ? body.temperature : 0.4,
+        max_tokens: 300,
+        temperature: 0.2,
       });
       const txt = (r && (r.response || (r.choices && r.choices[0] && r.choices[0].message && r.choices[0].message.content) || (r.result && r.result.response))) || "";
       // se a cota grátis de gravações do KV (1.000 por dia) acabar, a resposta continua sendo entregue
