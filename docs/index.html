@@ -5970,21 +5970,31 @@ const SR_SK={}; const SR_SKEL=new Proxy({},{get(_,b){ if(typeof b!=="string") re
 const SRB=()=>BIBLE||SR_SKEL;
 // ---------- busca melhorada: referências (Jo 1,2 · João 1:2 · 1Cor 13,4-7 · Sl 23), sugestão de livros, várias palavras, "frase exata", filtro por livro ----------
 function srParseRefs(q){
+  // aceita: Jo 1,2 · João 1:2 · Jo 1:2-5 · Jo 1,2-2,3 · conjuntos: Jo 1:2,4-6,9 · Jo 1,2.4-6 (estilo católico) · Joao 3 16 · vários com ";"
   const parts=q.split(/\s*;\s*/).filter(Boolean), out=[];
-  for(const p of parts){
-    const m=p.trim().match(/^((?:[1-3]|i{1,3})?\s*\.?\s*[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ\s.]*?)\s*\.?\s*(\d{1,3})(?:\s*[:,.]\s*(\d{1,3})\s*(?:[a-z])?(?:\s*[-–]\s*(\d{1,3})(?:\s*[:,.]\s*(\d{1,3}))?)?)?\s*$/i);
-    if(!m) return null; const b=bookId(m[1]); if(!b) return null;
-    const c=+m[2]; let v1=m[3]?+m[3]:null, c2=c, v2=null;
-    if(m[4]!=null){ if(m[5]!=null){ c2=+m[4]; v2=+m[5]; } else v2=+m[4]; }
-    out.push({b,c,v1,c2,v2:v2!=null?v2:v1});
-  }
+  for(const p0 of parts){ const p=p0.trim().replace(/[–—]/g,"-");
+    const m=p.match(/^((?:[1-3]|i{1,3})?\s*\.?\s*[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ\s.]*?)\s*\.?\s*(\d{1,3})(?:\s*([:,.]|\s)\s*(\d[\d\s,.:\-a-z]*))?\s*$/i);
+    if(!m) return null; const b=bookId(m[1]); if(!b) return null; const c=+m[2];
+    if(m[4]==null){ out.push({b,c,v1:null,c2:c,v2:null}); continue; }
+    const sep=m[3].trim()||":", spec=m[4].replace(/\s+/g,"");
+    // intervalo que atravessa capítulos: 2-3:4 / 2-3,4
+    const esep=sep==="."?"\\.":sep; let x=spec.match(new RegExp("^(\\d{1,3})[a-z]?-(\\d{1,3})"+esep+"(\\d{1,3})[a-z]?$","i"));
+    if(x&&+x[2]<=c) x=null;
+    if(x){ out.push({b,c,v1:+x[1],c2:+x[2],v2:+x[3]}); continue; }
+    const toks=spec.split(sep===":"?/[,.]/:/[.,]/).filter(Boolean), vs=[];
+    for(const t of toks){ const y=t.match(/^(\d{1,3})[a-z]?(?:-(\d{1,3})[a-z]?)?$/i); if(!y) return null; const a1=+y[1], a2=y[2]?+y[2]:a1; vs.push([Math.min(a1,a2),Math.max(a1,a2)]); }
+    if(!vs.length) return null;
+    if(vs.length===1) out.push({b,c,v1:vs[0][0],c2:c,v2:vs[0][1]});
+    else { vs.sort((u,w)=>u[0]-w[0]); out.push({b,c,c2:c,v1:vs[0][0],v2:vs[vs.length-1][1],vs}); } }
   return out.length?out:null;
 }
+const srInVs=(r,c,n)=>!r.vs||r.vs.some(([a,z])=>n>=a&&n<=z);
 function srVerses(r){ const bk=SRB()[r.b]; if(!bk) return []; const out=[];
   for(let c=r.c;c<=r.c2;c++){ const vs=bk[c]; if(!vs) continue;
-    vs.forEach(([vn,vt])=>{ const n=parseInt(vn,10); if(r.v1==null||((c>r.c||n>=r.v1)&&(c<r.c2||n<=r.v2))) out.push([c,vn,vt]); }); }
+    vs.forEach(([vn,vt])=>{ const n=parseInt(vn,10); if(r.v1==null||((c>r.c||n>=r.v1)&&(c<r.c2||n<=r.v2)&&srInVs(r,c,n))) out.push([c,vn,vt]); }); }
   return out; }
-const srRefTxt=r=>`${NAME[r.b]} ${r.c}${r.v1!=null?","+r.v1+(r.v2!=null&&(r.v2!==r.v1||r.c2!==r.c)?"-"+(r.c2!==r.c?r.c2+",":"")+r.v2:""):""}`;
+const srVsTxt=r=>r.vs?r.vs.map(([a,z])=>a===z?a:a+"-"+z).join("."):(r.v1!=null?r.v1+(r.v2!=null&&(r.v2!==r.v1||r.c2!==r.c)?"-"+(r.c2!==r.c?r.c2+",":"")+r.v2:""):"");
+const srRefTxt=r=>`${NAME[r.b]} ${r.c}${r.v1!=null?","+srVsTxt(r):""}`;
 function srBookSugg(q){ const n=norm(q); if(!n||/\d/.test(q.replace(/^[1-3]\s*/,""))) return [];
   return BOOKS.filter(([id,name,al])=>norm(name).startsWith(n)||al.split(" ").some(a=>a.startsWith(n))).slice(0,8).map(x=>x[0]); }
 let SRF=null; // filtro de livro
@@ -6122,7 +6132,7 @@ function srTabsHTML(list,cur){ return list.length>1?`<div class="srtabs">${list.
 function srRefCards(refs,box){
   if(SR.theme){ box.insertAdjacentHTML("beforeend",`<p class="small srthm">Tema <b>${esc(SR.theme)}</b> · ${refs.length} trechos</p>`); }
   const ids=srTrIds(), hasAm=ids.includes("am")&&!!BIBLE, oth=ids.filter(i=>i!=="am"), sq=SR.seq;
-  const versesOf=(rr,id)=>{ const am=SRB()[rr.b]; const bk=id==="am"?(BIBLE&&BIBLE[rr.b]):(am&&trBook(id,rr.b,am)); const vs=[]; if(bk) for(let c=rr.c;c<=rr.c2;c++) (bk[c]||[]).forEach(([vn,vt])=>{ if(!vt) return; const n=parseInt(vn,10); if(rr.v1==null||((c>rr.c||n>=rr.v1)&&(c<rr.c2||n<=rr.v2))) vs.push([c,vn,vt]); }); return vs; };
+  const versesOf=(rr,id)=>{ const am=SRB()[rr.b]; const bk=id==="am"?(BIBLE&&BIBLE[rr.b]):(am&&trBook(id,rr.b,am)); const vs=[]; if(bk) for(let c=rr.c;c<=rr.c2;c++) (bk[c]||[]).forEach(([vn,vt])=>{ if(!vt) return; const n=parseInt(vn,10); if(rr.v1==null||((c>rr.c||n>=rr.v1)&&(c<rr.c2||n<=rr.v2)&&srInVs(rr,c,n))) vs.push([c,vn,vt]); }); return vs; };
   const mk=(rr,show,list,note)=>{ list=list.filter(id=>versesOf(rr,id).length); if(!list.length) return null;
     const card=document.createElement("div"); card.className="srref"; let cur=list.includes(LS.get("srTab",""))?LS.get("srTab",""):list[0];
     const render=()=>{ const vs=versesOf(rr,cur), d=chDay(rr.b,rr.c), many=rr.v1==null&&vs.length>4, sh=many?vs.slice(0,4):vs.slice(0,40);
@@ -6136,7 +6146,7 @@ function srRefCards(refs,box){
       card.querySelector('[data-a="cp"]').onclick=async()=>{ const t=sh.map(x=>x[2]).join(" ")+` (${show.split(" · ")[0]} · ${srTrName(cur)})`; try{ await navigator.clipboard.writeText(t); toast("Copiado ✓"); }catch(e){ toast("Não consegui copiar"); } }; };
     render(); return card; };
   let n=0; const slots=[]; const NF=()=>{ if(!n) box.insertAdjacentHTML("beforeend",'<p class="small">Não encontrei esse trecho nas traduções escolhidas.</p>'); };
-  refs.forEach(r=>{ const ps=r.b==="Sl"&&r.c===r.c2&&(SR_HEB2AM[r.c]||r.c)!==r.c, vv=r.v1!=null?","+r.v1+(r.v2!==r.v1?"-"+r.v2:""):"";
+  refs.forEach(r=>{ const ps=r.b==="Sl"&&r.c===r.c2&&(SR_HEB2AM[r.c]||r.c)!==r.c, vv=r.v1!=null?","+srVsTxt(r):"";
     if(hasAm){ const c=mk(r,ps?`Salmos ${r.c}${vv} · Ave Maria (numeração católica)`:srRefTxt(r),["am"],ps&&oth.length?`Nas Bíblias evangélicas e na maioria das modernas, este salmo é o ${(TR_PS[r.c]||[r.c])[0]}. O salmo ${r.c} delas está no cartão abaixo.`:""); if(c){ box.appendChild(c); n++; } }
     if(oth.length){ const sl=document.createElement("div"); box.appendChild(sl); slots.push([r,ps,vv,sl]); } });
   if(!oth.length){ NF(); return; }
@@ -6208,7 +6218,7 @@ doSearch=async function(live){
 };
 { $("searchGo").onclick=()=>doSearch(); $("searchIn").onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); doSearch(); } };
   const _os=$("openSearch").onclick; $("openSearch").onclick=()=>{ _os&&_os(); setTimeout(()=>{ if(!$("searchIn").value.trim()) doSearch(); },60); setTimeout(async()=>{ try{ for(const id of srTrIds()) await srEnsure([id]); }catch(e){} },400); };
-  const tip=$("srTip"); if(tip) tip.innerHTML='Busque palavras ou vá direto a um trecho: <b>Jo 1,2</b>, <b>João 1:2</b>, <b>1Cor 13,4-7</b>, <b>Sl 23</b>. Use "aspas" para a frase exata.';
+  const tip=$("srTip"); if(tip) tip.innerHTML='Busque palavras ou vá direto a um trecho: <b>Jo 1,2</b>, <b>João 1:2-5</b>, <b>Jo 1,2.4-6</b> ou <b>Jo 1:2,4-6</b> (vários versículos), <b>Sl 23</b>. Use "aspas" para a frase exata.';
 }
 // ---------- menu recolhido: botões pequenos em cima (☰ menu lateral · 🔍 busca · 🎨 preferências), cada um pode ser desligado ----------
 { const HB=[["hbDrw","hdM","☰","Menu lateral","openDrawer"],["hbSrc","hdS","🔍","Buscar","openSearch"],["hbPrf","hdP","🎨","Preferências","openPrefs"]];
