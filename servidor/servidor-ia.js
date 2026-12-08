@@ -13,6 +13,7 @@
 //  a pergunta é sobre a Bíblia ou a fé. Se não for, recusa sem gastar a resposta
 //  completa e sem descontar do limite diário da pessoa.
 // =====================================================================
+const VERSAO = "2026-12-08 triagem";
 const MODELO_PADRAO = "@cf/google/gemma-4-26b-a4b-it";
 const LIMITE_POR_PESSOA = 15;
 const LIMITE_FORA = 50;
@@ -33,7 +34,7 @@ export default {
     if (req.method === "OPTIONS") return new Response(null, { headers: cors });
     const lim = Number(env.LIMITE || LIMITE_POR_PESSOA);
     const modelo = env.MODELO || MODELO_PADRAO;
-    if (req.method === "GET") return J({ ok: true, app: "biblia90", modelo, limite: lim, senha: !!env.SENHA, contagem: !!env.CONTAGEM });
+    if (req.method === "GET") return J({ ok: true, app: "biblia90", versao: VERSAO, modelo, limite: lim, senha: !!env.SENHA, contagem: !!env.CONTAGEM });
     if (req.method !== "POST") return J({ erro: "metodo" }, 405);
     if (env.SENHA && (req.headers.get("Authorization") || "") !== "Bearer " + env.SENHA) return J({ erro: "senha" }, 401);
     if (!env.AI) return J({ erro: "sem_ai", detalhe: "Vincule o Workers AI com o nome AI." }, 500);
@@ -59,7 +60,8 @@ export default {
 
     // triagem barata: só a pergunta, sem as passagens, e resposta de 1 palavra
     const pergunta = ((ult.content.match(/^Pergunta[^:\n]*:\s*(.+)$/m) || [])[1] || ult.content).slice(0, 300);
-    if (foraN < limFora) {
+    // se a pessoa insistiu em usar a IA (botão no app), pula a triagem; a pergunta conta no limite normal
+    if (!body.forcar && foraN < limFora) {
       try {
         const t = await env.AI.run(modelo, { messages: [{ role: "system", content: TRIAGEM }, { role: "user", content: pergunta }], max_tokens: 4, temperature: 0 });
         const v = String(lerTexto(t)).trim().toUpperCase();
