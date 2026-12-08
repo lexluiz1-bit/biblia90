@@ -9,11 +9,17 @@
 //    LIMITE  -> perguntas por aparelho por dia (padrão 15)
 //    MODELO  -> modelo do Workers AI (padrão abaixo)
 //    LIMITE_FORA -> perguntas fora do tema recusadas por aparelho por dia (padrão 50)
+//    ROTEADOR -> modelo que escolhe a resposta preparada (padrão: Llama 3.2 3B)
+//  Busca por significado: o app envia frases curtas (modo "embed") e recebe vetores;
+//  o roteador (modo "rotear") recebe a pergunta e até 8 opções e devolve só o número.
+//  Esses dois modos custam muito pouco e não descontam do limite diário de respostas.
 //  Economia: antes de responder, uma triagem curtinha (cerca de 1 neuron) confere se
 //  a pergunta é sobre a Bíblia ou a fé. Se não for, recusa sem gastar a resposta
 //  completa e sem descontar do limite diário da pessoa.
 // =====================================================================
-const VERSAO = "2026-12-08 triagem";
+const VERSAO = "2026-12-08 significado";
+const EMBED = "@cf/baai/bge-m3";              // compara o sentido das frases (multilíngue)
+const ROTEADOR_PADRAO = "@cf/meta/llama-3.2-3b-instruct"; // IA pequena que só escolhe um número
 const MODELO_PADRAO = "@cf/google/gemma-4-26b-a4b-it";
 const LIMITE_POR_PESSOA = 15;
 const LIMITE_FORA = 50;
@@ -34,13 +40,35 @@ export default {
     if (req.method === "OPTIONS") return new Response(null, { headers: cors });
     const lim = Number(env.LIMITE || LIMITE_POR_PESSOA);
     const modelo = env.MODELO || MODELO_PADRAO;
-    if (req.method === "GET") return J({ ok: true, app: "biblia90", versao: VERSAO, modelo, limite: lim, senha: !!env.SENHA, contagem: !!env.CONTAGEM });
+    if (req.method === "GET") return J({ ok: true, app: "biblia90", versao: VERSAO, recursos: ["respostas", "significado", "roteador"], modelo, limite: lim, senha: !!env.SENHA, contagem: !!env.CONTAGEM });
     if (req.method !== "POST") return J({ erro: "metodo" }, 405);
     if (env.SENHA && (req.headers.get("Authorization") || "") !== "Bearer " + env.SENHA) return J({ erro: "senha" }, 401);
     if (!env.AI) return J({ erro: "sem_ai", detalhe: "Vincule o Workers AI com o nome AI." }, 500);
 
     let body;
     try { body = await req.json(); } catch (e) { return J({ erro: "json" }, 400); }
+    // busca por significado: vetores das frases (não guarda nada)
+    if (body.modo === "embed") {
+      const textos = (Array.isArray(body.textos) ? body.textos : []).slice(0, 32).map(t => String(t).slice(0, 600)).filter(Boolean);
+      if (!textos.length) return J({ erro: "vazio" }, 400);
+      try {
+        const r = await env.AI.run(EMBED, { text: textos });
+        return J({ vetores: (r && (r.data || r.response)) || [] });
+      } catch (e) { return erroIA(e, J); }
+    }
+    // roteador: escolhe qual resposta preparada serve (devolve só o número; 0 = nenhuma)
+    if (body.modo === "rotear") {
+      const pergunta = String(body.pergunta || "").slice(0, 300);
+      const ops = (Array.isArray(body.opcoes) ? body.opcoes : []).slice(0, 8).map((o, i) => `${i + 1}) ${String((o && o.t) || "").slice(0, 140)}`);
+      if (!pergunta || !ops.length) return J({ erro: "vazio" }, 400);
+      const sys = "Você escolhe qual das perguntas preparadas de um aplicativo da Bíblia corresponde ao que o usuário quer saber. Responda apenas com o número da opção. Se nenhuma servir, responda 0.";
+      try {
+        const r = await env.AI.run(env.ROTEADOR || ROTEADOR_PADRAO, { messages: [{ role: "system", content: sys }, { role: "user", content: `Pergunta do usuário: ${pergunta}\nOpções:\n${ops.join("\n")}\nNúmero:` }], max_tokens: 4, temperature: 0 });
+        const m = String(lerTexto(r)).match(/\d+/);
+        return J({ n: m ? Math.min(Number(m[0]), ops.length) : 0 });
+      } catch (e) { return erroIA(e, J); }
+    }
+
     // só a última mensagem do usuário é usada; as regras são sempre as do servidor
     const ult = (Array.isArray(body.messages) ? body.messages : []).filter(m => m && m.role === "user" && typeof m.content === "string").pop();
     if (!ult) return J({ erro: "vazio" }, 400);
@@ -89,6 +117,12 @@ export default {
     }
   },
 };
+
+function erroIA(e, J) {
+  const m = String((e && e.message) || e);
+  const cota = /neuron|quota|limit|4006|429/i.test(m);
+  return J({ erro: cota ? "cota" : "ia", detalhe: m.slice(0, 200) }, cota ? 429 : 502);
+}
 
 function lerTexto(r) {
   return (r && (r.response || (r.choices && r.choices[0] && r.choices[0].message && r.choices[0].message.content) || (r.result && r.result.response))) || "";
