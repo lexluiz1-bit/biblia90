@@ -679,6 +679,31 @@ body[data-tab=hoje] .t-plano,body[data-tab=hoje] .t-estudo,body[data-tab=plano] 
 html:not(.nomap) #autoBtn{bottom:calc(var(--tabh) + var(--ph) + 12px + 54px + env(safe-area-inset-bottom))!important}
 body.focus #toTop,body.focus #autoBtn,body.focus #focusBtn,body.focus #mapBtn,body.focus #legBtn{bottom:calc(var(--ph) + 12px + env(safe-area-inset-bottom))!important}
 body:not([data-tab=hoje]) #focusBtn,body:not([data-tab=hoje]) #autoBtn{display:none!important}
+.pgring .pgr0{stroke:color-mix(in srgb,var(--ink) 12%,transparent)}.pgring .pgr1{stroke:var(--accent);transition:stroke-dashoffset .6s}
+.pgcard{display:flex!important;align-items:center;gap:14px;width:100%;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
+.pgcard>div{flex:1;min-width:0}.pgcard>div>b{display:block;font-size:16px}.pgcard span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.pgcard .pgp{color:var(--accent);font-size:15px;display:inline}.pgarr{font-style:normal;font-size:22px;color:var(--muted)}
+.pgtop{display:flex;align-items:center;gap:16px;padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--card);margin-bottom:10px}
+.pgbig{display:block;font-size:34px;line-height:1;color:var(--accent)}.pgtop span{display:block;font-size:13.5px;color:var(--muted);margin-top:6px}
+.pgrows{border-radius:16px;border:1px solid var(--line);background:var(--card);overflow:hidden}
+.pgrow{display:flex;align-items:center;gap:10px;padding:11px 14px}.pgrow+.pgrow{border-top:1px solid var(--line)}
+.pgrow>div{flex:1;min-width:0}.pgrow>div b{display:block;font-size:15px}.pgrow>div span{display:block;font-size:12px;color:var(--muted)}.pgrow .pgp{font-size:17px;color:var(--accent)}
+.pghint{margin:10px 2px}
+.pgsec{margin-bottom:8px;border-radius:14px;border:1px solid var(--line);background:var(--card);overflow:hidden}
+.pgsh{display:flex;justify-content:space-between;align-items:center;width:100%;padding:13px 14px;background:none;border:0;color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.pgsh i{font-style:normal;transition:transform .2s}.pgsec.open .pgsh i{transform:rotate(180deg)}
+.pgbk{border-top:1px solid var(--line)}
+.pgbh{display:grid;grid-template-columns:minmax(0,1.3fr) 1fr auto;align-items:center;gap:10px;width:100%;padding:9px 14px;background:none;border:0;color:var(--ink);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.pgbn em{font-style:normal;color:var(--accent);font-weight:700}
+.pgbar{height:6px;border-radius:3px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}.pgbar i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.pgbc{font-size:12px;color:var(--muted);min-width:42px;text-align:right}
+.pgbk.done .pgbn{font-weight:700}
+.pgch{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:6px;padding:4px 14px 10px}
+.pgch button{height:36px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+.pgch button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}.pgch button.lk{box-shadow:inset 0 0 0 2px color-mix(in srgb,#fff 35%,transparent)}
+.pgba{display:flex;flex-wrap:wrap;gap:8px;padding:0 14px 12px}
+#frMark.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+
 #hello{font-size:15px;font-weight:700;margin:0 0 4px;color:var(--accent)}
 
 .sramb{margin:6px 0;padding:12px;border-radius:14px;border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 6%,var(--card))}
@@ -6349,7 +6374,7 @@ doSearch=async function(live){
   ];
   const TG=[
     {k:"inicio",i:"📖",t:"Primeiros passos",d:"Seu nome, começar, carregar a Bíblia, voz e onde ficam seus dados",h:["Bem-vindo à sua leitura","Como podemos te chamar?","Quando você começou?","Carregue sua Bíblia","Escolha uma voz","Progresso na planilha","Seus dados ficam no seu celular"]},
-    {k:"plano",i:"🧩",t:"Plano de leitura",d:"Data de início, montar seu plano, progresso, lembrete e backup",h:["Quando você começou?","Monte o seu plano","Progresso na planilha","Seus dados ficam no seu celular","Lembrete e backup"]},
+    {k:"plano",i:"🧩",t:"Plano de leitura",d:"Data de início, montar seu plano, progresso, lembrete e backup",h:["Quando você começou?","Monte o seu plano","Progresso da leitura","Progresso na planilha","Seus dados ficam no seu celular","Lembrete e backup"]},
     {k:"aparencia",i:"🎨",t:"Aparência",d:"Tema, fundo, botões, tamanho da letra e brilho",h:["A cara do app","Fundo e estilo da leitura","Os botões","Tamanho da leitura","Como o texto aparece","Brilho e bateria"]},
     {k:"audio",i:"🎧",t:"Leitura e áudio",d:"Voz, modo podcast, bilíngue e outras traduções",h:["Escolha uma voz","Modo podcast","Bíblia bilíngue","Outras traduções"]},
     {k:"estudo",i:"🖍",t:"Estudo",d:"Marcações e notas, imagens, mapa e modo foco",h:["Marcações e notas","Imagens das passagens","Botão Mapa","Botão Foco"]},
@@ -6481,6 +6506,57 @@ doSearch=async function(live){
   if(ps){ ps.insertAdjacentHTML("afterend",`<div class="field"><label for="pfName">Seu nome</label><input type="text" id="pfName" maxlength="40" placeholder="Como quer ser chamado" style="font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%;max-width:300px"></div>`);
     const pi=$("pfName"); pi.value=userName(); pi.oninput=()=>{ LS.set("userName",pi.value.trim().slice(0,40)); hello(); };
     const _rp=renderPrefs; renderPrefs=function(){ const r=_rp.apply(this,arguments); if($("pfName")&&document.activeElement!==$("pfName")) $("pfName").value=userName(); return r; }; }
+}
+// ---------- painel "Progresso da leitura": capítulos e livros (Bíblia, AT, NT, cada livro) ----------
+{ const ring=(f,sz,sw)=>{ const r=(sz-sw)/2, C=2*Math.PI*r; return `<svg class="pgring" width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke-width="${sw}" class="pgr0"/><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke-width="${sw}" class="pgr1" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-Math.min(1,f))}" transform="rotate(-90 ${sz/2} ${sz/2})"/></svg>`; };
+  const pct=f=>(f*100).toLocaleString("pt-BR",{minimumFractionDigits:f>0&&f<0.1?1:0,maximumFractionDigits:1})+"%";
+  const getMan=()=>new Set(LS.get("chRead",[])); const setMan=s=>{ LS.set("chRead",[...s]); };
+  function readMap(){ const m=new Map(); // chave b|c -> origem
+    try{ ALREADY.forEach(k=>m.set(k,"antes")); }catch(e){}
+    try{ (state.done||[]).forEach(d=>{ const p=PLAN[d-1]; if(p) unitsOfSegs(p.s).forEach(([b,c])=>m.set(b+"|"+c,"dia "+d)); }); }catch(e){}
+    getMan().forEach(k=>{ if(!m.has(k)) m.set(k,"marcado"); }); return m; }
+  function stats(){ const m=readMap(); const S={all:[0,0,0,0],at:[0,0,0,0],nt:[0,0,0,0],bk:{}}; // [lidos, total caps, livros completos, total livros]
+    CATH.forEach((b,i)=>{ const chs=chList(b), n=chs.filter(c=>m.has(b+"|"+c)).length, g=i<NT0?S.at:S.nt; S.bk[b]=[n,chs.length];
+      [S.all,g].forEach(x=>{ x[0]+=n; x[1]+=chs.length; x[3]++; if(n===chs.length) x[2]++; }); }); S.m=m; return S; }
+  // cartão na aba Plano
+  const host=document.querySelector(".card.t-plano"); if(host){ const c=document.createElement("button"); c.type="button"; c.className="card t-plano pgcard"; c.id="pgCard"; host.parentNode.insertBefore(c,host); }
+  window.pgMini=()=>{ const c=$("pgCard"); if(!c) return; const S=stats(), f=S.all[0]/S.all[1];
+    c.innerHTML=`${ring(f,58,7)}<div><b>Progresso da leitura</b><span><b class="pgp">${pct(f)}</b> da Bíblia · ${S.all[0]} de ${S.all[1]} capítulos</span><span>AT ${pct(S.at[0]/S.at[1])} · NT ${pct(S.nt[0]/S.nt[1])} · ${S.all[2]} livro${S.all[2]===1?"":"s"} concluído${S.all[2]===1?"":"s"}</span></div><i class="pgarr">›</i>`; };
+  if($("pgCard")) $("pgCard").onclick=()=>pgOpen();
+  // tela completa
+  const sh=document.createElement("div"); sh.className="sheet"; sh.id="pgSheet"; sh.innerHTML=`<div class="panel"><h3>Progresso da leitura</h3><div id="pgB"></div><div class="row"><button class="btn ghost" data-close>Fechar</button></div></div>`;
+  document.body.appendChild(sh); sh.addEventListener("click",e=>{ if(e.target===sh||e.target.hasAttribute("data-close")) sh.classList.remove("open"); });
+  let OPEN={sec:{at:false,nt:false},bk:null};
+  function pgDraw(){ const S=stats(), B=$("pgB"), f=S.all[0]/S.all[1], sc=sh.querySelector(".panel").scrollTop;
+    const row=(t,x)=>`<div class="pgrow"><div><b>${t}</b><span>${x[2]} de ${x[3]} livros concluídos</span><span>${x[0]} de ${x[1]} capítulos</span></div><b class="pgp">${pct(x[0]/x[1])}</b>${ring(x[0]/x[1],44,6)}</div>`;
+    const list=(k,t,bs)=>`<div class="pgsec${OPEN.sec[k]?" open":""}"><button type="button" class="pgsh" data-sec="${k}"><b>${t}</b><i>▾</i></button><div class="pgbl">${OPEN.sec[k]?bs.map(b=>{ const [n,T]=S.bk[b], done=n===T, op=OPEN.bk===b;
+        return `<div class="pgbk${done?" done":""}${op?" open":""}"><button type="button" class="pgbh" data-b="${b}"><span class="pgbn">${esc(NAME[b])}${done?" <em>✓</em>":""}</span><span class="pgbar"><i style="width:${n/T*100}%"></i></span><span class="pgbc">${n}/${T}</span></button>${op?`<div class="pgch">${chList(b).map(c=>{ const o=S.m.get(b+"|"+c); return `<button type="button" data-c="${c}" class="${o?"on":""}${o&&o!=="marcado"?" lk":""}" title="${o?"Lido ("+o+")":"Não lido"}">${c}</button>`; }).join("")}</div><div class="pgba"><button type="button" class="btn ghost sm" data-rd="${b}">📖 Ler ${esc(NAME[b])}</button><button type="button" class="btn ghost sm" data-all="${b}">${done?"Desmarcar os que marquei":"Marcar livro todo como lido"}</button></div>`:""}</div>`; }).join(""):""}</div></div>`;
+    B.innerHTML=`<div class="pgtop">${ring(f,96,11)}<div><b class="pgbig">${pct(f)}</b><span>${S.all[0]} capítulos lidos de um total de ${S.all[1]}</span></div></div>
+      <div class="pgrows">${row("Antigo Testamento",S.at)}${row("Novo Testamento",S.nt)}</div>
+      <p class="small pghint">Toque num livro para ver os capítulos. Os dias marcados como lidos contam sozinhos; os outros capítulos você marca tocando no número.</p>
+      ${list("at","Livros do Antigo Testamento",CATH.slice(0,NT0))}${list("nt","Livros do Novo Testamento",CATH.slice(NT0))}`;
+    sh.querySelector(".panel").scrollTop=sc;
+    B.querySelectorAll("[data-sec]").forEach(x=>x.onclick=()=>{ OPEN.sec[x.dataset.sec]=!OPEN.sec[x.dataset.sec]; pgDraw(); });
+    B.querySelectorAll("[data-b]").forEach(x=>x.onclick=()=>{ OPEN.bk=OPEN.bk===x.dataset.b?null:x.dataset.b; pgDraw(); });
+    B.querySelectorAll(".pgch button").forEach(x=>x.onclick=()=>{ const b=OPEN.bk, k=b+"|"+x.dataset.c, o=S.m.get(k);
+      if(o&&o!=="marcado"){ toast(o==="antes"?"Marcado em “O que eu já li”":`Lido no plano (${o})`); return; }
+      const m=getMan(); if(m.has(k)) m.delete(k); else m.add(k); setMan(m); const before=S.bk[b]; pgDraw(); pgMini();
+      const after=stats().bk[b]; if(after[0]===after[1]&&before[0]<before[1]) toast(`📗 ${uNm()?uNm()+", você":"Você"} concluiu ${NAME[b]}!`,null,3000); });
+    B.querySelectorAll("[data-all]").forEach(x=>x.onclick=()=>{ const b=x.dataset.all, m=getMan(), [n,T]=S.bk[b];
+      if(n===T){ chList(b).forEach(c=>m.delete(b+"|"+c)); } else chList(b).forEach(c=>{ if(!S.m.has(b+"|"+c)) m.add(b+"|"+c); }); setMan(m); pgDraw(); pgMini(); if(n<T) toast(`📗 ${uNm()?uNm()+", você":"Você"} concluiu ${NAME[b]}!`,null,3000); });
+    B.querySelectorAll("[data-rd]").forEach(x=>x.onclick=()=>{ const b=x.dataset.rd, first=chList(b).find(c=>!S.m.has(b+"|"+c))||1; frOpen(b,first); }); }
+  window.pgOpen=()=>{ pgDraw(); openSheet("pgSheet"); };
+  // leitor livre: botão para marcar o capítulo como lido
+  const _fd=frDraw; frDraw=function(){ const r=_fd.apply(this,arguments); try{ const sh2=$("frSheet"); if(sh2&&FR&&FR.b){ let bt=$("frMark"); if(!bt){ bt=document.createElement("button"); bt.id="frMark"; bt.type="button"; bt.className="btn ghost sm"; const host2=sh2.querySelector(".row")||sh2.querySelector(".panel"); host2.insertBefore(bt,host2.firstChild);
+        bt.onclick=()=>{ const k=FR.b+"|"+FR.c, M=readMap(); if(M.has(k)&&M.get(k)!=="marcado"){ toast("Este capítulo já conta como lido"); return; } const m=getMan(); if(m.has(k)) m.delete(k); else { m.add(k); toast("Capítulo marcado como lido ✓"); } setMan(m); frDraw(); pgMini(); }; }
+      const k=FR.b+"|"+FR.c, on=readMap().has(k); bt.textContent=on?"✓ Lido":"Marcar capítulo como lido"; bt.classList.toggle("on",on); } }catch(e){} return r; };
+  // atualizar quando algo muda
+  pgMini(); const _st=setTab; setTab=function(t){ const r=_st.apply(this,arguments); if(t==="plano") pgMini(); return r; };
+  document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest("#doneBtn,#readSheet")) setTimeout(pgMini,300); });
+  // passo no tour do plano
+  { const k=TOUR.findIndex(f=>{ try{ return f().h==="Monte o seu plano"; }catch(e){ return false; } });
+    TOUR.splice(k>=0?k+1:TOUR.length-1,0,()=>({i:"📊",h:"Progresso da leitura",p:"Na aba Plano, o cartão Progresso da leitura mostra quanto da Bíblia você já leu: a porcentagem da Bíblia inteira, do Antigo e do Novo Testamento, e cada livro com seus capítulos. Os dias marcados como lidos contam sozinhos; capítulos lidos por fora você marca tocando no número, ou no botão do leitor da busca.",
+      html:`<div class="tact"><button class="btn ghost" id="tPg">📊 Ver meu progresso</button></div>`, after:()=>{ $("tPg").onclick=()=>{ endTour(); setTimeout(pgOpen,250); }; }})); }
 }
 </script>
 </body>
