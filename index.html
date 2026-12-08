@@ -7081,7 +7081,7 @@ const WORKER_SRC="// ===========================================================
   // categorias: chaves do armazenamento do aparelho (localStorage b90_*) e arquivos (IndexedDB)
   const CATS=[
     {k:"prefs",i:"🎨",n:"Tema, aparência e preferências",d:"cores, fundo, tamanho da letra, botões, voz, roda, bilíngue, busca, seu nome",
-      ls:/^(prefs|prefsT|look|bg[A-Z].*|bil|bilView|chFancy|minimal|fs|appFS|dialBig|dialDef2|dockCol|focBtn|mapBtn|imgBtns|studyBtns|trBtn|tabhide|tsh|hb[A-Z].*|voice|cvoice|rate|pitch|atlasOn|cpadOn|cpadAdj|ctxOpen|userName|remTime|srApprox|srTr|srTab|srLeg|trCur|podOn)$/,sheet:false},
+      ls:/^(prefs|prefsT|look|bg[A-Z].*|bil|bilView|chFancy|minimal|fs|appFS|dialBig|dialDef2|dockCol|focBtn|mapBtn|imgBtns|studyBtns|trBtn|tabhide|tsh|hb[A-Z].*|voice|cvoice|rate|pitch|atlasOn|cpadOn|cpadAdj|ctxOpen|userName|remTime|srApprox|srTr|srTab|srLeg|trCur|podOn|prefsSheetOff|noteMarks|legBtn|pmini|tabmini)$/,sheet:"pref",sh:"aba Configuração (se ligado em Preferências); a foto de fundo não vai"},
     {k:"plano",i:"📅",n:"Progresso e planos de leitura",d:"data de início, dias lidos, capítulos lidos, “o que já li”, planos montados",
       ls:/^(start|done|doneAt|readDates|already|chRead|ritmo|planId|planName|myPlans|pbDraft|customPlan|lastPos|pending)$/,sheet:true,sh:"abas Plano e Configuração"},
     {k:"marc",i:"🖍",n:"Marcações, legendas e anotações",d:"cores nas palavras, legendas, notas nos versículos",
@@ -7115,7 +7115,7 @@ const WORKER_SRC="// ===========================================================
     if(TAB==="ver"){ body=`<p class="small">O app não tem conta nem servidor guardando seus dados. Tudo fica no seu aparelho e, se você quiser, numa planilha sua.</p>
       <div class="dsec"><b>📱 No seu aparelho</b><ul>${CATS.map(c=>{ const x=inv[c.k]; return x.ls.length||x.idb.length?`<li>${c.i} ${c.n} <small>(${sz(x.bytes)})</small></li>`:""; }).join("")}</ul></div>
       <div class="dsec"><b>📊 Na sua planilha Google</b> <small>${L?"· vinculada":"· não vinculada"}</small>
-        <table class="dtab"><tr><th></th><th>Aparelho</th><th>Planilha</th></tr>${CATS.filter(c=>c.k!=="outros").map(c=>`<tr><td>${c.i} ${c.n}${c.sh?`<small>${c.sh}</small>`:""}</td><td>✓</td><td>${c.sheet===true?(L?"✓":"✓ se vincular"):c.sheet==="parcial"?(L?"em parte":"em parte, se vincular"):"—"}</td></tr>`).join("")}</table>
+        <table class="dtab"><tr><th></th><th>Aparelho</th><th>Planilha</th></tr>${CATS.filter(c=>c.k!=="outros").map(c=>`<tr><td>${c.i} ${c.n}${c.sh?`<small>${c.sh}</small>`:""}</td><td>✓</td><td>${c.sheet===true?(L?"✓":"✓ se vincular"):c.sheet==="parcial"?(L?"em parte":"em parte, se vincular"):c.sheet==="pref"?(LS.get("prefsSheetOff",false)?"desligado":(L?"✓":"✓ se vincular")):"—"}</td></tr>`).join("")}</table>
         <p class="small">A planilha é sua, fica na sua conta Google, e o app só lê e escreve nela quando você usa. ${L?"":"Para vincular: menu ☰ → Planilha."}</p></div>
       <div class="dsec"><b>🌐 O que sai do aparelho agora</b><ul><li>${fora}</li><li>Traduções e o dicionário são baixados do site do app, sem enviar nada seu.</li><li>A leitura em voz alta usa as vozes do próprio celular.</li></ul></div>`; }
     else if(TAB==="baixar"){ body=`<p class="small">Escolha o que quer baixar. O arquivo fica com você e pode ser importado depois, aqui ou em outro aparelho.</p>
@@ -7171,6 +7171,24 @@ const WORKER_SRC="// ===========================================================
   const ref=document.querySelector('.ditem[data-act="backup"]'); if(ref) ref.insertAdjacentHTML("afterend",`<button class="ditem" data-act="dados"><i>🔒</i><span><b>Seus dados</b><em>Onde ficam; baixar, importar ou apagar</em></span></button>`);
   const pf=document.querySelector("#prefsSheet .panel h3"); if(pf) pf.insertAdjacentHTML("afterend",`<p class="small"><button class="lnk" data-act="dados">🔒 Seus dados: baixar, importar ou apagar</button></p>`);
   document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="dados"]'); if(!b) return; e.stopPropagation(); e.preventDefault(); try{ closeDrawer(); }catch(_){} try{ $("prefsSheet").classList.remove("open"); }catch(_){} setTimeout(()=>dadosOpen(),150); },true);
+}
+// ---------- aparência e preferências também na planilha (tema, fundo, letra, abinhas, nome) ----------
+{ const AP=["prefs","look","bgOn","bgSrc","tabhide","userName"];
+  try{ AP.forEach(k=>{ if(!PK.includes(k)) PK.push(k); }); }catch(e){}
+  const off=()=>!!LS.get("prefsSheetOff",false);
+  const _pt=prefTouched; prefTouched=function(k){ if(off()) return; return _pt.apply(this,arguments); };
+  const _push=pushPrefs; pushPrefs=async function(){ if(off()) return; return _push.apply(this,arguments); };
+  const _pull=pullPrefs; pullPrefs=async function(mcp){ if(off()) return;
+    const snap=AP.map(k=>localStorage.getItem("b90_"+k)).join("\u0001");
+    await _pull.apply(this,arguments);
+    const now=AP.map(k=>localStorage.getItem("b90_"+k)).join("\u0001");
+    if(now!==snap){ try{ prefs=Object.assign(prefs,LS.get("prefs",{})); applyPrefs(); }catch(e){}
+      try{ if(typeof hello==="function") hello(); }catch(e){}
+      try{ document.body.classList.toggle("tabhide",!!LS.get("tabhide",false)); }catch(e){}
+      if(!sessionStorage.getItem("b90_apReload")){ sessionStorage.setItem("b90_apReload","1"); toast("Aparência trazida da planilha ✓"); setTimeout(()=>location.reload(),1200); } } };
+  // interruptor nas Preferências
+  const pi=$("prefInfo"); if(pi){ pi.insertAdjacentHTML("beforebegin",`<label class="bkchk"><input type="checkbox" id="pfSheetSync"><span>Salvar a aparência e as preferências na planilha <small>(tema, fundo, letra, botões, voz, seu nome; a foto de fundo fica só no aparelho)</small></span></label>`);
+    const c=$("pfSheetSync"); c.checked=!off(); c.onchange=()=>{ LS.set("prefsSheetOff",!c.checked); if(c.checked){ try{ localStorage.setItem("b90_prefsT",JSON.stringify(Date.now())); }catch(e){} pushPrefs().catch(()=>{}); toast("A aparência será salva na planilha"); } else toast("A aparência fica só neste aparelho"); }; }
 }
 </script>
 </body>
