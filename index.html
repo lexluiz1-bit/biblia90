@@ -679,6 +679,15 @@ body[data-tab=hoje] .t-plano,body[data-tab=hoje] .t-estudo,body[data-tab=plano] 
 html:not(.nomap) #autoBtn{bottom:calc(var(--tabh) + var(--ph) + 12px + 54px + env(safe-area-inset-bottom))!important}
 body.focus #toTop,body.focus #autoBtn,body.focus #focusBtn,body.focus #mapBtn,body.focus #legBtn{bottom:calc(var(--ph) + 12px + env(safe-area-inset-bottom))!important}
 body:not([data-tab=hoje]) #focusBtn,body:not([data-tab=hoje]) #autoBtn{display:none!important}
+.sramb{margin:6px 0;padding:12px;border-radius:14px;border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 6%,var(--card))}
+.srambq{margin:0 0 10px;font-size:15px}
+.srambl{display:grid;gap:8px}
+.srambo{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.srambo b{display:block;font-size:15px;color:var(--accent);margin-bottom:3px}
+.srambo .srambp{display:block;font-size:13.5px;line-height:1.4;color:var(--ink)}.srambo sup{color:var(--accent);font-weight:700}.srambo small{color:var(--muted)}
+.srambo .srspin{display:inline-block;width:12px;height:12px;border-width:2px;vertical-align:-1px}
+.srambo.off{opacity:.55;cursor:default}.srambo.off b{color:var(--muted)}
+
 .srprog{margin:8px 0 10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
 .srpt{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--muted)}.srpt .srspin{width:16px;height:16px;border-width:2.5px}
 .srpb{margin-top:8px;height:5px;border-radius:3px;background:color-mix(in srgb,var(--accent) 14%,transparent);overflow:hidden}
@@ -5969,14 +5978,15 @@ const SR_SK={}; const SR_SKEL=new Proxy({},{get(_,b){ if(typeof b!=="string") re
   for(const t of TRB){ if(t.id==="am") continue; const d=TRC[t.id]&&TRC[t.id][b]; if(d&&d.c){ const o={}; Object.keys(d.c).forEach(c=>{ o[c]=Object.keys(d.c[c]).sort((x,y)=>parseInt(x,10)-parseInt(y,10)).map(v=>[v,""]); }); return SR_SK[b]=o; } } return undefined; }});
 const SRB=()=>BIBLE||SR_SKEL;
 // ---------- busca melhorada: referências (Jo 1,2 · João 1:2 · 1Cor 13,4-7 · Sl 23), sugestão de livros, várias palavras, "frase exata", filtro por livro ----------
-function srParseRefs(q){
+function srParseRefs(q){ srParseRefs.amb=null;
   // aceita: Jo 1,2 · João 1:2 · Jo 1:2-5 · Jo 1,2-2,3 · conjuntos: Jo 1:2,4-6,9 · Jo 1,2.4-6 (estilo católico) · Joao 3 16 · vários com ";"
   const parts=q.split(/\s*;\s*/).filter(Boolean), out=[];
   for(const p0 of parts){ const p=p0.trim().replace(/[–—]/g,"-");
     const m=p.match(/^((?:[1-3]|i{1,3})?\s*\.?\s*[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ\s.]*?)\s*\.?\s*(\d{1,3})(?:\s*([:,.]|\s)\s*(\d[\d\s,.:\-a-z]*))?\s*$/i);
     if(!m) return null; const c=+m[2]; const b0=bookId(m[1]);
     // "Pedro 4,5" sem o número: tenta 1, 2 e 3 Pedro (só os que têm esse capítulo)
-    const bs=b0?[b0]:["1","2","3"].map(n=>bookId(n+" "+m[1].trim())).filter((x,i,a)=>x&&a.indexOf(x)===i&&(!CH[x]||CH[x]>=c));
+    const bs=b0?[b0]:["1","2","3"].map(n=>bookId(n+" "+m[1].trim())).filter((x,i,a)=>x&&a.indexOf(x)===i);
+    if(!b0&&bs.length>1) srParseRefs.amb={name:m[1].trim(),bs,part:p0};
     if(!bs.length) return null; const push=o=>bs.forEach(b=>out.push(Object.assign({},o,{b})));
     if(m[4]==null){ push({c,v1:null,c2:c,v2:null}); continue; }
     const sep=m[3].trim()||":", spec=m[4].replace(/\s+/g,"");
@@ -6132,6 +6142,21 @@ const SR_HEB2AM=(()=>{ const m={}; Object.entries(TR_PS).forEach(([am,hs])=>hs.f
 const srHebC=(b,c,id)=>b==="Sl"&&id!=="am"?((TR_PS[c]||[+c])[0]):c;   // número do capítulo como a tradução mostra
 function srBusy(box,txt){ const d=document.createElement("div"); d.className="srbusy"; d.innerHTML=`<i class="srspin"></i><span>${esc(txt||"Buscando…")}</span>`; box.appendChild(d); return d; }
 function srTabsHTML(list,cur){ return list.length>1?`<div class="srtabs">${list.map(id=>`<button type="button" data-t="${esc(id)}" class="${id===cur?"on":""}" title="${esc(trInfo(id).n)}">${esc(srTrName(id))}</button>`).join("")}</div>`:""; }
+// livro sem número (Pedro, Coríntios…): pergunta qual e mostra o começo de cada um
+function srAmbig(amb,refs,qv,box){ const sq=SR.seq; const mine=refs.filter(r=>amb.bs.includes(r.b));
+  box.innerHTML=`<div class="sramb"><p class="srambq">Qual <b>${esc(amb.name)}</b> você quer?</p><div class="srambl"></div></div>`;
+  const L=box.querySelector(".srambl");
+  amb.bs.forEach(b=>{ const r=mine.find(x=>x.b===b)||mine[0], rr=Object.assign({},r,{b}), has=!CH[b]||CH[b]>=rr.c;
+    const el=document.createElement("button"); el.type="button"; el.className="srambo"+(has?"":" off");
+    el.innerHTML=`<b>${esc(srRefTxt(rr))}</b><span class="srambp">${has?'<i class="srspin"></i> carregando…':`${esc(NAME[b])} tem só ${CH[b]} capítulo${CH[b]>1?"s":""}.`}</span>`;
+    if(has) el.onclick=()=>{ const nq=qv.replace(amb.part.trim(),amb.part.trim().replace(amb.name,NAME[b])); $("searchIn").value=nq; doSearch(); };
+    else el.disabled=true;
+    L.appendChild(el);
+    if(has){ const pv=el.querySelector(".srambp");
+      const show=(t,tag)=>{ if(sq!==SR.seq) return; pv.innerHTML=t?`<sup>${esc(String(t[0]))}</sup> ${esc(t[1])}<small> · ${esc(tag)}</small>`:"(sem texto nesta tradução)"; };
+      if(BIBLE&&BIBLE[b]){ const v=srVerses(rr).find(x=>x[2]); show(v&&[v[1],v[2]],"Ave Maria"); }
+      else { const id=(srTrList().find(t=>t.id!=="am")||{}).id; if(id) srEnsure([id]).then(()=>{ const am=SRB()[b], bk=am&&trBook(id,b,am); let v=null; if(bk) for(let c=rr.c;c<=rr.c2&&!v;c++) (bk[c]||[]).some(([vn,vt])=>{ const n=parseInt(vn,10); if(vt&&(rr.v1==null||((c>rr.c||n>=rr.v1)&&srInVs(rr,c,n)))){ v=[vn,vt]; return true; } return false; }); show(v,srTrName(id)); }); } } });
+}
 function srRefCards(refs,box){
   if(SR.theme){ box.insertAdjacentHTML("beforeend",`<p class="small srthm">Tema <b>${esc(SR.theme)}</b> · ${refs.length} trechos</p>`); }
   const ids=srTrIds(), hasAm=ids.includes("am")&&!!BIBLE, oth=ids.filter(i=>i!=="am"), sq=SR.seq;
@@ -6166,7 +6191,7 @@ doSearch=async function(live){
   if(!qv){ SR.theme=null; srHome(box); return; }
   if(SR.where==="mine"){ srMine(qv,box); if(!live) srHistAdd(qv); return; }
   const refs=srParseRefs(qv); box.innerHTML="";
-  if(refs){ if(!Object.values(SR_TEMAS).includes(qv)) SR.theme=null; srRefCards(refs,box); if(!live) srHistAdd(qv); return; }
+  if(refs){ if(!Object.values(SR_TEMAS).includes(qv)) SR.theme=null; const amb=srParseRefs.amb; if(amb){ srAmbig(amb,refs,qv,box); return; } srRefCards(refs,box); if(!live) srHistAdd(qv); return; }
   SR.theme=null;
   const sg=srBookSugg(qv);
   if(sg.length&&qv.length<=14){ const s=document.createElement("div"); s.className="srsug"; s.innerHTML=`<p class="small">Livros: toque e digite o capítulo (ex.: <b>${esc(NAME[sg[0]])} 1,2</b>)</p>`+sg.map(b=>`<button data-b="${b}">${esc(NAME[b])}</button>`).join("");
