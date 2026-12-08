@@ -679,6 +679,8 @@ body[data-tab=hoje] .t-plano,body[data-tab=hoje] .t-estudo,body[data-tab=plano] 
 html:not(.nomap) #autoBtn{bottom:calc(var(--tabh) + var(--ph) + 12px + 54px + env(safe-area-inset-bottom))!important}
 body.focus #toTop,body.focus #autoBtn,body.focus #focusBtn,body.focus #mapBtn,body.focus #legBtn{bottom:calc(var(--ph) + 12px + env(safe-area-inset-bottom))!important}
 body:not([data-tab=hoje]) #focusBtn,body:not([data-tab=hoje]) #autoBtn{display:none!important}
+#hello{font-size:15px;font-weight:700;margin:0 0 4px;color:var(--accent)}
+
 .sramb{margin:6px 0;padding:12px;border-radius:14px;border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 6%,var(--card))}
 .srambq{margin:0 0 10px;font-size:15px}
 .srambl{display:grid;gap:8px}
@@ -3858,18 +3860,18 @@ function updatePlayerMeta(i){
 $("nowTxt").onclick=()=>{ const q=QUEUE[pos]; if(!q) return; if(TAB!=="hoje") setTab("hoje",true); if(prefs.mode==="page") pageToEl(q.el); else q.el.scrollIntoView({block:"center",behavior:prefs.eco?"auto":"smooth"}); };
 // ao terminar o áudio do dia: marca como lido (com desfazer)
 const _fd=finishDay;
-finishDay=function(){ _fd(); if(!state.done.includes(state.day)){ const d=state.day; $("doneBtn").click(); toast(`Dia ${d} marcado como lido`,()=>{ if(state.done.includes(d)){ if(state.day!==d) go(d); _dh(); } }); } };
+finishDay=function(){ _fd(); if(!state.done.includes(state.day)){ const d=state.day; $("doneBtn").click(); toast(`Dia ${d} marcado como lido${uNm()?` · parabéns, ${uNm()}!`:""}`,()=>{ if(state.done.includes(d)){ if(state.day!==d) go(d); _dh(); } }); } };
 // marcar como lido: aviso com desfazer + celebração ao fechar uma época ou livro
 const _dh=$("doneBtn").onclick;
 $("doneBtn").onclick=()=>{ const d=state.day, was=state.done.includes(d); _dh(); const now=state.done.includes(d);
-  if(now&&!was){ toast(`Dia ${d} lido ✓`,()=>{ if(state.day!==d) go(d); _dh(); }); checkMilestone(d); } else if(!now&&was) toast(`Dia ${d} desmarcado`); };
+  if(now&&!was){ toast(`Dia ${d} lido ✓${uNm()?` · muito bem, ${uNm()}!`:""}`,()=>{ if(state.day!==d) go(d); _dh(); }); checkMilestone(d); } else if(!now&&was) toast(`Dia ${d} desmarcado`); };
 function checkMilestone(d){
   const cur=dayPeriods(d), nxt=d<ND()?dayPeriods(d+1):[];
   const lastP=cur[cur.length-1]; const units=unitsOfSegs(PLAN[d-1].s);
   const endedBooks=[...new Set(units.map(u=>u[0]))].filter(b=>{ const last=chList(b).slice(-1)[0]; return units.some(([bb,c])=>bb===b&&c===last); });
-  if(d===ND()) return celebrate("🏆","Você leu a Bíblia inteira!",`Foram ${ND()} dias de leitura em ordem cronológica. Que esse caminho continue dando fruto.`);
+  if(d===ND()) return celebrate("🏆",uNm()?`${uNm()}, você leu a Bíblia inteira!`:"Você leu a Bíblia inteira!",`Foram ${ND()} dias de leitura em ordem cronológica. Que esse caminho continue dando fruto.`);
   const ended=cur.filter(x=>!nxt.includes(x)); if(ended.length){ const ep=ended[0]; const p=PERIODS[ep]; const days=PLAN.map((_,i)=>i+1).filter(x=>dayPeriods(x).includes(ep)).length;
-    return celebrate("🎉",`Você concluiu: ${p.k}`,`${days} dia${days>1?"s":""} desta época. ${nxt.length?"Próxima: "+PERIODS[nxt[0]].k+".":""}`); }
+    return celebrate("🎉",`${uNm()?uNm()+", você":"Você"} concluiu: ${p.k}`,`${days} dia${days>1?"s":""} desta época. ${nxt.length?"Próxima: "+PERIODS[nxt[0]].k+".":""}`); }
   if(false){ const p=PERIODS[lastP]; const days=PLAN.map((_,i)=>i+1).filter(x=>dayPeriods(x).includes(lastP)).length;
     return celebrate("🎉",`Você concluiu: ${p.k}`,`${days} dia${days>1?"s":""} desta época. ${nxt.length?"Próxima: "+PERIODS[nxt[0]].k+".":""}`); }
   if(endedBooks.length) toast(`📗 Livro concluído: ${endedBooks.map(b=>NAME[b]).join(", ")}`,null,3500);
@@ -6346,7 +6348,7 @@ doSearch=async function(live){
       html:srMock("srn")+openSr, after:()=>{ srPlay("srn"); wireSr(); }})
   ];
   const TG=[
-    {k:"inicio",i:"📖",t:"Primeiros passos",d:"Começar, carregar a Bíblia, voz e onde ficam seus dados",h:["Bem-vindo à sua leitura","Quando você começou?","Carregue sua Bíblia","Escolha uma voz","Progresso na planilha","Seus dados ficam no seu celular"]},
+    {k:"inicio",i:"📖",t:"Primeiros passos",d:"Seu nome, começar, carregar a Bíblia, voz e onde ficam seus dados",h:["Bem-vindo à sua leitura","Como podemos te chamar?","Quando você começou?","Carregue sua Bíblia","Escolha uma voz","Progresso na planilha","Seus dados ficam no seu celular"]},
     {k:"plano",i:"🧩",t:"Plano de leitura",d:"Data de início, montar seu plano, progresso, lembrete e backup",h:["Quando você começou?","Monte o seu plano","Progresso na planilha","Seus dados ficam no seu celular","Lembrete e backup"]},
     {k:"aparencia",i:"🎨",t:"Aparência",d:"Tema, fundo, botões, tamanho da letra e brilho",h:["A cara do app","Fundo e estilo da leitura","Os botões","Tamanho da leitura","Como o texto aparece","Brilho e bateria"]},
     {k:"audio",i:"🎧",t:"Leitura e áudio",d:"Voz, modo podcast, bilíngue e outras traduções",h:["Escolha uma voz","Modo podcast","Bíblia bilíngue","Outras traduções"]},
@@ -6361,7 +6363,7 @@ doSearch=async function(live){
   const setSteps=a=>{ full(); TOUR.length=0; a.forEach(f=>TOUR.push(f)); };
   const _st=startTour;
   function runSet(k){ const g=TG.find(x=>x.k===k); if(!g) return; let a=stepsOf(g);
-    if(k==="inicio"){ const fim=full().find(fn=>hd(fn)==="Tudo pronto!"); if(fim) a.push(()=>{ const s=fim(); s.html=(s.html||"")+`<div class="thubt">Quer conhecer mais? Escolha um tour:</div>`+hubHTML("inicio"); const af=s.after; s.after=()=>{ if(af) af(); wireHub(); }; return s; }); }
+    if(k==="inicio"){ const fim=full().find(fn=>/^Tudo pronto/.test(hd(fn))); if(fim) a.push(()=>{ const s=fim(); s.html=(s.html||"")+`<div class="thubt">Quer conhecer mais? Escolha um tour:</div>`+hubHTML("inicio"); const af=s.after; s.after=()=>{ if(af) af(); wireHub(); }; return s; }); }
     else a.push(endStep(k));
     TSET=k; setSteps(a); _st(0); }
   window.tourHub=()=>{ TSET="hub"; setSteps([hubStep]); _st(0); };
@@ -6454,6 +6456,31 @@ doSearch=async function(live){
     vv.addEventListener("resize",kb); vv.addEventListener("scroll",kb); kb(); }
   document.addEventListener("focusin",e=>{ const t=e.target; if(!t.closest||!t.closest(".sheet")||!/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
     setTimeout(()=>{ try{ t.scrollIntoView({block:"nearest",behavior:"smooth"}); }catch(_){} },350); });
+}
+// ---------- nome do usuário: perguntado nos primeiros passos, usado na saudação e nos parabéns ----------
+{ window.userName=()=>String(LS.get("userName","")||"").trim();
+  const first=()=>userName().split(/\s+/)[0]||"";
+  window.uNm=first;
+  // passo no tour, logo depois do "Bem-vindo"
+  const nameStep=()=>({i:"👋",h:"Como podemos te chamar?",p:"Seu nome fica só no seu aparelho. Ele aparece na saudação da tela inicial e nas comemorações da sua leitura. Pode deixar em branco, se preferir.",
+    html:`<div class="tact"><input type="text" id="tName" maxlength="40" autocomplete="given-name" placeholder="Seu nome" value="${esc(userName())}" style="font:inherit;font-size:17px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%;max-width:280px;text-align:center"></div>`,
+    after:()=>{ const i=$("tName"); if(i){ setTimeout(()=>{ try{ i.focus({preventScroll:true}); }catch(e){} },300); i.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); $("tNext").click(); } }; } },
+    onNext:()=>{ const i=$("tName"); if(i){ LS.set("userName",i.value.trim().slice(0,40)); hello(); } }});
+  const k=TOUR.findIndex(f=>{ try{ return f().h==="Bem-vindo à sua leitura"; }catch(e){ return false; } });
+  TOUR.splice(k>=0?k+1:0,0,nameStep);
+  // "Tudo pronto!" com o nome
+  const tp=TOUR.findIndex(f=>{ try{ return f().h==="Tudo pronto!"; }catch(e){ return false; } });
+  if(tp>=0){ const of=TOUR[tp]; TOUR[tp]=()=>{ const s=of(); if(first()) s.h=`Tudo pronto, ${first()}!`; return s; }; }
+  // saudação na tela inicial
+  const hm=$("hojeMini"); const hl=document.createElement("div"); hl.id="hello"; if(hm) hm.parentNode.insertBefore(hl,hm);
+  window.hello=()=>{ const n=first(); if(!n){ hl.style.display="none"; return; } const h=new Date().getHours();
+    hl.style.display=""; hl.textContent=`${h<5?"Boa noite":h<12?"Bom dia":h<18?"Boa tarde":"Boa noite"}, ${n}!`; };
+  hello(); setInterval(hello,60000); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) hello(); });
+  // campo nas Preferências
+  const ps=document.querySelector("#prefsSheet .panel h3");
+  if(ps){ ps.insertAdjacentHTML("afterend",`<div class="field"><label for="pfName">Seu nome</label><input type="text" id="pfName" maxlength="40" placeholder="Como quer ser chamado" style="font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%;max-width:300px"></div>`);
+    const pi=$("pfName"); pi.value=userName(); pi.oninput=()=>{ LS.set("userName",pi.value.trim().slice(0,40)); hello(); };
+    const _rp=renderPrefs; renderPrefs=function(){ const r=_rp.apply(this,arguments); if($("pfName")&&document.activeElement!==$("pfName")) $("pfName").value=userName(); return r; }; }
 }
 </script>
 </body>
