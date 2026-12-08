@@ -3632,7 +3632,7 @@ async function shGet(mcp,range){ const r=await mcp.callTool("Google Sheets","get
 async function shPut(mcp,range,values){ await mcp.callTool("Google Sheets","update_values",{spreadsheetId:SHEET_ID,range,values},{cache:false}); }
 async function bibleSync(){
   if(bsyncBusy) return; const mcp=await getMcp();
-  if(!mcp){ if(!BIBLE) Splash.need("Para baixar a Bíblia da planilha, abra o app pelo link do Claude. Ou escolha o PDF neste aparelho.",()=>{ const f=document.getElementById("file"); if(f) f.click(); }); return; }
+  if(!mcp){ if(!BIBLE) Splash.need((typeof SHEET_ID!=="undefined"&&SHEET_ID==="b90")?"Para trazer a Bíblia da sua planilha, vincule a planilha (menu ☰ → Planilha). Ou escolha o PDF neste aparelho.":"Para baixar a Bíblia da planilha, abra o app pelo link do Claude. Ou escolha o PDF neste aparelho.",()=>{ const f=document.getElementById("file"); if(f) f.click(); }); return; }
   bsyncBusy=true;
   try{
     const meta=await shGet(mcp,BTAB+"!G1:G2"); const ver=String((meta[0]&&meta[0][0])||""); const tot=+((meta[1]&&meta[1][0])||0);
@@ -7088,7 +7088,7 @@ const WORKER_SRC="// ===========================================================
       ls:/^(wmarks|wmDel|wmCor|legend|legend2|notes)$/,sheet:true,sh:"abas Marcações e Anotações"},
     {k:"estudos",i:"📘",n:"Estudos",d:"estudo de cada capítulo e anotações avulsas",ls:/^(study|studies2|studies2Del|termAI)$/,sheet:true,sh:"abas Estudos e Meus estudos"},
     {k:"ask",i:"💬",n:"Pergunte à Bíblia",d:"conversas, modo de IA escolhido, endereço do seu servidor",ls:/^(askHist|askMode|aiMeu|aiCid|aiDay|llmModel)$/,sheet:false},
-    {k:"biblias",i:"📚",n:"Minhas Bíblias e traduções",d:"a Bíblia carregada e as traduções que você importou",ls:/^(bible[A-Z].*|trUser|parseVer)$/,idb:k=>k==="bible"||k.startsWith("tr_"),big:true,sheet:"parcial",sh:"aba Bíblia (só na versão dentro do Claude)"},
+    {k:"biblias",i:"📚",n:"Minhas Bíblias e traduções",d:"a Bíblia carregada e as traduções que você importou",ls:/^(bible[A-Z].*|trUser|parseVer)$/,idb:k=>k==="bible"||k.startsWith("tr_"),big:true,sheet:"parcial",sh:"aba Bíblia: a Bíblia carregada vai; as traduções importadas ficam só no aparelho"},
     {k:"arquivos",i:"🗺",n:"Atlas e comentários carregados",d:"PDFs e arquivos de apoio que você abriu no app",idb:k=>k==="atlas"||k==="comm"||k==="cpad",big:true,sheet:false},
     {k:"midia",i:"🖼",n:"Foto de fundo e fontes",d:"imagem de fundo e fontes que você escolheu",idb:k=>k==="bgPhoto"||k==="font",sheet:false},
     {k:"outros",i:"⚙️",n:"Ajustes internos do app",d:"tours vistos, dicas, histórico de buscas e contadores",ls:null,sheet:false}
@@ -7115,7 +7115,7 @@ const WORKER_SRC="// ===========================================================
     if(TAB==="ver"){ body=`<p class="small">O app não tem conta nem servidor guardando seus dados. Tudo fica no seu aparelho e, se você quiser, numa planilha sua.</p>
       <div class="dsec"><b>📱 No seu aparelho</b><ul>${CATS.map(c=>{ const x=inv[c.k]; return x.ls.length||x.idb.length?`<li>${c.i} ${c.n} <small>(${sz(x.bytes)})</small></li>`:""; }).join("")}</ul></div>
       <div class="dsec"><b>📊 Na sua planilha Google</b> <small>${L?"· vinculada":"· não vinculada"}</small>
-        <table class="dtab"><tr><th></th><th>Aparelho</th><th>Planilha</th></tr>${CATS.filter(c=>c.k!=="outros").map(c=>`<tr><td>${c.i} ${c.n}${c.sh?`<small>${c.sh}</small>`:""}</td><td>✓</td><td>${c.sheet===true?(L?"✓":"✓ se vincular"):c.sheet==="parcial"?"em parte":"—"}</td></tr>`).join("")}</table>
+        <table class="dtab"><tr><th></th><th>Aparelho</th><th>Planilha</th></tr>${CATS.filter(c=>c.k!=="outros").map(c=>`<tr><td>${c.i} ${c.n}${c.sh?`<small>${c.sh}</small>`:""}</td><td>✓</td><td>${c.sheet===true?(L?"✓":"✓ se vincular"):c.sheet==="parcial"?(L?"em parte":"em parte, se vincular"):"—"}</td></tr>`).join("")}</table>
         <p class="small">A planilha é sua, fica na sua conta Google, e o app só lê e escreve nela quando você usa. ${L?"":"Para vincular: menu ☰ → Planilha."}</p></div>
       <div class="dsec"><b>🌐 O que sai do aparelho agora</b><ul><li>${fora}</li><li>Traduções e o dicionário são baixados do site do app, sem enviar nada seu.</li><li>A leitura em voz alta usa as vozes do próprio celular.</li></ul></div>`; }
     else if(TAB==="baixar"){ body=`<p class="small">Escolha o que quer baixar. O arquivo fica com você e pode ser importado depois, aqui ou em outro aparelho.</p>
