@@ -41,7 +41,7 @@ export default {
     let usados = 0, chave = "";
     if (env.CONTAGEM) {
       chave = dia + ":" + await hash(quem);
-      usados = Number(await env.CONTAGEM.get(chave) || 0);
+      try { usados = Number(await env.CONTAGEM.get(chave) || 0); } catch (e) { usados = 0; }
       if (usados >= lim) return J({ erro: "limite", limite: lim, restantes: 0 }, 429);
     }
 
@@ -52,7 +52,8 @@ export default {
         temperature: typeof body.temperature === "number" ? body.temperature : 0.4,
       });
       const txt = (r && (r.response || (r.choices && r.choices[0] && r.choices[0].message && r.choices[0].message.content) || (r.result && r.result.response))) || "";
-      if (env.CONTAGEM) await env.CONTAGEM.put(chave, String(usados + 1), { expirationTtl: 172800 });
+      // se a cota grátis de gravações do KV (1.000 por dia) acabar, a resposta continua sendo entregue
+      if (env.CONTAGEM) { try { await env.CONTAGEM.put(chave, String(usados + 1), { expirationTtl: 172800 }); } catch (e) {} }
       return J({ choices: [{ message: { role: "assistant", content: String(txt) } }], modelo, limite: lim, restantes: env.CONTAGEM ? Math.max(0, lim - usados - 1) : null });
     } catch (e) {
       const m = String((e && e.message) || e);
