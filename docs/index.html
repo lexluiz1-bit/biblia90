@@ -742,6 +742,7 @@ body:not([data-tab=hoje]) #focusBtn,body:not([data-tab=hoje]) #autoBtn{display:n
 .askpr{margin-top:8px;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--ink) 5%,transparent);font-size:13.5px;font-style:italic}.askpr b{font-style:normal}
 .askc{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}.askc button{padding:5px 11px;border-radius:14px;border:1px solid var(--accent);background:transparent;color:var(--accent);font:inherit;font-size:12.5px;cursor:pointer;text-align:left}
 .askclr{display:flex;justify-content:center;margin:6px 0 2px}.askclr button{background:none;border:1px solid var(--line);color:var(--mut,inherit);border-radius:999px;padding:6px 14px;font:inherit;font-size:.85em;opacity:.85}
+.asksrc{margin-top:8px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--accent) 7%,transparent);font-size:.85em;display:flex;flex-direction:column;gap:4px}.asksrc a{color:var(--accent);text-decoration:underline}
 .askhow{opacity:.8;border-left:2px solid var(--line);padding-left:8px;margin-top:6px}
 .aski{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg)}
 .aski input{flex:1;min-width:0;font:inherit;font-size:15px;padding:10px 14px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
@@ -6728,6 +6729,195 @@ const ASK_P=[
  {n:"Judas Iscariotes",k:["judas"],d:"Um dos doze apóstolos, que entregou Jesus às autoridades por trinta moedas de prata.",r:["Mt 26,14-16","Mt 27,3-5"]},
  {n:"Lázaro",k:["lazaro"],d:"Amigo de Jesus, irmão de Marta e Maria de Betânia. Jesus chorou diante do seu túmulo e o trouxe de volta à vida.",r:["Jo 11,25-26","Jo 11,35","Jo 11,43-44"]}
 ];
+// ---------- Dúvidas de fé (católicos e evangélicos): respostas escritas para o app, com as duas visões quando divergem ----------
+// Fontes: só documentos oficiais abertos para conferir (links); nenhum texto copiado.
+const FAQ_SRC={
+  cic:["Catecismo da Igreja Católica","https://www.vatican.va/archive/cathechism_po/index_new/prima-pagina-cic_po.html"],
+  comp:["Compêndio do Catecismo","https://www.vatican.va/archive/compendium_ccc/documents/archive_2005_compendium-ccc_po.html"],
+  cfw:["Confissão de Fé de Westminster (presbiterianos e reformados)","https://ipcambe.ipb.org.br/boletim/confissao-de-fe-de-westminster"],
+  cfb:["Confissão Batista de 1689 (em inglês)","https://en.wikisource.org/wiki/1689_Baptist_Confession_of_Faith"]
+};
+const ASK_F=[
+ {t:"Como ser salvo",q:"Como ser salvo?",k:["como ser salvo","como me salvar","como ganhar a salvacao","salvo pela fe","salvo pelas obras","fe ou obras","fe e obras","pela fe ou","pelas obras","salvacao pela fe","somente pela fe","obras salvam","o que preciso para ser salvo","como ir para o ceu"],
+  a:"Católicos e evangélicos concordam que a salvação é um presente de Deus, dado por meio de Jesus, que morreu e ressuscitou por nós, e que ninguém a compra com méritos próprios.",
+  c:"A graça é recebida pela fé e pelo batismo, e a fé verdadeira age pelo amor: a pessoa coopera com a graça ao longo da vida, também pelos sacramentos.",
+  e:"A justificação é somente pela fé em Cristo; as boas obras não salvam, mas são o fruto natural de quem já foi salvo.",
+  r:["Ef 2,8-10","Tg 2,17-18","Rm 3,28"],s:[["cic","§161, §1987–2029"],["cfw","cap. XI e XVI"]]},
+ {t:"Jesus é Deus?",q:"Jesus é Deus?",k:["jesus e deus","jesus era deus","jesus e o filho de deus","divindade de jesus","divindade de cristo","jesus e homem","jesus foi homem"],
+  a:"Católicos e evangélicos creem que Jesus é verdadeiro Deus e verdadeiro homem: o Filho eterno que se fez carne, nasceu de Maria, morreu, ressuscitou e voltará. Essa é a fé dos antigos credos, comum às duas tradições.",
+  r:["Jo 1,1-14","Jo 20,28","Fl 2,6-11"],s:[["cic","§456–483"],["cfw","cap. VIII"]]},
+ {t:"Santíssima Trindade",q:"O que é a Trindade?",k:["trindade","trino","pai filho e espirito","tres pessoas","um so deus em tres"],
+  a:"A Trindade é a fé em um só Deus em três Pessoas: Pai, Filho e Espírito Santo, iguais em tudo e distintas entre si. A palavra não aparece na Bíblia, mas resume o que ela mostra, por exemplo no batismo “em nome do Pai, do Filho e do Espírito Santo”. Católicos e evangélicos professam essa mesma fé.",
+  r:["Mt 28,19","2Cor 13,13","Jo 14,16-17"],s:[["cic","§232–267"],["cfw","cap. II"]]},
+ {t:"Bíblias com livros diferentes",q:"Por que a Bíblia católica tem mais livros?",k:["mais livros","livros a mais","livros diferentes","deuterocanon","apocrif","73 livros","66 livros","biblia catolica e evangelica","diferenca entre a biblia","bíblia católica tem"],
+  a:"A Bíblia católica tem 73 livros e a evangélica, 66. A diferença está em sete livros do Antigo Testamento (Tobias, Judite, 1 e 2 Macabeus, Sabedoria, Eclesiástico e Baruc) e em partes de Ester e Daniel, que vêm da antiga tradução grega usada pelos primeiros cristãos.",
+  c:"Esses livros, chamados deuterocanônicos, são inspirados e fazem parte da Bíblia desde os primeiros concílios.",
+  e:"Seguem o cânon hebraico do Antigo Testamento; esses livros, chamados apócrifos, podem ser lidos com proveito, mas não têm a mesma autoridade.",
+  r:["2Tm 3,16-17"],s:[["cic","§120 e §138"],["cfw","cap. I, 2–3"]]},
+ {t:"Quem escreveu a Bíblia",q:"Quem escreveu a Bíblia?",k:["quem escreveu a biblia","quem fez a biblia","como surgiu a biblia","biblia foi escrita","biblia e palavra de deus","a biblia e verdade","inspiracao da biblia"],
+  a:"A Bíblia foi escrita ao longo de mais de mil anos por dezenas de autores humanos, como Moisés, Davi, profetas e apóstolos, em hebraico, aramaico e grego. Católicos e evangélicos creem que esses autores escreveram inspirados por Deus, por isso a chamam de Palavra de Deus.",
+  r:["2Tm 3,16","2Pd 1,20-21"],s:[["cic","§105–108"],["cfw","cap. I"]]},
+ {t:"Por que Deus permite o sofrimento",q:"Por que Deus permite o sofrimento?",k:["deus permite o sofrimento","por que deus permite","por que existe o mal","por que deus deixa","porque deus permite","sofrimento existe","deus causa o mal","se deus e bom por que"],
+  a:"Essa é uma das perguntas mais antigas da fé, e a Bíblia não a esconde: Jó e os salmos fazem a mesma pergunta. A resposta cristã não explica cada dor, mas afirma que Deus não é indiferente: em Jesus Ele mesmo sofreu, tira o bem até do mal e promete um dia enxugar toda lágrima.",
+  r:["Rm 8,28","2Cor 4,17","Ap 21,4"],s:[["cic","§309–314"],["cfw","cap. V"]]},
+ {t:"Por que Jesus morreu na cruz",q:"Por que Jesus morreu na cruz?",k:["por que jesus morreu","porque jesus morreu","jesus morreu por","morte de jesus","sentido da cruz","por que a cruz"],
+  a:"Os cristãos creem que Jesus deu a vida livremente, por amor, para nos reconciliar com Deus: Ele levou sobre si o peso dos nossos pecados, como já anunciava Isaías. Católicos e evangélicos concordam nisso e celebram a sua ressurreição como vitória sobre o pecado e a morte.",
+  r:["Is 53,4-6","Rm 5,8","Mc 10,45"],s:[["cic","§599–623"],["cfw","cap. VIII, 4–5"]]},
+ {t:"Ressurreição de Jesus",q:"Jesus ressuscitou mesmo?",k:["ressuscitou mesmo","ressurreicao de jesus","jesus ressuscitou","tumulo vazio"],
+  a:"A ressurreição é o centro da fé cristã: Paulo diz que, se Cristo não ressuscitou, a fé seria vã. Os evangelhos contam o túmulo vazio e as aparições aos discípulos, e católicos e evangélicos a professam igualmente como fato real.",
+  r:["1Cor 15,3-8","1Cor 15,14","Lc 24,1-7"],s:[["cic","§638–658"],["cfw","cap. VIII, 4"]]},
+ {t:"Jesus existiu",q:"Jesus existiu de verdade?",k:["jesus existiu","jesus e historico","jesus historico","prova que jesus existiu"],
+  a:"A grande maioria dos historiadores, cristãos ou não, aceita que Jesus de Nazaré existiu e foi crucificado na Judeia no tempo de Pôncio Pilatos. Além dos evangelhos, autores antigos de fora da Igreja, como o historiador judeu Flávio Josefo e o romano Tácito, o mencionam.",
+  r:["Lc 1,1-4","1Cor 15,3-8"],s:[["cic","§126"]]},
+ {t:"O que acontece depois da morte",q:"O que acontece depois da morte?",k:["depois da morte","depois que morre","quando a gente morre","quando morremos","para onde vai quem morre","alma vai","a alma dorme","vida apos a morte"],
+  a:"Católicos e evangélicos creem que a alma continua a existir depois da morte, que cada pessoa será julgada por Deus e que no fim os mortos ressuscitarão. Para quem morre na amizade de Deus, a promessa é estar com Cristo.",
+  c:"Depois da morte há o juízo particular: o céu, uma purificação (purgatório) para quem ainda precisa, ou a condenação.",
+  e:"A Bíblia fala de dois destinos: quem está em Cristo vai imediatamente para a presença do Senhor; não há estado intermediário de purificação. Adventistas são uma exceção e falam do “sono” até a ressurreição.",
+  r:["Fl 1,21-23","Hb 9,27","Jo 11,25-26"],s:[["cic","§1005–1014 e §1021–1022"],["cfw","cap. XXXII"]]},
+ {t:"Purgatório",q:"O purgatório existe?",k:["purgatorio","purificacao depois da morte","rezar pelos mortos","oracao pelos mortos","missa de setimo dia","orar pelos mortos"],
+  a:"Aqui católicos e evangélicos pensam diferente.",
+  c:"O purgatório é uma purificação final de quem morre na graça de Deus, mas ainda imperfeito; por isso a Igreja reza pelos falecidos, prática que já aparece em 2 Macabeus.",
+  e:"Não aceitam o purgatório: entendem que a obra de Cristo já purifica por completo e que, depois da morte, não há mais o que pagar; por isso não oram pelos mortos.",
+  r:["2Mc 12,43-46","1Cor 3,13-15","Lc 23,43"],s:[["cic","§1030–1032"],["cfw","cap. XXXII, 1"]]},
+ {t:"Inferno",q:"O inferno existe?",k:["inferno existe","o inferno","existe inferno","condenacao eterna","fogo eterno","lago de fogo"],
+  a:"Católicos e evangélicos ensinam que o inferno existe como separação eterna de Deus, escolhida por quem o rejeita até o fim. Jesus fala dele como alerta, não para assustar, mas para chamar à conversão, e a Bíblia afirma que Deus quer que todos se salvem.",
+  r:["Mt 25,31-46","2Pd 3,9","1Tm 2,4"],s:[["cic","§1033–1037"],["cfw","cap. XXXIII"]]},
+ {t:"Como é o céu",q:"Como é o céu?",k:["como e o ceu","o que e o ceu","vamos nos reconhecer no ceu","existe ceu","vida eterna e como"],
+  a:"A Bíblia descreve o céu mais pelo que ele é do que pelos detalhes: estar com Deus face a face, sem dor nem morte, numa alegria que “olho nenhum viu”. Católicos e evangélicos esperam também a ressurreição do corpo e um novo céu e uma nova terra.",
+  r:["1Cor 2,9","Ap 21,1-4","Jo 14,2-3"],s:[["cic","§1023–1029"],["cfw","cap. XXXIII, 2"]]},
+ {t:"Volta de Jesus e fim do mundo",q:"Quando Jesus vai voltar?",k:["volta de jesus","jesus vai voltar","segunda vinda","fim do mundo","fim dos tempos","arrebatamento","apocalipse vai","juizo final","anticristo","grande tribulacao"],
+  a:"Católicos e evangélicos esperam a volta gloriosa de Jesus e o juízo final, e lembram que Ele mesmo disse que ninguém sabe o dia nem a hora.",
+  c:"A Igreja não ensina um arrebatamento secreto antes do fim; fala de uma única volta visível de Cristo, precedida de provações.",
+  e:"Há várias leituras: muitas igrejas, sobretudo pentecostais e batistas, ensinam o arrebatamento da Igreja antes da grande tribulação; outras, como muitas reformadas, entendem uma volta única no fim.",
+  r:["Mt 24,36","1Ts 4,16-17","At 1,11"],s:[["cic","§668–682 e §1038–1041"],["cfw","cap. XXXIII"]]},
+ {t:"Maria, mãe de Jesus",q:"O que católicos e evangélicos pensam de Maria?",k:["maria","nossa senhora","virgem maria","mae de deus","imaculada","assuncao","ave maria e biblica","rezar para maria","rezar a maria"],
+  a:"Todos os cristãos honram Maria como a mãe de Jesus, que concebeu por obra do Espírito Santo, sendo virgem, e é exemplo de fé e obediência: “faça-se em mim segundo a tua palavra”.",
+  c:"Maria é Mãe de Deus, sempre virgem, concebida sem pecado (Imaculada Conceição) e levada ao céu (Assunção); os católicos pedem a sua intercessão, sem adorá-la.",
+  e:"Maria é bem-aventurada e modelo de fé, mas não recebe orações nem títulos além do que a Bíblia diz; a oração é dirigida só a Deus, por Jesus, o único mediador.",
+  r:["Lc 1,26-38","Lc 1,46-49","Jo 19,25-27"],s:[["cic","§487–511 e §963–975"],["cfw","cap. XXI, 2"]]},
+ {t:"Os irmãos de Jesus",q:"Jesus tinha irmãos?",k:["irmaos de jesus","jesus tinha irmaos","maria teve outros filhos","tiago irmao do senhor"],
+  a:"Os evangelhos citam “irmãos” de Jesus, como Tiago e José. A palavra, em hebraico e aramaico, podia indicar também primos e parentes próximos.",
+  c:"São parentes próximos, e não filhos de Maria, que permaneceu sempre virgem.",
+  e:"Muitos entendem que eram filhos de Maria e José nascidos depois de Jesus; outros, como Lutero e Calvino, também defendiam a virgindade perpétua.",
+  r:["Mc 6,3","Mt 13,55-56","Gl 1,19"],s:[["cic","§499–501"]]},
+ {t:"Intercessão dos santos",q:"Posso pedir a intercessão dos santos?",k:["intercessao dos santos","rezar aos santos","rezar para os santos","rezar para santo","orar para os santos","pedir para os santos","oracao aos santos","pedir aos santos","orar aos santos","santo intercede","santos ouvem","devocao aos santos","padroeiro"],
+  a:"Católicos e evangélicos concordam que só Jesus é o mediador da salvação e que podemos orar uns pelos outros.",
+  c:"Os santos estão vivos em Deus e podem interceder por nós, como um amigo que reza por outro; pedir a sua oração não é adorá-los.",
+  e:"A oração deve ser feita somente a Deus, em nome de Jesus, o único mediador; pede-se oração aos irmãos vivos, não aos que já morreram.",
+  r:["1Tm 2,5","Tg 5,16","Ap 5,8"],s:[["cic","§956 e §2683"],["cfw","cap. XXI, 2"]]},
+ {t:"Imagens e estátuas",q:"Usar imagens de santos é idolatria?",k:["imagem","imagens","estatua","idolatria","adorar imagem","imagem de santo","esculpida"],
+  a:"O mandamento proíbe fazer ídolos para adorá-los. Católicos e evangélicos concordam que só Deus deve ser adorado; a diferença está no uso das imagens.",
+  c:"As imagens são como fotografias de família: lembram Cristo e os santos e recebem veneração, não adoração, que é só de Deus. A Bíblia mostra Deus mandando fazer imagens, como os querubins da arca.",
+  e:"Evitam imagens no culto para não correr o risco de idolatria, entendendo o mandamento de forma mais ampla.",
+  r:["Ex 20,3-5","Ex 25,18-20","Jo 4,23-24"],s:[["cic","§2129–2132"],["cfw","cap. XXI, 1"]]},
+ {t:"Pedro e o Papa",q:"Pedro foi o primeiro Papa?",k:["papa","pedro foi o primeiro","tu es pedro","sobre esta pedra","primado de pedro","sucessor de pedro"],
+  a:"Jesus deu a Pedro um papel especial entre os apóstolos: “tu és Pedro, e sobre esta pedra edificarei a minha Igreja”.",
+  c:"Pedro foi o primeiro bispo de Roma, e o Papa é o seu sucessor, com a missão de confirmar os irmãos na fé e guardar a unidade da Igreja.",
+  e:"A pedra é a fé que Pedro confessou, ou o próprio Cristo; Pedro foi um apóstolo importante, mas não há sucessão papal, e Cristo é o único cabeça da Igreja.",
+  r:["Mt 16,16-19","Jo 21,15-17","Ef 2,20"],s:[["cic","§880–882"],["cfw","cap. XXV, 6"]]},
+ {t:"Batismo",q:"Batismo de criança ou de adulto?",k:["batismo","batizar","batizado","batismo de crianca","batizar bebe","batismo nas aguas","imersao","rebatizar","batizar de novo"],
+  a:"Todos os cristãos batizam “em nome do Pai, do Filho e do Espírito Santo”, como Jesus mandou. A diferença está em quem batizar e como.",
+  c:"O batismo apaga o pecado original e nos faz filhos de Deus; por isso as crianças são batizadas, com a fé dos pais e padrinhos, e não se repete o batismo. Presbiterianos, luteranos e anglicanos também batizam crianças.",
+  e:"Batistas, pentecostais e muitas outras igrejas batizam só quem já professou a fé, geralmente por imersão, como sinal público de que morreu e ressuscitou com Cristo.",
+  r:["Mt 28,19","At 2,38-39","Rm 6,3-4"],s:[["cic","§1213–1284"],["cfw","cap. XXVIII"],["cfb","cap. 29"]]},
+ {t:"Eucaristia e Santa Ceia",q:"A Santa Ceia é o corpo de Cristo?",k:["eucaristia","santa ceia","ceia do senhor","comunhao","hostia","corpo e sangue","transubstanciacao","presenca real","pao e vinho"],
+  a:"Jesus mandou: “fazei isto em memória de mim”, e todas as igrejas celebram a Ceia, mas a entendem de modos diferentes.",
+  c:"Na Eucaristia, o pão e o vinho se tornam realmente o corpo e o sangue de Cristo (transubstanciação), e a missa torna presente o seu único sacrifício.",
+  e:"Para batistas e muitos pentecostais, a Ceia é memorial e anúncio da morte de Jesus; para presbiterianos, Cristo está presente espiritualmente; luteranos creem na presença real, sem usar o termo transubstanciação.",
+  r:["Lc 22,19-20","Jo 6,51-56","1Cor 11,23-26"],s:[["cic","§1373–1381"],["cfw","cap. XXIX"],["cfb","cap. 30"]]},
+ {t:"Confissão dos pecados",q:"Preciso me confessar com um padre?",k:["confissao","confessar","confessar com o padre","confessar ao padre","confessar direto a deus","perdao dos pecados com padre","sacramento da reconciliacao","penitencia"],
+  a:"Católicos e evangélicos concordam que só Deus perdoa os pecados e que Ele perdoa quem se arrepende de coração.",
+  c:"Jesus deu aos apóstolos o poder de perdoar pecados; por isso os pecados graves são confessados a um sacerdote no sacramento da Reconciliação, que age em nome de Cristo.",
+  e:"A confissão é feita diretamente a Deus, por meio de Jesus; confessar-se a irmãos de confiança e ao pastor é recomendado, mas não é sacramento.",
+  r:["1Jo 1,9","Jo 20,22-23","Tg 5,16"],s:[["cic","§1422–1498"],["cfw","cap. XV, 5–6"]]},
+ {t:"Pecado mortal e venial",q:"O que é pecado mortal?",k:["pecado mortal","pecado venial","pecado grave","pecado leve","tipos de pecado","maior pecado","pecado imperdoavel","blasfemia contra o espirito"],
+  a:"A Bíblia mostra que todo pecado nos afasta de Deus e que Ele está sempre disposto a perdoar quem se arrepende. Sobre o “pecado contra o Espírito Santo”, as duas tradições entendem que é recusar o perdão de Deus até o fim; quem teme tê-lo cometido mostra que não o cometeu.",
+  c:"Há pecados mortais (matéria grave, plena consciência e consentimento), que rompem a amizade com Deus, e veniais, que a ferem.",
+  e:"Em geral não fazem essa classificação: todo pecado merece a condenação, e todo pecado é perdoado em Cristo.",
+  r:["1Jo 5,16-17","Mc 3,28-29","Rm 6,23"],s:[["cic","§1854–1864"],["cfw","cap. XV, 4"]]},
+ {t:"Pode perder a salvação?",q:"Posso perder a salvação?",k:["perder a salvacao","perde a salvacao","uma vez salvo","salvo para sempre","certeza da salvacao","seguranca da salvacao"],
+  a:"A Bíblia traz ao mesmo tempo promessas firmes (“ninguém as arrancará da minha mão”) e alertas para perseverar.",
+  c:"A salvação pode ser perdida pelo pecado mortal e recuperada pelo arrependimento e pela confissão.",
+  e:"Reformados e batistas ensinam a perseverança dos santos: quem foi verdadeiramente salvo não a perde; pentecostais e metodistas, em geral, entendem que é possível se afastar e perdê-la.",
+  r:["Jo 10,27-29","Fl 2,12-13","Hb 6,4-6"],s:[["cic","§1861"],["cfw","cap. XVII"]]},
+ {t:"Predestinação e livre-arbítrio",q:"Deus já escolheu quem vai ser salvo?",k:["predestinacao","predestinado","livre arbitrio","deus ja escolheu","eleicao","calvinismo","arminianismo"],
+  a:"A Bíblia fala tanto da escolha de Deus quanto da responsabilidade humana, e diz que Deus quer que todos se salvem.",
+  c:"Deus conhece tudo desde a eternidade, mas o ser humano é livre para aceitar ou recusar a graça; ninguém é predestinado ao inferno.",
+  e:"Calvinistas (presbiterianos, muitos batistas) ensinam que Deus elege soberanamente quem será salvo; arminianos (metodistas, muitos pentecostais) enfatizam que a pessoa pode aceitar ou resistir à graça.",
+  r:["Ef 1,4-5","1Tm 2,4","Rm 8,29-30"],s:[["cic","§600 e §1730–1742"],["cfw","cap. III e IX"]]},
+ {t:"Pecado original",q:"O que é o pecado original?",k:["pecado original","pecado de adao","adao e eva pecaram","natureza pecadora","fruto proibido"],
+  a:"Pecado original é a condição herdada de Adão e Eva: a humanidade nasce ferida e inclinada ao mal, precisando da salvação de Cristo. Católicos e evangélicos o professam, com acentos diferentes sobre quanto a natureza humana foi atingida.",
+  r:["Gn 3,1-7","Rm 5,12-19"],s:[["cic","§396–409"],["cfw","cap. VI"]]},
+ {t:"Dízimo",q:"O dízimo é obrigatório?",k:["dizimo","dizimar","dar o dizimo","10 por cento","decima parte","oferta na igreja","devo dar dinheiro"],
+  a:"O dízimo, a décima parte, era lei no Antigo Testamento. No Novo Testamento, o ensino é dar com generosidade e alegria, segundo o que se decidiu no coração, para sustentar a Igreja e ajudar os pobres.",
+  c:"A Igreja pede que cada fiel ajude nas suas necessidades conforme as próprias possibilidades, sem fixar um percentual; muitas paróquias chamam essa contribuição de dízimo.",
+  e:"Muitas igrejas ensinam o dízimo de 10% como prática bíblica atual; outras o veem como referência e falam em oferta voluntária.",
+  r:["Ml 3,10","2Cor 9,6-7","Lc 21,1-4"],s:[["cic","§2043"]]},
+ {t:"Sábado ou domingo",q:"Devemos guardar o sábado ou o domingo?",k:["sabado ou domingo","guardar o sabado","guardar o domingo","dia do senhor","quarto mandamento","terceiro mandamento"],
+  a:"O sábado era o dia de descanso dado a Israel. Desde o início, os cristãos se reuniam no primeiro dia da semana, o domingo, dia da ressurreição de Jesus.",
+  c:"O domingo é o Dia do Senhor, com a missa e o descanso como preceito.",
+  e:"A maioria guarda o domingo como dia do Senhor; adventistas do sétimo dia guardam o sábado.",
+  r:["Ex 20,8-10","At 20,7","Ap 1,10"],s:[["cic","§2168–2195"],["cfw","cap. XXI, 7–8"]]},
+ {t:"Divórcio e novo casamento",q:"O que a Bíblia diz sobre o divórcio?",k:["divorcio","divorciar","separacao","segundo casamento","casar de novo","novo casamento","recasar","nulidade"],
+  a:"Jesus ensina que o casamento é para a vida toda: “o que Deus uniu, o homem não separe”. As igrejas, porém, aplicam isso de modos diferentes.",
+  c:"O casamento válido entre batizados não pode ser desfeito; a Igreja pode reconhecer que um casamento foi nulo desde o início, e a separação é permitida em casos graves, sem novo casamento.",
+  e:"Muitas igrejas admitem divórcio e novo casamento em caso de adultério ou abandono, com base em Mateus 19 e 1 Coríntios 7; as regras variam entre denominações.",
+  r:["Mt 19,3-9","Mc 10,9","1Cor 7,10-15"],s:[["cic","§1640 e §2382–2386"],["cfw","cap. XXIV, 5–6"]]},
+ {t:"Sexo antes do casamento",q:"Sexo antes do casamento é pecado?",k:["sexo antes do casamento","relacao antes do casamento","namoro e sexo","morar junto","castidade","fornicacao","prostituicao"],
+  a:"Católicos e evangélicos ensinam que a relação sexual foi criada por Deus para o casamento entre um homem e uma mulher, e que a castidade vale também no namoro. A Bíblia trata o corpo como templo do Espírito Santo e convida a recomeçar com o perdão de Deus.",
+  r:["1Cor 6,18-20","Hb 13,4","1Ts 4,3-5"],s:[["cic","§2337–2359"],["cfw","cap. XXIV"]]},
+ {t:"Bebida alcoólica",q:"Cristão pode beber?",k:["beber","bebida alcoolica","alcool","cerveja","vinho e pecado","cristao pode beber","embriaguez"],
+  a:"A Bíblia não proíbe o vinho (Jesus transformou água em vinho em Caná), mas condena claramente a embriaguez.",
+  c:"Beber com moderação é permitido; o abuso é pecado contra a temperança.",
+  e:"Muitas igrejas, sobretudo pentecostais, pedem abstinência total, como testemunho e proteção; outras aceitam a moderação.",
+  r:["Jo 2,1-11","Ef 5,18","Pr 20,1"],s:[["cic","§2290"]]},
+ {t:"Tatuagem",q:"Tatuagem é pecado?",k:["tatuagem","tatuar","tattoo","piercing"],
+  a:"O único texto direto é Levítico 19,28, que proibia a Israel marcas no corpo ligadas a ritos pelos mortos. Hoje, católicos e evangélicos se dividem: muitos entendem que a regra era ritual e não vale mais; outros a veem como orientação sobre cuidar do corpo. Em geral, pede-se avaliar a motivação e o respeito ao corpo, templo do Espírito Santo.",
+  r:["Lv 19,28","1Cor 6,19-20","1Cor 10,31"],s:[]},
+ {t:"Dons e línguas",q:"O que é falar em línguas?",k:["falar em linguas","lingua dos anjos","linguas estranhas","dons do espirito","batismo no espirito","dom de linguas","carismatic","pentecostal"],
+  a:"No Pentecostes os apóstolos falaram em outras línguas, e Paulo cita vários dons do Espírito, pedindo que tudo sirva para edificar e que o amor esteja acima de todos.",
+  c:"A Igreja reconhece os carismas, valorizados especialmente pela Renovação Carismática, sempre sob o discernimento dos pastores.",
+  e:"Pentecostais ensinam o batismo no Espírito Santo, com o falar em línguas como sinal; muitas igrejas históricas entendem que alguns dons foram próprios da Igreja primitiva.",
+  r:["At 2,1-4","1Cor 12,4-11","1Cor 13,1-3"],s:[["cic","§799–801"]]},
+ {t:"Anjos da guarda",q:"Anjo da guarda existe?",k:["anjo da guarda","anjos existem","anjo protetor","os anjos"],
+  a:"A Bíblia fala de anjos como mensageiros e servidores de Deus que protegem as pessoas; Jesus diz que os pequeninos têm anjos que veem a face do Pai.",
+  c:"Cada pessoa tem um anjo da guarda que a acompanha; a Igreja celebra os anjos e convida a rezar a eles.",
+  e:"Creem na existência e proteção dos anjos, mas não costumam falar de um anjo pessoal nem orar a eles.",
+  r:["Mt 18,10","Hb 1,14","At 12,15"],s:[["cic","§328–336"]]},
+ {t:"O diabo",q:"O diabo existe?",k:["diabo existe","satanas","demonio","o diabo","possessao","exorcismo","libertacao espiritual"],
+  a:"Católicos e evangélicos creem que o diabo existe: um anjo criado bom que se rebelou contra Deus. Ele tenta e engana, mas já foi vencido por Cristo; a Bíblia ensina a resistir a ele firmes na fé.",
+  r:["1Pd 5,8-9","Tg 4,7","Ef 6,10-11"],s:[["cic","§391–395"]]},
+ {t:"Por que há tantas igrejas",q:"Por que existem tantas igrejas?",k:["tantas igrejas","tantas denominacoes","qual a igreja certa","qual igreja e a verdadeira","igreja verdadeira","diferenca entre catolico e evangelico","diferenca entre catolicos e evangelicos","protestante","reforma protestante","lutero"],
+  a:"As principais divisões vieram com o cisma entre Oriente e Ocidente (1054) e a Reforma Protestante (a partir de 1517), seguidas por novas denominações. Católicos e evangélicos compartilham o essencial dos credos: um só Deus em três Pessoas, Jesus verdadeiro Deus e homem, sua morte e ressurreição, a Bíblia como Palavra de Deus. Jesus rezou “que todos sejam um”.",
+  c:"A Igreja fundada por Cristo subsiste na Igreja Católica, e os batizados de outras igrejas são reconhecidos como irmãos em Cristo.",
+  e:"A verdadeira Igreja é o conjunto de todos os que creem em Cristo, presente em várias denominações fiéis à Bíblia.",
+  r:["Jo 17,20-21","Ef 4,3-6","1Cor 1,10"],s:[["cic","§817–822"],["cfw","cap. XXV"]]},
+ {t:"Como orar",q:"Como fazer uma oração?",k:["como orar","como rezar","como fazer uma oracao","ensina a orar","oracao do pai nosso","pai nosso"],
+  a:"Jesus ensinou o Pai-Nosso como modelo: louvar a Deus, pedir que a sua vontade se faça, pedir o pão de cada dia, o perdão e a proteção. Orar é conversar com Deus com sinceridade, em qualquer lugar; católicos também usam orações tradicionais e o terço, e evangélicos valorizam a oração espontânea.",
+  r:["Mt 6,9-13","Fl 4,6","1Ts 5,17"],s:[["cic","§2759–2865"]]},
+ {t:"Jejum",q:"Como fazer jejum?",k:["jejum","jejuar","quaresma","abstinencia de carne","sexta feira santa"],
+  a:"Jesus jejuou e ensinou a jejuar sem exibição, e os profetas lembram que o jejum agradável a Deus vem com justiça e caridade.",
+  c:"Há jejum na Quarta-feira de Cinzas e na Sexta-feira Santa, e abstinência de carne às sextas da Quaresma, além do jejum voluntário.",
+  e:"O jejum é voluntário, como busca de Deus em oração, sem calendário obrigatório.",
+  r:["Mt 6,16-18","Is 58,6-7"],s:[["cic","§1434–1438 e §2043"]]},
+ {t:"Vontade de Deus",q:"Como saber a vontade de Deus?",k:["vontade de deus","o que deus quer de mim","deus quer que eu","como saber se e de deus","discernimento","sinal de deus"],
+  a:"A Bíblia mostra que a vontade de Deus se conhece pela própria Palavra, pela oração, pelos conselhos de pessoas de fé e pela paz interior diante de uma decisão. Ela promete sabedoria a quem pede com fé.",
+  r:["Rm 12,2","Tg 1,5","Pr 3,5-6"],s:[]},
+ {t:"Por onde começar a ler a Bíblia",q:"Por onde começar a ler a Bíblia?",k:["comecar a ler a biblia","como ler a biblia","por onde comecar","entender a biblia","ler a biblia sozinho","interpretar a biblia"],
+  a:"Muitos começam por um evangelho, como Marcos, que é curto e direto, e depois seguem um plano, como o deste app, que percorre a Bíblia em ordem cronológica. Para entender, ajuda ler o contexto, comparar traduções e conversar com alguém da sua igreja.",
+  c:"A Escritura é lida dentro da Tradição e com o Magistério da Igreja.",
+  e:"A própria Escritura é a regra para interpretar a Escritura, com a ajuda do Espírito Santo e da igreja local.",
+  r:["2Tm 3,16-17","Lc 24,27","Jo 20,31"],s:[["cic","§109–119"],["cfw","cap. I, 9"]]},
+ {t:"Tradição e Bíblia",q:"Só a Bíblia ou também a Tradição?",k:["sola scriptura","so a biblia","somente a biblia","tradicao da igreja","magisterio","tradicao e biblia"],
+  a:"Católicos e evangélicos reconhecem a Bíblia como Palavra de Deus inspirada.",
+  c:"A Revelação chega por duas vias unidas: a Sagrada Escritura e a Tradição, interpretadas fielmente pelo Magistério da Igreja.",
+  e:"A Escritura é a única regra infalível de fé e prática (sola Scriptura); tradições e concílios têm valor, mas abaixo da Bíblia.",
+  r:["2Ts 2,15","2Tm 3,16-17","Mc 7,8"],s:[["cic","§74–100"],["cfw","cap. I, 6 e 10"]]},
+ {t:"Fé e dúvidas",q:"É pecado ter dúvidas na fé?",k:["duvida na fe","ter duvidas","duvidar de deus","perdi a fe","nao sinto deus","deus existe mesmo"],
+  a:"Ter dúvidas não é o contrário da fé: a Bíblia está cheia de pessoas que perguntaram e lutaram, como Tomé e o pai que disse “eu creio, ajuda a minha falta de fé”. Continuar buscando, lendo e conversando com alguém de confiança faz parte do caminho.",
+  r:["Mc 9,24","Jo 20,24-29","Hb 11,1"],s:[["cic","§157–162"],["cfw","cap. XVIII"]]}
+];
+
 const ASK_G=[
  {n:"Aliança",k:["alianca"],d:"Compromisso entre Deus e o seu povo, com promessas dos dois lados. A Bíblia passa por várias alianças (com Noé, Abraão, Moisés, Davi) até a nova aliança em Jesus.",r:["Gn 9,13","Jr 31,33","Lc 22,20"]},
  {n:"Evangelho",k:["evangelho","boa noticia","boa nova"],d:"“Boa notícia”: o anúncio de que Deus se aproximou em Jesus. Também é o nome dos quatro livros que contam a vida de Jesus: Mateus, Marcos, Lucas e João.",r:["Mc 1,14-15","Rm 1,16"]},
@@ -6921,6 +7111,12 @@ window.LLM={ready:false,loading:false,pct:0,msg:"",engine:null,id:null,err:""};
         txt.push(refs.length>1?"Aqui estão os trechos que você pediu:":`Aqui está ${srRefTxt(r0)}${d?`, que está no dia ${d} do seu plano`:""}.`);
         if((ctx||refs.length===1)&&P) txt.push(`Contexto: ${P.k}. ${P.txt}`); }
       return A({tag:"Passagem",txt,refs:refs.slice(0,4),chips:r0?[`Explique o contexto de ${srRefTxt(r0)}`,"Me dê outro versículo parecido"]:[]}); }
+    if(["duvidas frequentes","duvidas de fe","lista de perguntas","quais perguntas","o que posso perguntar","perguntas frequentes"].some(k=>has(T,k)))
+      return A({tag:"Dúvidas de fé",txt:[`Estas são as dúvidas de fé que eu sei responder${n?", "+n:""}, mostrando o que católicos e evangélicos têm em comum e onde pensam diferente. Toque em uma:`],chips:ASK_F.map(f=>f.q),how:"Como respondi: listei as perguntas preparadas para o app. Não usei IA."});
+    { let bf=null,bs=0; ASK_F.forEach(f=>{ const sc2=f.k.reduce((a,k)=>a+(T.includes(" "+fold(k))?k.length:0),0); if(sc2>bs){ bs=sc2; bf=f; } });
+      if(bf&&bs>=5){ const txt=[bf.a]; if(bf.c) txt.push("Na visão católica: "+bf.c); if(bf.e) txt.push("Na visão evangélica: "+bf.e);
+        const oth=ASK_F.filter(f=>f!==bf); const ch=[oth[(bf.t.length*7)%oth.length].q,oth[(bf.t.length*13+5)%oth.length].q].filter((x,i,a)=>a.indexOf(x)===i);
+        return A({tag:"Dúvida de fé",txt,refs:bf.r,src:bf.s,chips:ch.concat(["Ver todas as dúvidas de fé"]),how:`Como respondi: reconheci a dúvida “${bf.t}” e usei uma resposta preparada para o app${bf.c||bf.e?", que mostra o que católicos e evangélicos têm em comum e onde pensam diferente":""}${bf.s.length?", com os documentos oficiais para você conferir":""}. Não usei IA, então não gastou nenhuma pergunta.`}); } }
     const pick=(L)=>{ let best=null,bs=0; L.forEach(x=>{ const s=x.k.reduce((a,k)=>a+(has(T,k)?k.length:0),0); if(s>bs){ bs=s; best=x; } }); return best; };
     const askWho=/ (quem foi|quem e|quem eram|me fale de|me fala de|historia de|conte sobre|fale sobre) /.test(T);
     const p=pick(ASK_P); if(p&&(askWho||words.length<=4)) return A({tag:"Personagem",txt:[`${p.n}: ${p.d}`],refs:p.r,chips:(ASK_N.find(x=>F(p.n).includes(" "+x[1]+" "))?[`O que significa o nome ${p.n.split(/[ ,]/)[0]}?`]:[]).concat(["Quem foi Moisés?","Quem foi Pedro?","Explique a leitura de hoje"].filter(x=>!F(x).includes(fold(p.n.split(/[ ,]/)[0]))).slice(0,1))});
@@ -6985,6 +7181,7 @@ window.LLM={ready:false,loading:false,pct:0,msg:"",engine:null,id:null,err:""};
     if(a.lex){ const sp=document.createElement("div"); sp.className="askv"; sp.innerHTML='<i class="srspin"></i>'; b.appendChild(sp); let L=[]; try{ L=await askLex(a.lex.w,a.lex.lang); }catch(e){}
       if(L.length){ sp.outerHTML=askEtyBox(L.map(([lg,h])=>[lg,h[1][0],h[1][1],`${h[1][3]} · ${h[1][2]} · ${h[1][4]}× na Bíblia`]))+'<p class="small askesrc">Dicionário: STEPBible (CC BY 4.0), significados em português.</p>'; }
       else sp.outerHTML='<p>Não achei essa palavra no dicionário. Tente outra forma, por exemplo no singular ou no infinitivo (“amar”, “pão”).</p>'; scroll(); }
+    if(a.src&&a.src.length) b.insertAdjacentHTML("beforeend",`<div class="asksrc"><b>📚 Para conferir</b>${a.src.map(([k,w])=>{ const S=FAQ_SRC[k]; return S?`<a href="${S[1]}" target="_blank" rel="noopener">${esc(S[0])}, ${esc(w)}</a>`:""; }).join("")}</div>`);
     if(a.how) b.insertAdjacentHTML("beforeend",`<p class="small askhow">ℹ️ ${esc(a.how)}</p>`);
     let refs=a.refs; if(a.search){ refs=await searchWords(a.search); if(!refs.length){ const p=document.createElement("p"); p.textContent="Não encontrei nada com essas palavras. Tente dizer o assunto de outro jeito, por exemplo: “estou com medo”, “quem foi Elias?” ou “o que diz Sl 23?”."; b.appendChild(p); a=Object.assign({},a,{chips:["Estou com medo","Quem foi Elias?","Explique a leitura de hoje"]}); } }
     for(const r of refs) await verseCard(r,b);
@@ -7003,7 +7200,7 @@ window.LLM={ready:false,loading:false,pct:0,msg:"",engine:null,id:null,err:""};
     if(a.tag==="Busca"&&a.search){ const fe=/\b(deus|jesus|cristo|senhor|biblia|biblico|fe|igreja|orac|orar|reza|pecad|santo|santa|espirito|evangelh|salmo|profeta|apostolo|anjo|ceu|inferno|alma|perdao|salva|missa|culto|batism|crist|catolic|evangelic|religi|versiculo|escritura)/.test(F(q));
       if(aiReady()&&(opt.force||fe)){ try{ const rs=await searchWords(a.search); a=Object.assign({},a,{tag:"Pergunta",sq:a.search,search:null,refs:rs,txt:[],force:!!opt.force}); }catch(e){} }
       else { try{ a=await buscaPlan(q,a.search); }catch(e){} } }
-    if(aiReady()&&a.tag&&!["Cuidado","Olá","Sobre","Busca","Fora do tema","Passagem","Etimologia","No original"].includes(a.tag)){ const ML={claude:"IA do Claude",online:"IA online",local:"IA no aparelho",app:"Servidor do app",meu:"Meu servidor"}[LS.get("askMode","sim")]||"IA";
+    if(aiReady()&&a.tag&&!["Cuidado","Olá","Sobre","Busca","Fora do tema","Dúvida de fé","Dúvidas de fé","Passagem","Etimologia","No original"].includes(a.tag)){ const ML={claude:"IA do Claude",online:"IA online",local:"IA no aparelho",app:"Servidor do app",meu:"Meu servidor"}[LS.get("askMode","sim")]||"IA";
       let lb=null; try{ const vers=(await Promise.all((a.refs||[]).slice(0,3).map(r=>refData(r)))).filter(v=>v&&v.vs.length); ty.remove(); const b=lb=bub("bot",`<span class="askt">${esc(a.tag)} · ${ML}</span><p class="small">pensando…</p>`); const p=document.createElement("p"); b.appendChild(p);
         const txt0=await aiAnswer(q,a,vers,t=>{ const w=b.querySelector("p.small"); if(w) w.remove(); p.textContent=t; scroll(); }); const ck=aiCheck(txt0,a,vers); b.remove(); const fora=/s[óo] (posso )?ajud|apenas (posso )?ajud|n[ãa]o tem rela[çc][ãa]o com a b[íi]blia|fora do (tema|assunto)/i.test(ck.t||"");
         const nv=(a.refs||[]).length, mm=LS.get("askMode","sim"), gasto=mm==="app"?" Usou 1 das suas perguntas de hoje.":"";
@@ -7014,7 +7211,7 @@ window.LLM={ready:false,loading:false,pct:0,msg:"",engine:null,id:null,err:""};
     await new Promise(r=>setTimeout(r,500+Math.min(900,q.length*15))); ty.remove();
     await renderAns(a,true); H.push({a}); save(); clr(); scroll(); busy=false; }
   function intro(){ const n=nm(); const b=bub("bot",`<span class="askt">Olá${n?", "+esc(n):""}!</span><p>Pergunte sobre um sentimento, uma dúvida, um personagem ou um versículo. Eu respondo com passagens da Bíblia que está no seu app.</p><p class="small">Assistente simulado do app, sem inteligência artificial: segue um roteiro de temas e não substitui um padre, pastor ou acompanhamento.</p>`);
-    b.appendChild(chipsEl(["Como encontrar paz em tempos difíceis?","Explique a leitura de hoje","Quem foi Moisés?","De onde vem a palavra Evangelho?","O que significa o nome Pedro?","Como se diz amor em grego?"])); }
+    b.appendChild(chipsEl(["Como encontrar paz em tempos difíceis?","Explique a leitura de hoje","Quem foi Moisés?","Por que a Bíblia católica tem mais livros?","Ver todas as dúvidas de fé","De onde vem a palavra Evangelho?","O que significa o nome Pedro?","Como se diz amor em grego?"])); }
   function clr(){ const o=$("askClrW"); if(o) o.remove(); if(!H.length) return; const w=document.createElement("div"); w.id="askClrW"; w.className="askclr"; w.innerHTML='<button type="button">🗑 Limpar conversa</button>';
     w.querySelector("button").onclick=()=>{ const bk=H.slice(); H=[]; save(); draw(); toast("Conversa apagada",()=>{ H=bk; save(); draw(); },6000); }; M.appendChild(w); }
   window.askClr=clr;
@@ -7035,7 +7232,7 @@ window.LLM={ready:false,loading:false,pct:0,msg:"",engine:null,id:null,err:""};
 }
 // ---------- servidor de IA próprio (Cloudflare Worker ou compatível com OpenAI) + servidor do app com limite diário ----------
 const B90_AI_URL="https://biblia90-ia.lexluiz1.workers.dev/"; // endereço do servidor de IA do app (Cloudflare Worker); vazio = opção escondida
-const B90_AI_LIMIT=15; window.B90_VER="2026-12-08e · busca primeiro"; // perguntas por aparelho por dia no servidor do app
+const B90_AI_LIMIT=15; window.B90_VER="2026-12-08f · dúvidas de fé"; // perguntas por aparelho por dia no servidor do app
 const WORKER_SRC="// =====================================================================\n//  Servidor de IA do app \"B\u00edblia em 90 dias\" (Cloudflare Worker)\n//  - Recebe a pergunta do app, pede a resposta ao Workers AI e devolve.\n//  - N\u00c3O guarda perguntas nem respostas.\n//  - Se voc\u00ea vincular um KV chamado CONTAGEM, conta s\u00f3 QUANTAS perguntas\n//    cada aparelho fez no dia (um c\u00f3digo an\u00f4nimo), para aplicar o limite.\n//  Vari\u00e1veis opcionais (Configura\u00e7\u00f5es > Vari\u00e1veis):\n//    SENHA   -> se definida, s\u00f3 quem souber a senha consegue usar\n//    LIMITE  -> perguntas por aparelho por dia (padr\u00e3o 15)\n//    MODELO  -> modelo do Workers AI (padr\u00e3o abaixo)\n//    LIMITE_FORA -> perguntas fora do tema recusadas por aparelho por dia (padr\u00e3o 50)\n//  Economia: antes de responder, uma triagem curtinha (cerca de 1 neuron) confere se\n//  a pergunta \u00e9 sobre a B\u00edblia ou a f\u00e9. Se n\u00e3o for, recusa sem gastar a resposta\n//  completa e sem descontar do limite di\u00e1rio da pessoa.\n// =====================================================================\nconst VERSAO = \"2026-12-08 triagem\";\nconst MODELO_PADRAO = \"@cf/google/gemma-4-26b-a4b-it\";\nconst LIMITE_POR_PESSOA = 15;\nconst LIMITE_FORA = 50;\nconst RECUSA = \"Desculpe, eu s\u00f3 ajudo com perguntas sobre a B\u00edblia e a f\u00e9. Pergunte, por exemplo, sobre um sentimento, um personagem ou um vers\u00edculo.\";\nconst TRIAGEM = \"Voc\u00ea faz a triagem de perguntas de um aplicativo da B\u00edblia. Responda s\u00f3 SIM ou NAO. Responda SIM se a pergunta tiver qualquer rela\u00e7\u00e3o com B\u00edblia, Deus, f\u00e9, religi\u00e3o, ora\u00e7\u00e3o, moral, sentimentos, fam\u00edlia, trabalho, sofrimento ou vida pessoal. Responda NAO s\u00f3 se for claramente sobre outro assunto, como esporte, receitas, pol\u00edtica, not\u00edcias, tecnologia, compras, jogos, piadas, tarefas escolares ou contas.\";\n// Regras fixas do servidor: o app n\u00e3o consegue troc\u00e1-las (evita uso do servidor para outros fins\n// e reduz respostas inventadas). A IA s\u00f3 pode usar o resumo e as passagens que o app envia.\nconst REGRAS = \"Voc\u00ea \u00e9 um assistente de estudo b\u00edblico de um aplicativo de leitura da B\u00edblia. Responda sempre em portugu\u00eas do Brasil, com tom acolhedor e simples, em no m\u00e1ximo 4 frases curtas. N\u00e3o tome partido entre igrejas. Use SOMENTE o resumo e as passagens que vierem na mensagem: n\u00e3o cite nenhuma outra refer\u00eancia b\u00edblica, n\u00e3o invente vers\u00edculos, nomes, datas ou fatos, e n\u00e3o escreva cita\u00e7\u00f5es entre aspas. Mencione apenas as refer\u00eancias recebidas, entre par\u00eanteses. Se o material recebido n\u00e3o responder \u00e0 pergunta, diga com honestidade que n\u00e3o encontrou isso nas passagens e sugira ler o cap\u00edtulo ou conversar com um padre ou pastor. Se a pergunta n\u00e3o tiver rela\u00e7\u00e3o com a B\u00edblia ou a f\u00e9, diga gentilmente que s\u00f3 ajuda com a B\u00edblia.\";\n\nexport default {\n  async fetch(req, env) {\n    const cors = {\n      \"Access-Control-Allow-Origin\": \"*\",\n      \"Access-Control-Allow-Methods\": \"GET, POST, OPTIONS\",\n      \"Access-Control-Allow-Headers\": \"Content-Type, Authorization, X-Cliente\",\n    };\n    const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...cors, \"Content-Type\": \"application/json; charset=utf-8\" } });\n    if (req.method === \"OPTIONS\") return new Response(null, { headers: cors });\n    const lim = Number(env.LIMITE || LIMITE_POR_PESSOA);\n    const modelo = env.MODELO || MODELO_PADRAO;\n    if (req.method === \"GET\") return J({ ok: true, app: \"biblia90\", versao: VERSAO, modelo, limite: lim, senha: !!env.SENHA, contagem: !!env.CONTAGEM });\n    if (req.method !== \"POST\") return J({ erro: \"metodo\" }, 405);\n    if (env.SENHA && (req.headers.get(\"Authorization\") || \"\") !== \"Bearer \" + env.SENHA) return J({ erro: \"senha\" }, 401);\n    if (!env.AI) return J({ erro: \"sem_ai\", detalhe: \"Vincule o Workers AI com o nome AI.\" }, 500);\n\n    let body;\n    try { body = await req.json(); } catch (e) { return J({ erro: \"json\" }, 400); }\n    // s\u00f3 a \u00faltima mensagem do usu\u00e1rio \u00e9 usada; as regras s\u00e3o sempre as do servidor\n    const ult = (Array.isArray(body.messages) ? body.messages : []).filter(m => m && m.role === \"user\" && typeof m.content === \"string\").pop();\n    if (!ult) return J({ erro: \"vazio\" }, 400);\n    const msgs = [{ role: \"system\", content: REGRAS }, { role: \"user\", content: ult.content.slice(0, 3000) }];\n\n    // limite por aparelho (s\u00f3 se o KV CONTAGEM estiver vinculado)\n    const dia = new Date().toISOString().slice(0, 10);\n    const quem = (req.headers.get(\"X-Cliente\") || \"\").replace(/[^a-z0-9-]/gi, \"\").slice(0, 40) || (\"ip-\" + (req.headers.get(\"CF-Connecting-IP\") || \"?\"));\n    let usados = 0, chave = \"\", foraN = 0;\n    const limFora = Number(env.LIMITE_FORA || LIMITE_FORA);\n    if (env.CONTAGEM) {\n      chave = dia + \":\" + await hash(quem);\n      try { usados = Number(await env.CONTAGEM.get(chave) || 0); foraN = Number(await env.CONTAGEM.get(chave + \":fora\") || 0); } catch (e) {}\n      if (usados >= lim) return J({ erro: \"limite\", limite: lim, restantes: 0 }, 429);\n    }\n    const restantes = env.CONTAGEM ? Math.max(0, lim - usados) : null;\n\n    // triagem barata: s\u00f3 a pergunta, sem as passagens, e resposta de 1 palavra\n    const pergunta = ((ult.content.match(/^Pergunta[^:\\n]*:\\s*(.+)$/m) || [])[1] || ult.content).slice(0, 300);\n    // se a pessoa insistiu em usar a IA (bot\u00e3o no app), pula a triagem; a pergunta conta no limite normal\n    if (!body.forcar && foraN < limFora) {\n      try {\n        const t = await env.AI.run(modelo, { messages: [{ role: \"system\", content: TRIAGEM }, { role: \"user\", content: pergunta }], max_tokens: 4, temperature: 0 });\n        const v = String(lerTexto(t)).trim().toUpperCase();\n        if (/^N[A\u00c3]O\\b/.test(v)) {\n          if (env.CONTAGEM) { try { await env.CONTAGEM.put(chave + \":fora\", String(foraN + 1), { expirationTtl: 172800 }); } catch (e) {} }\n          return J({ choices: [{ message: { role: \"assistant\", content: RECUSA } }], modelo, limite: lim, restantes, fora: true });\n        }\n      } catch (e) { /* se a triagem falhar, segue para a resposta normal */ }\n    }\n\n    try {\n      const r = await env.AI.run(modelo, {\n        messages: msgs,\n        max_tokens: 200,\n        temperature: 0.2,\n      });\n      const txt = lerTexto(r);\n      // se a cota gr\u00e1tis de grava\u00e7\u00f5es do KV (1.000 por dia) acabar, a resposta continua sendo entregue\n      if (env.CONTAGEM) { try { await env.CONTAGEM.put(chave, String(usados + 1), { expirationTtl: 172800 }); } catch (e) {} }\n      return J({ choices: [{ message: { role: \"assistant\", content: String(txt) } }], modelo, limite: lim, restantes: env.CONTAGEM ? Math.max(0, lim - usados - 1) : null });\n    } catch (e) {\n      const m = String((e && e.message) || e);\n      const cota = /neuron|quota|limit|4006|429/i.test(m);\n      return J({ erro: cota ? \"cota\" : \"ia\", detalhe: m.slice(0, 200) }, cota ? 429 : 502);\n    }\n  },\n};\n\nfunction lerTexto(r) {\n  return (r && (r.response || (r.choices && r.choices[0] && r.choices[0].message && r.choices[0].message.content) || (r.result && r.result.response))) || \"\";\n}\n\nasync function hash(s) {\n  const d = await crypto.subtle.digest(\"SHA-256\", new TextEncoder().encode(s));\n  return [...new Uint8Array(d)].slice(0, 12).map(b => b.toString(16).padStart(2, \"0\")).join(\"\");\n}\n";
 { const cid=()=>{ let c=LS.get("aiCid",""); if(!c){ c=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2)); LS.set("aiCid",c); } return c; };
   const today=()=>new Date().toISOString().slice(0,10);
