@@ -680,6 +680,16 @@ body:not([data-tab=plano]) #pgCard{display:none!important}
 html:not(.nomap) #autoBtn{bottom:calc(var(--tabh) + var(--ph) + 12px + 54px + env(safe-area-inset-bottom))!important}
 body.focus #toTop,body.focus #autoBtn,body.focus #focusBtn,body.focus #mapBtn,body.focus #legBtn{bottom:calc(var(--ph) + 12px + env(safe-area-inset-bottom))!important}
 body:not([data-tab=hoje]) #focusBtn,body:not([data-tab=hoje]) #autoBtn{display:none!important}
+.dtabs{display:flex;gap:4px;padding:3px;margin:4px 0 10px;border-radius:12px;background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.dtabs button{flex:1;padding:7px 4px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:700;cursor:pointer}.dtabs button.on{background:var(--card);color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.dlist{display:grid;gap:6px;margin:8px 0}
+.dcat{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.dcat input{width:19px;height:19px;accent-color:var(--accent);flex:none}.dcat.off{opacity:.5}
+.dci{font-size:19px;width:24px;text-align:center}.dcat b{display:block;font-size:14px}.dcat small{display:block;font-size:12px;color:var(--muted);line-height:1.35}
+.dsel{gap:14px;margin:0 0 8px}
+.dtab{width:100%;border-collapse:collapse;margin:8px 0;font-size:12.5px}.dtab th{text-align:center;font-size:11.5px;color:var(--muted);font-weight:700;padding:4px}.dtab th:first-child{text-align:left}
+.dtab td{padding:6px 4px;border-top:1px solid var(--line);text-align:center;vertical-align:top}.dtab td:first-child{text-align:left}.dtab td small{display:block;color:var(--muted);font-size:11px}
+
 .acfl{display:block;margin:6px 0;font-size:12.5px;color:var(--muted)}.acfl input{display:block;width:100%;box-sizing:border-box;margin-top:3px;font:inherit;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .acftut{margin:8px 0;padding-left:20px;font-size:13px;line-height:1.45}.acftut li{margin-bottom:5px}
 .acfdados{margin-top:10px;text-align:center}
@@ -6474,6 +6484,7 @@ doSearch=async function(live){
   try{ if(window.claude&&claude.use) dlns(); }catch(e){}
   async function saveFile(name,blob){ const ns=await dlns(); if(ns){ try{ await ns.save({filename:name,data:blob}); return true; }catch(e){ if(e&&e.code==="declined") return false; toast(e&&e.code==="host_unavailable"?"Este app não salva arquivos; abra num navegador.":"Não foi possível salvar o arquivo."); return false; } }
     const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },4000); return true; }
+  window.b90Save=saveFile; window.b90Enc=enc; window.b90Dec=dec; window.b90IdbKeys=idbKeys;
   const rem=()=>LS.get("remTime","07:00");
   function bkDraw(){ const last=LS.get("bkLast",""); $("bkH").textContent="Backup dos dados";
     $("bkB").innerHTML=`<p class="small">Seu progresso, marcações, anotações, estudos, planos e preferências ficam guardados neste aparelho. Baixe um arquivo de backup de vez em quando: se trocar de celular, limpar o navegador ou reinstalar o app, é só restaurar.</p>
@@ -7063,39 +7074,103 @@ const WORKER_SRC="// ===========================================================
     on("aiTut",()=>{ showTut=!showTut; askCfgDraw(); });
     on("aiDados",()=>{ try{ dadosOpen(); }catch(e){} }); };
 }
-// ---------- "Seus dados": onde fica cada informação, e como baixar ou apagar ----------
+// ---------- "Seus dados": onde fica cada coisa; baixar, importar e apagar por categoria ----------
 { const sh=document.createElement("div"); sh.className="sheet"; sh.id="dadosSheet";
   sh.innerHTML=`<div class="panel"><h3>🔒 Seus dados</h3><div id="dadosB"></div><div class="row"><button class="btn ghost" data-close>Fechar</button></div></div>`;
   document.body.appendChild(sh); sh.addEventListener("click",e=>{ if(e.target===sh||e.target.hasAttribute("data-close")) sh.classList.remove("open"); });
-  const sz=n=>n>1e6?(n/1e6).toLocaleString("pt-BR",{maximumFractionDigits:1})+" MB":Math.max(1,Math.round(n/1024))+" KB";
-  async function draw(){ const B=$("dadosB"); let ls=0,n=0; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k.startsWith("b90_")){ n++; ls+=(localStorage.getItem(k)||"").length*2; } }
-    let est=""; try{ const e=await navigator.storage.estimate(); est=sz(e.usage||0); }catch(e){}
-    const mode=LS.get("askMode","sim"), MEU=LS.get("aiMeu",{}), hist=(LS.get("askHist",[])||[]).length;
-    const fora={sim:"Nada: o Pergunte à Bíblia responde dentro do aparelho.",local:"Nada: a IA roda dentro do aparelho (só o modelo foi baixado da internet).",claude:"As perguntas do Pergunte vão para o Claude, na sua conta.",online:"As perguntas do Pergunte vão para a Pollinations.ai (terceiros).",app:"As perguntas do Pergunte passam pelo servidor do app (Cloudflare), sem serem guardadas.",meu:`As perguntas do Pergunte vão para o seu servidor: ${esc(MEU.url||"(não configurado)")}`}[mode]||"";
-    B.innerHTML=`<p class="small">Este app não tem conta nem servidor guardando seus dados. Veja onde está cada coisa e o que você pode fazer:</p>
-      <div class="dsec"><b>📱 No seu aparelho</b><ul><li>Progresso, marcações, anotações, estudos, planos, preferências e seu nome (${n} itens, ${sz(ls)})</li><li>Conversas do Pergunte à Bíblia: ${hist} mensagens</li><li>Bíblia carregada, traduções importadas, foto de fundo, áudios do podcast e IA baixada (arquivos do app no total: ${est||"—"})</li></ul></div>
-      <div class="dsec"><b>📊 Na sua planilha Google</b><ul><li>Só se você vincular uma planilha sua. Ela fica na sua conta Google; o app só lê e escreve nela quando você usa.</li></ul></div>
-      <div class="dsec"><b>🌐 O que sai do aparelho agora</b><ul><li>${fora}</li><li>Traduções e o dicionário são baixados do site do app, sem enviar nada seu.</li><li>Leitura em voz alta usa as vozes do próprio celular.</li></ul></div>
-      <div class="dsec"><b>Ações</b><div class="dact">
-        <button class="btn ghost sm" id="dBk">💾 Baixar meus dados (backup)</button>
-        <button class="btn ghost sm" id="dAsk">Apagar conversas do Pergunte</button>
-        <button class="btn ghost sm" id="dSrv">Esquecer meu servidor de IA</button>
-        <button class="btn ghost sm" id="dLlm">Apagar a IA baixada</button>
-        <button class="btn ghost sm dang" id="dAll">Apagar TODOS os dados deste aparelho</button></div><div id="dConf"></div></div>`;
+  // categorias: chaves do armazenamento do aparelho (localStorage b90_*) e arquivos (IndexedDB)
+  const CATS=[
+    {k:"prefs",i:"🎨",n:"Tema, aparência e preferências",d:"cores, fundo, tamanho da letra, botões, voz, roda, bilíngue, busca, seu nome",
+      ls:/^(prefs|prefsT|look|bg[A-Z].*|bil|bilView|chFancy|minimal|fs|appFS|dialBig|dialDef2|dockCol|focBtn|mapBtn|imgBtns|studyBtns|trBtn|tabhide|tsh|hb[A-Z].*|voice|cvoice|rate|pitch|atlasOn|cpadOn|cpadAdj|ctxOpen|userName|remTime|srApprox|srTr|srTab|srLeg|trCur|podOn)$/,sheet:false},
+    {k:"plano",i:"📅",n:"Progresso e planos de leitura",d:"data de início, dias lidos, capítulos lidos, “o que já li”, planos montados",
+      ls:/^(start|done|doneAt|readDates|already|chRead|ritmo|planId|planName|myPlans|pbDraft|customPlan|lastPos|pending)$/,sheet:true,sh:"abas Plano e Configuração"},
+    {k:"marc",i:"🖍",n:"Marcações, legendas e anotações",d:"cores nas palavras, legendas, notas nos versículos",
+      ls:/^(wmarks|wmDel|wmCor|legend|legend2|notes)$/,sheet:true,sh:"abas Marcações e Anotações"},
+    {k:"estudos",i:"📘",n:"Estudos",d:"estudo de cada capítulo e anotações avulsas",ls:/^(study|studies2|studies2Del|termAI)$/,sheet:true,sh:"abas Estudos e Meus estudos"},
+    {k:"ask",i:"💬",n:"Pergunte à Bíblia",d:"conversas, modo de IA escolhido, endereço do seu servidor",ls:/^(askHist|askMode|aiMeu|aiCid|aiDay|llmModel)$/,sheet:false},
+    {k:"biblias",i:"📚",n:"Minhas Bíblias e traduções",d:"a Bíblia carregada e as traduções que você importou",ls:/^(bible[A-Z].*|trUser|parseVer)$/,idb:k=>k==="bible"||k.startsWith("tr_"),big:true,sheet:"parcial",sh:"aba Bíblia (só na versão dentro do Claude)"},
+    {k:"arquivos",i:"🗺",n:"Atlas e comentários carregados",d:"PDFs e arquivos de apoio que você abriu no app",idb:k=>k==="atlas"||k==="comm"||k==="cpad",big:true,sheet:false},
+    {k:"midia",i:"🖼",n:"Foto de fundo e fontes",d:"imagem de fundo e fontes que você escolheu",idb:k=>k==="bgPhoto"||k==="font",sheet:false},
+    {k:"outros",i:"⚙️",n:"Ajustes internos do app",d:"tours vistos, dicas, histórico de buscas e contadores",ls:null,sheet:false}
+  ];
+  const catOfLs=k=>{ for(const c of CATS) if(c.ls&&c.ls.test(k)) return c.k; return "outros"; };
+  const catOfIdb=k=>{ if(typeof k!=="string"||k.includes("|")) return null; for(const c of CATS) if(c.idb&&c.idb(k)) return c.k; return null; };
+  const SKIP_LS=/^(podIdx)$/;
+  const lsKeys=()=>{ const o=[]; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k.startsWith("b90_")) o.push(k.slice(4)); } return o; };
+  const sz=n=>n>=1e6?(n/1e6).toLocaleString("pt-BR",{maximumFractionDigits:1})+" MB":n>=1024?Math.round(n/1024)+" KB":n+" B";
+  async function inventory(){ const inv={}; CATS.forEach(c=>inv[c.k]={ls:[],idb:[],bytes:0});
+    lsKeys().forEach(k=>{ if(SKIP_LS.test(k)) return; const c=catOfLs(k); inv[c].ls.push(k); inv[c].bytes+=(localStorage.getItem("b90_"+k)||"").length*2; });
+    try{ for(const k of await b90IdbKeys()){ const c=catOfIdb(k); if(!c) continue; inv[c].idb.push(k); try{ const v=await idbGet(k); inv[c].bytes+=v instanceof Blob?v.size:v&&v.byteLength?v.byteLength:JSON.stringify(v||"").length; }catch(e){} } }catch(e){}
+    return inv; }
+  const linked=()=>{ try{ return (typeof SHEET_ID!=="undefined"&&SHEET_ID&&SHEET_ID!=="b90")||!!LS.get("shUrl",""); }catch(e){ return false; } };
+  let TAB="ver", IMP=null;
+  const cbList=(inv,id,pre,onlyNonEmpty)=>CATS.filter(c=>!onlyNonEmpty||inv[c.k].ls.length||inv[c.k].idb.length).map(c=>{ const x=inv[c.k], empty=!x.ls.length&&!x.idb.length;
+    return `<label class="dcat${empty?" off":""}"><input type="checkbox" data-c="${c.k}" ${empty?"disabled":pre(c)?"checked":""}><span class="dci">${c.i}</span><span><b>${c.n}</b><small>${c.d}${empty?" · vazio":" · "+sz(x.bytes)}</small></span></label>`; }).join("");
+  const picked=box=>[...box.querySelectorAll("input[data-c]:checked")].map(i=>i.dataset.c);
+  async function draw(){ const B=$("dadosB"), inv=await inventory(), L=linked();
+    const mode=LS.get("askMode","sim"), MEU=LS.get("aiMeu",{});
+    const fora={sim:"Nada: o Pergunte à Bíblia responde dentro do aparelho.",local:"Nada: a IA roda dentro do aparelho (só o modelo foi baixado).",claude:"Perguntas do Pergunte vão para o Claude, na sua conta.",online:"Perguntas do Pergunte vão para a Pollinations.ai (terceiros).",app:"Perguntas do Pergunte passam pelo servidor do app (Cloudflare), sem serem guardadas.",meu:`Perguntas do Pergunte vão para o seu servidor: ${esc(MEU.url||"(não configurado)")}`}[mode]||"";
+    const tabs=`<div class="dtabs">${[["ver","Onde estão"],["baixar","Baixar"],["importar","Importar"],["apagar","Apagar"]].map(([k,t])=>`<button type="button" data-t="${k}" class="${TAB===k?"on":""}">${t}</button>`).join("")}</div>`;
+    let body="";
+    if(TAB==="ver"){ body=`<p class="small">O app não tem conta nem servidor guardando seus dados. Tudo fica no seu aparelho e, se você quiser, numa planilha sua.</p>
+      <div class="dsec"><b>📱 No seu aparelho</b><ul>${CATS.map(c=>{ const x=inv[c.k]; return x.ls.length||x.idb.length?`<li>${c.i} ${c.n} <small>(${sz(x.bytes)})</small></li>`:""; }).join("")}</ul></div>
+      <div class="dsec"><b>📊 Na sua planilha Google</b> <small>${L?"· vinculada":"· não vinculada"}</small>
+        <table class="dtab"><tr><th></th><th>Aparelho</th><th>Planilha</th></tr>${CATS.filter(c=>c.k!=="outros").map(c=>`<tr><td>${c.i} ${c.n}${c.sh?`<small>${c.sh}</small>`:""}</td><td>✓</td><td>${c.sheet===true?(L?"✓":"✓ se vincular"):c.sheet==="parcial"?"em parte":"—"}</td></tr>`).join("")}</table>
+        <p class="small">A planilha é sua, fica na sua conta Google, e o app só lê e escreve nela quando você usa. ${L?"":"Para vincular: menu ☰ → Planilha."}</p></div>
+      <div class="dsec"><b>🌐 O que sai do aparelho agora</b><ul><li>${fora}</li><li>Traduções e o dicionário são baixados do site do app, sem enviar nada seu.</li><li>A leitura em voz alta usa as vozes do próprio celular.</li></ul></div>`; }
+    else if(TAB==="baixar"){ body=`<p class="small">Escolha o que quer baixar. O arquivo fica com você e pode ser importado depois, aqui ou em outro aparelho.</p>
+      <div class="dlist" id="dExp">${cbList(inv,"dExp",c=>!c.big,true)}</div>
+      <div class="row dsel"><button class="lnk" id="dAllOn">Marcar tudo</button><button class="lnk" id="dAllOff">Desmarcar tudo</button></div>
+      <div class="row"><button class="btn" id="dExpGo">⬇ Baixar selecionados</button></div><p class="small" id="dExpR"></p>`; }
+    else if(TAB==="importar"){ body=`<p class="small">Escolha um arquivo baixado deste app (backup completo ou só algumas partes). Depois você escolhe o que importar.</p>
+      <div class="row"><label class="btn ghost" for="dImpF">📂 Escolher arquivo</label><input type="file" id="dImpF" accept=".json,application/json" hidden></div><div id="dImpB"></div>`; }
+    else { body=`<p class="small">Escolha o que quer apagar <b>deste aparelho</b>. ${L?"Sua planilha está vinculada: progresso, marcações, anotações e estudos que estão nela podem voltar na próxima sincronização. Para apagar de vez, apague também na planilha.":""}</p>
+      <div class="dlist" id="dDel">${cbList(inv,"dDel",()=>false,true)}</div>
+      <div class="row dsel"><button class="lnk" id="dAllOn">Marcar tudo</button><button class="lnk" id="dAllOff">Desmarcar tudo</button></div>
+      <div class="row"><button class="btn ghost dang" id="dDelGo">Apagar selecionados…</button></div><div id="dConf"></div>
+      <div class="dsec"><b>Outras ações</b><div class="dact"><button class="btn ghost sm" id="dLlm">Apagar a IA baixada (modelo)</button></div></div>`; }
+    B.innerHTML=tabs+body;
+    B.querySelectorAll(".dtabs button").forEach(b=>b.onclick=()=>{ TAB=b.dataset.t; IMP=null; draw(); });
     const on=(id,f)=>{ const b=$(id); if(b) b.onclick=f; };
-    on("dBk",()=>{ sh.classList.remove("open"); setTimeout(()=>bkOpen(),200); });
-    on("dAsk",()=>{ LS.set("askHist",[]); toast("Conversas apagadas"); draw(); });
-    on("dSrv",()=>{ LS.set("aiMeu",{url:"",key:"",model:""}); if(["meu"].includes(LS.get("askMode","sim"))) LS.set("askMode","sim"); toast("Servidor esquecido"); draw(); try{ askModeLbl(); }catch(e){} });
-    on("dLlm",async()=>{ try{ await llmOff(true); }catch(e){} if(LS.get("askMode","sim")==="local") LS.set("askMode","sim"); draw(); });
-    on("dAll",()=>{ $("dConf").innerHTML=`<div class="bkconf"><p class="small"><b>Tem certeza?</b> Isso apaga progresso, marcações, anotações, estudos, planos, preferências, a Bíblia carregada e tudo o mais deste aparelho. Não dá para desfazer. Se quiser guardar, baixe o backup antes.</p><div class="row"><button class="btn sm dang" id="dAll2">Sim, apagar tudo</button><button class="btn ghost sm" id="dNo">Cancelar</button></div></div>`;
-      on("dNo",()=>{ $("dConf").innerHTML=""; });
-      on("dAll2",async()=>{ const ks=[]; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k.startsWith("b90_")) ks.push(k); } ks.forEach(k=>localStorage.removeItem(k));
-        try{ const db=await idb(); await new Promise(r=>{ const t=db.transaction("kv","readwrite"); t.objectStore("kv").clear(); t.oncomplete=r; t.onerror=r; }); }catch(e){}
-        try{ await llmOff(true); }catch(e){} toast("Todos os dados deste aparelho foram apagados"); setTimeout(()=>location.reload(),900); }); }); }
-  window.dadosOpen=()=>{ draw(); openSheet("dadosSheet"); };
-  const ref=document.querySelector('.ditem[data-act="backup"]'); if(ref) ref.insertAdjacentHTML("afterend",`<button class="ditem" data-act="dados"><i>🔒</i><span><b>Seus dados</b><em>Onde fica cada coisa; baixar ou apagar</em></span></button>`);
-  const pf=document.querySelector("#prefsSheet .panel h3"); if(pf) pf.insertAdjacentHTML("afterend",`<p class="small"><button class="lnk" data-act="dados">🔒 Seus dados: onde ficam e como apagar</button></p>`);
-  document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="dados"]'); if(!b) return; e.stopPropagation(); e.preventDefault(); try{ closeDrawer(); }catch(_){} try{ $("prefsSheet").classList.remove("open"); }catch(_){} setTimeout(dadosOpen,150); },true);
+    const listBox=()=>$("dExp")||$("dDel");
+    on("dAllOn",()=>listBox().querySelectorAll("input:not(:disabled)").forEach(i=>i.checked=true));
+    on("dAllOff",()=>listBox().querySelectorAll("input").forEach(i=>i.checked=false));
+    on("dExpGo",async()=>{ const cs=picked($("dExp")), R=$("dExpR"); if(!cs.length){ R.textContent="Marque pelo menos uma parte."; return; } R.textContent="Preparando…";
+      const out={app:"biblia90",v:2,date:new Date().toISOString(),cats:cs,ls:{},idb:{}};
+      cs.forEach(c=>inv[c].ls.forEach(k=>{ out.ls["b90_"+k]=localStorage.getItem("b90_"+k); }));
+      for(const c of cs) for(const k of inv[c].idb){ try{ const v=await idbGet(k); if(v!=null) out.idb[k]=await b90Enc(v); }catch(e){} }
+      const all=cs.length===CATS.filter(c=>inv[c.k].ls.length||inv[c.k].idb.length).length;
+      const name=`biblia90-${all?"tudo":cs.join("-")}-${todayISO()}.json`;
+      const ok=await b90Save(name,new Blob([JSON.stringify(out)],{type:"application/json"})); if(ok&&all) LS.set("bkLast",new Date().toISOString());
+      R.textContent=ok?`✓ Arquivo pronto: ${name}`:"Download não concluído."; });
+    on("dImpF",null); const f=$("dImpF"); if(f) f.onchange=async e=>{ const file=e.target.files[0]; if(!file) return; let d=null; try{ d=JSON.parse(await file.text()); }catch(x){}
+      const IB=$("dImpB"); if(!d||d.app!=="biblia90"||!d.ls){ IB.innerHTML='<p class="small late">Esse arquivo não é deste app.</p>'; return; }
+      const fin={}; CATS.forEach(c=>fin[c.k]={ls:[],idb:[],bytes:0});
+      Object.keys(d.ls).forEach(k=>{ const kk=k.replace(/^b90_/,""); if(SKIP_LS.test(kk)) return; const c=catOfLs(kk); fin[c].ls.push(k); fin[c].bytes+=(d.ls[k]||"").length*2; });
+      Object.keys(d.idb||{}).forEach(k=>{ const c=catOfIdb(k); if(!c) return; fin[c].idb.push(k); fin[c].bytes+=JSON.stringify(d.idb[k]).length*.75; });
+      IMP={d,fin};
+      IB.innerHTML=`<p class="small">Arquivo de <b>${new Date(d.date).toLocaleString("pt-BR")}</b>. Marque o que quer trazer. O que você marcar <b>substitui</b> a mesma parte deste aparelho; o resto fica como está.</p>
+        <div class="dlist" id="dImp">${cbList(fin,"dImp",()=>true,true)}</div>
+        <div class="row dsel"><button class="lnk" id="dImpAll">Marcar tudo</button><button class="lnk" id="dImpNone">Desmarcar tudo</button></div>
+        <div class="row"><button class="btn" id="dImpGo">Importar selecionados</button><button class="btn ghost" id="dImpTudo">Importar tudo</button></div>`;
+      on("dImpAll",()=>$("dImp").querySelectorAll("input:not(:disabled)").forEach(i=>i.checked=true));
+      on("dImpNone",()=>$("dImp").querySelectorAll("input").forEach(i=>i.checked=false));
+      const run=async cs=>{ if(!cs.length){ toast("Marque pelo menos uma parte"); return; }
+        for(const c of cs){ inv[c].ls.forEach(k=>localStorage.removeItem("b90_"+k)); fin[c].ls.forEach(k=>{ try{ localStorage.setItem(k.startsWith("b90_")?k:"b90_"+k,d.ls[k]); }catch(e){} });
+          for(const k of fin[c].idb){ try{ await idbSet(k,b90Dec(d.idb[k])); }catch(e){} } }
+        toast("Importado ✓ Reabrindo o app…"); setTimeout(()=>location.reload(),900); };
+      on("dImpGo",()=>run(picked($("dImp"))));
+      on("dImpTudo",()=>run(CATS.map(c=>c.k).filter(k=>fin[k].ls.length||fin[k].idb.length))); };
+    on("dDelGo",()=>{ const cs=picked($("dDel")); const C=$("dConf"); if(!cs.length){ C.innerHTML='<p class="small">Marque o que quer apagar.</p>'; return; }
+      C.innerHTML=`<div class="bkconf"><p class="small"><b>Apagar deste aparelho:</b></p><ul class="small">${cs.map(k=>{ const c=CATS.find(x=>x.k===k); return `<li>${c.i} ${c.n}</li>`; }).join("")}</ul><p class="small">Não dá para desfazer. Se quiser guardar, baixe antes na aba Baixar.</p><div class="row"><button class="btn sm dang" id="dDel2">Sim, apagar</button><button class="btn ghost sm" id="dNo">Cancelar</button></div></div>`;
+      on("dNo",()=>{ C.innerHTML=""; });
+      on("dDel2",async()=>{ for(const c of cs){ inv[c].ls.forEach(k=>localStorage.removeItem("b90_"+k)); for(const k of inv[c].idb){ try{ const db=await idb(); await new Promise(r=>{ const t=db.transaction("kv","readwrite"); t.objectStore("kv").delete(k); t.oncomplete=r; t.onerror=r; }); }catch(e){} } }
+        toast("Apagado ✓ Reabrindo o app…"); setTimeout(()=>location.reload(),900); }); });
+    on("dLlm",async()=>{ try{ await llmOff(true); }catch(e){} if(LS.get("askMode","sim")==="local") LS.set("askMode","sim"); toast("Modelo de IA apagado"); }); }
+  window.dadosOpen=(tab)=>{ TAB=tab||"ver"; draw(); openSheet("dadosSheet"); };
+  const ref=document.querySelector('.ditem[data-act="backup"]'); if(ref) ref.insertAdjacentHTML("afterend",`<button class="ditem" data-act="dados"><i>🔒</i><span><b>Seus dados</b><em>Onde ficam; baixar, importar ou apagar</em></span></button>`);
+  const pf=document.querySelector("#prefsSheet .panel h3"); if(pf) pf.insertAdjacentHTML("afterend",`<p class="small"><button class="lnk" data-act="dados">🔒 Seus dados: baixar, importar ou apagar</button></p>`);
+  document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="dados"]'); if(!b) return; e.stopPropagation(); e.preventDefault(); try{ closeDrawer(); }catch(_){} try{ $("prefsSheet").classList.remove("open"); }catch(_){} setTimeout(()=>dadosOpen(),150); },true);
 }
 </script>
 </body>
