@@ -743,6 +743,7 @@ body:not([data-tab=hoje]) #focusBtn,body:not([data-tab=hoje]) #autoBtn{display:n
 .askc{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}.askc button{padding:5px 11px;border-radius:14px;border:1px solid var(--accent);background:transparent;color:var(--accent);font:inherit;font-size:12.5px;cursor:pointer;text-align:left}
 .askclr{display:flex;justify-content:center;margin:6px 0 2px}.askclr button{background:none;border:1px solid var(--line);color:var(--mut,inherit);border-radius:999px;padding:6px 14px;font:inherit;font-size:.85em;opacity:.85}
 .asksrc{margin-top:8px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--accent) 7%,transparent);font-size:.85em;display:flex;flex-direction:column;gap:4px}.asksrc a{color:var(--accent);text-decoration:underline}
+.askctx{margin:6px 0 4px;padding:8px 10px;border-left:3px solid var(--accent);border-radius:8px;background:color-mix(in srgb,var(--accent) 6%,transparent);font-family:system-ui,sans-serif;font-size:.86em}.askctx p{margin:4px 0}.askctx .askctxn{opacity:.7}.askva button.on{background:color-mix(in srgb,var(--accent) 15%,transparent)}
 .askhow{opacity:.8;border-left:2px solid var(--line);padding-left:8px;margin-top:6px}
 .aski{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg)}
 .aski input{flex:1;min-width:0;font:inherit;font-size:15px;padding:10px 14px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
@@ -7032,6 +7033,125 @@ ASK_F.push(
   r:["1Cor 15,42-44","Gn 3,19","Jo 11,25"],s:[["cic","§2300–2301"]]}
 );
 
+// ---------- contexto histórico dos livros e de capítulos muito lidos (texto escrito para o app) ----------
+// a: autoria (tradição e, quando diferente, o que dizem muitos estudiosos) · d: época · p: situação histórica e para quem foi escrito
+const BOOK_CTX={
+ "Gn":{a:"Tradição: Moisés. Muitos estudiosos veem várias tradições reunidas e editadas por volta do exílio",d:"histórias das origens e dos patriarcas (c. 2000–1700 a.C.); redação final c. séc. VI a.C.",p:"Conta a criação, a queda e a aliança de Deus com Abraão. Para Israel no exílio, lembrava que o Deus de Israel é o Criador de tudo, diferente dos deuses da Babilônia."},
+ "Ex":{a:"Tradição: Moisés",d:"fatos c. séc. XIII a.C.",p:"Israel é escravo no Egito dos faraós. Deus o liberta, faz aliança no Sinai e dá a Lei; é a grande história de libertação lembrada na Páscoa judaica."},
+ "Lv":{a:"Tradição: Moisés; tradição sacerdotal",d:"leis ligadas ao Sinai; redação final pós-exílio",p:"Manual dos sacerdotes levitas: sacrifícios, pureza, festas e santidade, para um povo que deveria ser santo porque Deus é santo."},
+ "Nm":{a:"Tradição: Moisés",d:"os 40 anos no deserto, c. séc. XIII a.C.",p:"Recenseamentos e a caminhada do Sinai até as planícies de Moab, com murmurações, revoltas e a fidelidade de Deus."},
+ "Dt":{a:"Tradição: Moisés; muitos estudiosos ligam a redação à reforma do rei Josias (622 a.C.)",d:"discursos às portas de Canaã",p:"Moisés relembra a Lei antes de morrer, pedindo amor e fidelidade exclusiva a Deus na terra prometida."},
+ "Js":{a:"Tradição: Josué",d:"c. séc. XIII–XII a.C.",p:"A entrada em Canaã sob Josué e a divisão da terra entre as tribos."},
+ "Jz":{a:"Tradição: Samuel",d:"c. 1200–1050 a.C.",p:"Antes dos reis, as tribos vivem um ciclo de infidelidade, opressão, clamor e libertação por líderes chamados juízes, como Débora, Gedeão e Sansão."},
+ "Rt":{a:"Anônimo",d:"ambientado no tempo dos juízes",p:"História de Rute, uma estrangeira moabita fiel, que se torna bisavó do rei Davi."},
+ "1Sm":{a:"Anônimo; tradição liga a Samuel, Natã e Gade",d:"c. 1100–1010 a.C.",p:"Passagem dos juízes à monarquia: Samuel, o rei Saul e a ascensão de Davi."},
+ "2Sm":{a:"Anônimo",d:"reinado de Davi, c. 1010–970 a.C.",p:"Davi reina em Jerusalém, recebe a promessa de uma dinastia eterna, peca com Betsabeia e enfrenta crises na família."},
+ "1Rs":{a:"Anônimo; escrito à luz do Deuteronômio",d:"c. 970–850 a.C.; redação no exílio",p:"Salomão constrói o Templo; depois o reino se divide em Israel (norte) e Judá (sul). Elias enfrenta a idolatria de Acab e Jezabel."},
+ "2Rs":{a:"Anônimo",d:"c. 850–560 a.C.",p:"Eliseu, a queda do norte para a Assíria (722 a.C.) e de Jerusalém para a Babilônia (587 a.C.), explicadas como fruto da infidelidade."},
+ "1Cr":{a:"Tradição: Esdras; o “Cronista”",d:"escrito c. séc. IV a.C.",p:"Releitura da história desde Adão até Davi, para o povo que voltou do exílio, destacando o Templo e o culto."},
+ "2Cr":{a:"O Cronista",d:"escrito c. séc. IV a.C.",p:"De Salomão ao exílio, com ênfase nos reis fiéis de Judá e terminando com o decreto de Ciro que permite a volta."},
+ "Esd":{a:"Tradição: Esdras",d:"c. 538–450 a.C.",p:"Volta do exílio na Babilônia sob o Império Persa, reconstrução do Templo e reforma da vida do povo segundo a Lei."},
+ "Ne":{a:"Neemias (memórias)",d:"c. 445–430 a.C.",p:"Neemias, copeiro do rei persa, reconstrói os muros de Jerusalém e reorganiza a comunidade."},
+ "Tb":{a:"Anônimo",d:"ambientado no exílio assírio; escrito c. séc. III–II a.C.",p:"Narrativa edificante de uma família judia fiel na diáspora, com o anjo Rafael; valoriza a esmola, a oração e o casamento. Faz parte da Bíblia católica."},
+ "Jt":{a:"Anônimo",d:"escrito c. séc. II a.C.",p:"Judite, viúva corajosa, salva seu povo de um exército inimigo; história que animava a fé em tempos de opressão. Faz parte da Bíblia católica."},
+ "Est":{a:"Anônimo",d:"ambientado no Império Persa, séc. V a.C.",p:"Ester, judia que se torna rainha, impede o extermínio do seu povo; origem da festa de Purim. A Bíblia católica tem trechos a mais, vindos do grego."},
+ "1Mc":{a:"Anônimo, judeu da Judeia",d:"fatos de 175–134 a.C.",p:"Revolta dos Macabeus contra o rei grego Antíoco IV, que profanou o Templo; origem da festa de Hanucá. Faz parte da Bíblia católica."},
+ "2Mc":{a:"Resumo de uma obra de Jasão de Cirene",d:"fatos c. 180–161 a.C.",p:"Narra a perseguição e o martírio de judeus fiéis, com fé na ressurreição e na oração pelos mortos. Faz parte da Bíblia católica."},
+ "Jó":{a:"Anônimo",d:"ambientado nos patriarcas; escrito c. séc. VI–IV a.C.",p:"Poema sobre o sofrimento do justo, que questiona a ideia de que toda dor é castigo."},
+ "Sl":{a:"Vários: Davi, Asaf, filhos de Coré, Salomão, Moisés e outros",d:"do séc. X a.C. ao pós-exílio",p:"O livro de orações e cânticos de Israel, usado no Templo e nas sinagogas: louvor, súplica, lamento e gratidão. A numeração muda entre Bíblias (a hebraica e a grega)."},
+ "Pr":{a:"Tradição: Salomão, com outros sábios",d:"c. séc. X–V a.C.",p:"Coletânea de ditados de sabedoria para a vida prática, cujo princípio é o temor do Senhor."},
+ "Ecl":{a:"“Coélet”, tradicionalmente Salomão",d:"escrito c. séc. III a.C.",p:"Reflexão realista sobre o sentido da vida “debaixo do sol”: tudo passa, e a alegria simples vem de Deus."},
+ "Ct":{a:"Tradição: Salomão",d:"poemas antigos, reunidos depois",p:"Poemas de amor entre noivos, lidos também como imagem do amor entre Deus e seu povo, ou Cristo e a Igreja."},
+ "Sb":{a:"Judeu de Alexandria, falando como Salomão",d:"c. séc. I a.C.",p:"Escrito em grego para judeus no Egito helenista, fala da imortalidade e da sabedoria de Deus. Faz parte da Bíblia católica."},
+ "Eclo":{a:"Jesus Ben Sirac (Sirácida)",d:"c. 180 a.C.; traduzido por seu neto c. 132 a.C.",p:"Sábio de Jerusalém defende a fé e a Lei judaicas diante da cultura grega. Faz parte da Bíblia católica."},
+ "Is":{a:"O profeta Isaías (c. 740–700 a.C.); muitos estudiosos veem continuadores no exílio (cap. 40–66)",d:"séc. VIII a.C. e exílio",p:"Fala a Judá ameaçado pela Assíria e depois consola os exilados na Babilônia; traz as profecias do Emanuel e do Servo sofredor."},
+ "Jr":{a:"Profeta Jeremias, com seu secretário Baruc",d:"c. 627–580 a.C.",p:"Profetiza nos últimos anos de Judá, anuncia a queda de Jerusalém e promete uma nova aliança escrita no coração."},
+ "Lm":{a:"Tradição: Jeremias",d:"logo após 587 a.C.",p:"Cinco lamentos poéticos pela destruição de Jerusalém e do Templo pelos babilônios."},
+ "Br":{a:"Atribuído a Baruc, secretário de Jeremias",d:"ambientado no exílio",p:"Confissão de pecados, sabedoria e esperança para os exilados; inclui a Carta de Jeremias. Faz parte da Bíblia católica."},
+ "Ez":{a:"Profeta Ezequiel, sacerdote exilado",d:"c. 593–571 a.C.",p:"Profetiza entre os deportados na Babilônia: visões da glória de Deus, dos ossos secos e de um novo Templo."},
+ "Dn":{a:"Tradição: Daniel; muitos estudiosos datam a redação na perseguição de Antíoco IV (c. 165 a.C.)",d:"ambientado na Babilônia e Pérsia",p:"Histórias de fidelidade na corte estrangeira e visões apocalípticas que mostram Deus acima dos impérios."},
+ "Os":{a:"Profeta Oseias",d:"c. 750–725 a.C., reino do norte",p:"O casamento doloroso do profeta ilustra o amor fiel de Deus por Israel infiel."},
+ "Jl":{a:"Profeta Joel",d:"data incerta",p:"Uma praga de gafanhotos vira chamado à conversão e promessa do Espírito derramado sobre todos, citada por Pedro em Pentecostes."},
+ "Am":{a:"Profeta Amós, pastor de Técua",d:"c. 760 a.C.",p:"Denuncia a injustiça social e o culto vazio no próspero reino do norte."},
+ "Ab":{a:"Profeta Abdias",d:"após 587 a.C.",p:"Oráculo contra Edom, que se aproveitou da queda de Jerusalém."},
+ "Jn":{a:"Anônimo",d:"ambientado no séc. VIII a.C.",p:"O profeta foge, é engolido por um grande peixe e prega em Nínive, capital da Assíria inimiga: Deus tem misericórdia também dos estrangeiros."},
+ "Mq":{a:"Profeta Miqueias",d:"c. 735–700 a.C.",p:"Defende os pobres do campo e anuncia o rei que nasceria em Belém."},
+ "Na":{a:"Profeta Naum",d:"pouco antes de 612 a.C.",p:"Anuncia a queda de Nínive, capital da Assíria opressora."},
+ "Hab":{a:"Profeta Habacuc",d:"c. 605 a.C.",p:"Diálogo com Deus sobre a injustiça e a ameaça babilônica: “o justo viverá pela fé”."},
+ "Sf":{a:"Profeta Sofonias",d:"c. 630 a.C., reinado de Josias",p:"Anuncia o “Dia do Senhor” e um resto humilde e fiel."},
+ "Ag":{a:"Profeta Ageu",d:"520 a.C.",p:"Anima os que voltaram do exílio a reconstruir o Templo."},
+ "Zc":{a:"Profeta Zacarias",d:"a partir de 520 a.C.",p:"Visões de esperança para Jerusalém reconstruída e o rei humilde montado num jumento."},
+ "Ml":{a:"“Malaquias” (= meu mensageiro)",d:"c. 460 a.C.",p:"Corrige o culto descuidado e a infidelidade após o exílio; anuncia o mensageiro que prepararia o caminho."},
+ "Mt":{a:"Tradição: o apóstolo Mateus",d:"c. 70–85 d.C. (alguns defendem antes de 70)",p:"Escrito para cristãos de origem judaica: mostra Jesus como o Messias que cumpre as Escrituras e o novo Moisés que ensina no monte."},
+ "Mc":{a:"Tradição: Marcos, discípulo de Pedro",d:"c. 65–70 d.C.",p:"Provavelmente o evangelho mais antigo, ligado à comunidade de Roma em tempo de perseguição; rápido e direto, centrado na cruz."},
+ "Lc":{a:"Tradição: Lucas, médico e companheiro de Paulo",d:"c. 80–90 d.C. (alguns defendem antes)",p:"Dirigido a Teófilo e a cristãos de cultura grega: destaca a misericórdia, os pobres, as mulheres e a oração."},
+ "Jo":{a:"Tradição: o apóstolo João, “o discípulo amado”",d:"c. 90–100 d.C.",p:"Evangelho mais reflexivo, escrito para que o leitor creia que Jesus é o Filho de Deus; traz os grandes “Eu sou” e longos diálogos."},
+ "At":{a:"Lucas, continuação do seu evangelho",d:"fatos de c. 30–62 d.C.",p:"Do Pentecostes à chegada de Paulo em Roma: o Evangelho sai de Jerusalém e chega aos povos não judeus."},
+ "Rm":{a:"Paulo",d:"c. 57 d.C., escrita em Corinto",p:"Carta a uma comunidade que Paulo ainda não conhecia, com judeus e não judeus; expõe a salvação pela graça mediante a fé."},
+ "1Cor":{a:"Paulo",d:"c. 54–55 d.C., escrita em Éfeso",p:"Corinto era um grande porto grego; a igreja enfrentava divisões, imoralidade e dúvidas sobre a Ceia, os dons e a ressurreição."},
+ "2Cor":{a:"Paulo",d:"c. 55–56 d.C.",p:"Paulo defende seu ministério, fala da força de Deus na fraqueza e organiza uma coleta para os pobres de Jerusalém."},
+ "Gl":{a:"Paulo",d:"c. 49–55 d.C.",p:"Igrejas da Galácia eram pressionadas a adotar a circuncisão; Paulo defende a liberdade em Cristo."},
+ "Ef":{a:"Tradição: Paulo, da prisão; alguns estudiosos pensam num discípulo",d:"c. 60–62 d.C.",p:"Carta circular sobre a Igreja como corpo de Cristo, unindo judeus e não judeus."},
+ "Fl":{a:"Paulo, na prisão",d:"c. 60–62 d.C.",p:"Carta de amizade e alegria à primeira igreja fundada por Paulo na Europa, mesmo estando preso."},
+ "Cl":{a:"Paulo (alguns estudiosos pensam num discípulo)",d:"c. 60–62 d.C.",p:"Combate ensinamentos que diminuíam Cristo e afirma que Ele está acima de toda a criação."},
+ "1Ts":{a:"Paulo",d:"c. 50–51 d.C.",p:"Provavelmente o escrito mais antigo do Novo Testamento; consola uma igreja nova sobre os que já morreram e a volta de Cristo."},
+ "2Ts":{a:"Paulo",d:"c. 51 d.C.",p:"Corrige quem achava que o Dia do Senhor já tinha chegado e por isso parava de trabalhar."},
+ "1Tm":{a:"Tradição: Paulo; muitos estudiosos datam mais tarde",d:"c. 62–64 d.C. (ou depois)",p:"Orientações a Timóteo, líder em Éfeso, sobre a organização da igreja e o cuidado com falsos ensinos."},
+ "2Tm":{a:"Tradição: Paulo, preso em Roma",d:"c. 64–67 d.C.",p:"Considerada a despedida de Paulo antes do martírio: “combati o bom combate”."},
+ "Tt":{a:"Tradição: Paulo",d:"c. 63–65 d.C.",p:"Instruções a Tito para organizar as igrejas na ilha de Creta."},
+ "Fm":{a:"Paulo, na prisão",d:"c. 60–62 d.C.",p:"Bilhete pedindo que Filêmon receba como irmão Onésimo, escravo que fugira e se tornara cristão."},
+ "Hb":{a:"Anônimo (a tradição antiga atribuía a Paulo)",d:"c. 60–90 d.C.",p:"Exortação a cristãos de origem judaica tentados a desanimar: Cristo é o sumo sacerdote e o sacrifício definitivo."},
+ "Tg":{a:"Tradição: Tiago, “irmão do Senhor”, líder em Jerusalém",d:"c. 45–62 d.C.",p:"Carta prática às comunidades judaico-cristãs dispersas: a fé verdadeira se mostra nas obras e no cuidado com os pobres."},
+ "1Pd":{a:"Apóstolo Pedro, com Silvano",d:"c. 62–64 d.C., de Roma",p:"Encoraja cristãos que sofriam hostilidade na Ásia Menor a viver com esperança e boa conduta."},
+ "2Pd":{a:"Tradição: Pedro; muitos estudiosos datam mais tarde",d:"c. 65 d.C. (ou depois)",p:"Alerta contra falsos mestres e responde a quem zombava da demora da volta de Cristo."},
+ "1Jo":{a:"Tradição: o apóstolo João",d:"c. 90–100 d.C.",p:"Escrita após uma divisão na comunidade: Deus é amor, e quem ama conhece a Deus."},
+ "2Jo":{a:"“O Ancião”, tradicionalmente João",d:"c. 90–100 d.C.",p:"Bilhete a uma comunidade sobre o amor e a verdade."},
+ "3Jo":{a:"“O Ancião”, tradicionalmente João",d:"c. 90–100 d.C.",p:"Bilhete a Gaio elogiando a hospitalidade aos missionários."},
+ "Jd":{a:"Judas, irmão de Tiago",d:"c. 65–80 d.C.",p:"Alerta curto contra falsos mestres que deturpavam a graça."},
+ "Ap":{a:"João, exilado na ilha de Patmos",d:"c. 95 d.C., imperador Domiciano",p:"Escrito a sete igrejas da Ásia Menor pressionadas pelo culto ao imperador romano; com imagens simbólicas, mostra que Cristo vence e que Deus fará novas todas as coisas."}
+};
+// capítulos muito lidos (numeração da Ave Maria nos Salmos)
+const CH_CTX={
+ "Gn 1":"Poema da criação em sete dias, que apresenta o Deus único criando tudo com a palavra, em contraste com os mitos de deuses em guerra dos povos vizinhos.",
+ "Gn 3":"A queda: o relato da desobediência no jardim explica a origem do mal e da separação entre o ser humano e Deus, mas já traz uma promessa de vitória (v. 15).",
+ "Gn 12":"O chamado de Abraão, por volta de 1850 a.C.: Deus o tira de Harã e promete terra, descendência e bênção para todas as nações.",
+ "Ex 3":"Moisés, fugitivo e pastor em Madiã, vê a sarça ardente; Deus revela o nome “Eu sou” e o envia de volta ao Egito.",
+ "Ex 12":"Instituição da Páscoa na noite da saída do Egito: o sangue do cordeiro nas portas protege as famílias israelitas.",
+ "Ex 20":"Os Dez Mandamentos dados no monte Sinai, logo após a libertação: a Lei é resposta de um povo já libertado.",
+ "1Sm 17":"Davi, ainda jovem pastor, enfrenta Golias, guerreiro filisteu, no vale de Elá, durante as guerras entre Israel e os filisteus.",
+ "2Sm 11":"No auge do poder, Davi comete adultério com Betsabeia e manda matar Urias; o profeta Natã o confronta no cap. 12.",
+ "1Rs 18":"Elias desafia os profetas de Baal no monte Carmelo, no reinado de Acab, quando a idolatria era promovida pela rainha Jezabel.",
+ "Sl 22":"Salmo 23 na numeração hebraica: “O Senhor é meu pastor”. Atribuído a Davi, que foi pastor; usa as imagens do pastor e do anfitrião que acolhe.",
+ "Sl 50":"Salmo 51 na numeração hebraica: oração de arrependimento que a tradição liga a Davi após o pecado com Betsabeia.",
+ "Is 7":"Em c. 734 a.C., o rei Acaz teme uma aliança inimiga; Isaías anuncia o sinal do Emanuel, que os evangelhos leram em Jesus.",
+ "Is 53":"O Servo sofredor, que carrega as dores do povo; escrito para os exilados, foi lido pelos cristãos como anúncio da paixão de Jesus.",
+ "Jr 29":"Carta de Jeremias aos deportados na Babilônia (c. 597 a.C.): estabeleçam-se, rezem pela cidade, depois de setenta anos Deus os trará de volta.",
+ "Ez 37":"Visão dos ossos secos que voltam à vida, dada aos exilados que se sentiam sem esperança.",
+ "Dn 3":"Os três jovens na fornalha recusam adorar a estátua de Nabucodonosor; a Bíblia católica inclui o seu cântico de louvor.",
+ "Jn 1":"Jonas foge para Társis, no lado oposto de Nínive, a capital assíria, porque não queria que os inimigos fossem perdoados.",
+ "Mt 5":"Início do Sermão da Montanha, na Galileia: as bem-aventuranças e a releitura da Lei por Jesus, apresentado como o novo Moisés.",
+ "Mt 6":"Ainda no Sermão da Montanha: o Pai-Nosso e o ensino sobre esmola, oração e jejum sem exibição, e sobre a confiança contra a ansiedade.",
+ "Mt 28":"A ressurreição e o envio final na Galileia: fazer discípulos de todos os povos, batizando em nome da Trindade.",
+ "Lc 2":"O nascimento em Belém no tempo do recenseamento do imperador Augusto; os primeiros a ouvir a notícia são pastores, gente simples.",
+ "Lc 15":"Jesus responde aos fariseus que reclamavam por Ele comer com pecadores: ovelha perdida, moeda perdida e filho pródigo.",
+ "Jo 1":"O prólogo apresenta Jesus como a Palavra (Logos) eterna que se fez carne, termo que falava a judeus e a gregos.",
+ "Jo 3":"Nicodemos, fariseu e membro do Sinédrio, procura Jesus de noite; Jesus fala de nascer de novo e do amor de Deus que deu o Filho.",
+ "Jo 11":"A ressurreição de Lázaro em Betânia, perto de Jerusalém, pouco antes da Paixão: “Eu sou a ressurreição e a vida”.",
+ "At 2":"O Pentecostes, festa judaica da colheita 50 dias após a Páscoa, com peregrinos de muitas nações em Jerusalém.",
+ "At 9":"Saulo, perseguidor dos cristãos, é surpreendido por Jesus a caminho de Damasco, c. 34 d.C.",
+ "Rm 8":"Clímax da carta: a vida no Espírito e a certeza de que nada nos separa do amor de Deus, escrita para uma igreja que viveria perseguições.",
+ "1Cor 13":"O hino ao amor foi escrito para uma igreja dividida que disputava quais dons espirituais eram mais importantes.",
+ "1Cor 15":"Resposta a alguns em Corinto que, influenciados pela filosofia grega, negavam a ressurreição dos mortos.",
+ "Fl 4":"Paulo escreve da prisão, agradecendo uma oferta: “aprendi a viver contente” e “posso tudo naquele que me fortalece”.",
+ "Hb 11":"Galeria dos heróis da fé do Antigo Testamento, para animar cristãos cansados e tentados a desistir.",
+ "Ap 21":"Visão final do novo céu e da nova terra, escrita a igrejas perseguidas: Deus enxugará toda lágrima."
+};
+
+// contexto de um livro/capítulo (c na numeração da Ave Maria)
+function ctxLines(b,c){ const B=BOOK_CTX[b]; if(!B) return null; const out={livro:`${NAME[b]||b}: ${B.p}`,autor:B.a,epoca:B.d,cap:c!=null?CH_CTX[`${b} ${c}`]||null:null,plano:null};
+  try{ const d=c!=null&&chDay(b,c); const P=d?dayPeriods(d).map(i=>PERIODS[i])[0]:null; if(P) out.plano=`No seu plano, ${NAME[b]||b} ${c} está no dia ${d}, na época “${P.k}” (${P.when}).`; }catch(e){} return out; }
+function ctxBoxHTML(b,c){ const L=ctxLines(b,c); if(!L) return ""; return `<div class="askctx"><b>📜 Contexto histórico</b>${L.cap?`<p><i>Este capítulo:</i> ${esc(L.cap)}</p>`:""}<p>${esc(L.livro)}</p><p class="small"><i>Autoria:</i> ${esc(L.autor)}. <i>Época:</i> ${esc(L.epoca)}.</p>${L.plano?`<p class="small">${esc(L.plano)}</p>`:""}<p class="small askctxn">Resumo escrito para o app; datas e autorias seguem a tradição e, quando diferem, o que dizem muitos estudiosos.</p></div>`; }
+window.ctxBoxHTML=ctxBoxHTML; window.ctxLines=ctxLines;
 const ASK_G=[
  {n:"Aliança",k:["alianca"],d:"Compromisso entre Deus e o seu povo, com promessas dos dois lados. A Bíblia passa por várias alianças (com Noé, Abraão, Moisés, Davi) até a nova aliança em Jesus.",r:["Gn 9,13","Jr 31,33","Lc 22,20"]},
  {n:"Evangelho",k:["evangelho","boa noticia","boa nova"],d:"“Boa notícia”: o anúncio de que Deus se aproximou em Jesus. Também é o nome dos quatro livros que contam a vida de Jesus: Mateus, Marcos, Lucas e João.",r:["Mc 1,14-15","Rm 1,16"]},
@@ -7200,7 +7320,7 @@ window.LLM={ready:false,loading:false,pct:0,msg:"",engine:null,id:null,err:""};
   const STOP=new Set("a o os as um uma uns umas de do da dos das em no na nos nas por para pra pelo pela com sem que qual quais quem como onde quando porque por que e ou mas se nao sim eu tu ele ela nos vos eles elas me te se lhe meu minha meus minhas seu sua seus suas teu tua isso isto esse essa este esta aquele aquela ja mais muito muita tem ter ser estar sobre diz dizer fala falar biblia versiculo versiculos passagem passagens texto textos deus senhor algum alguma tudo todo toda voce voces sou esta estou".split(" "));
   // ---------- motor ----------
   function findRefs(q){ const out=[]; const re=/(?:[1-3]\s?)?[A-Za-zÀ-ÿ]{2,}\.?\s*\d{1,3}(?:\s*[:,.]\s*\d{1,3}(?:\s*[-–]\s*\d{1,3})?(?:\s*[,.]\s*\d{1,3}(?:\s*[-–]\s*\d{1,3})?)*)?/g; let m;
-    while((m=re.exec(q))){ const s=m[0].trim(); const r=srParseRefs(s); if(r&&!srParseRefs.amb) out.push(s); } return out; }
+    while((m=re.exec(q))){ const s=m[0].trim(); const r=srParseRefs(s); if(r&&r.length&&!srParseRefs.amb) out.push(s); else re.lastIndex=m.index+1; } return out; }
   function todayInfo(){ const d=state.day||1, p=PLAN[d-1]; if(!p) return null;
     const refs=p.s.map(([b,a,z])=>`${NAME[b]}${a==null?"":" "+a+(z!==a?"–"+z:"")}`).join(" · ");
     const per=dayPeriods(d).map(i=>PERIODS[i]).filter(Boolean); return {d,refs,per,segs:p.s}; }
@@ -7219,11 +7339,17 @@ window.LLM={ready:false,loading:false,pct:0,msg:"",engine:null,id:null,err:""};
       const st=t.segs.map(([b,a])=>STUDY&&STUDY[`${NAME[b]} ${a==null?1:a}`]).find(x=>x&&x.res); if(st) txt.push(`Das suas anotações de estudo: ${String(st.res).slice(0,400)}${String(st.res).length>400?"…":""}`);
       const first=t.segs[0]; return A({tag:"Leitura de hoje",txt,refs:first?[`${first[0]} ${first[1]==null?1:first[1]},1-3`]:[],chips:["Abrir a leitura de hoje",P&&P.who?`Quem foi ${P.who.split(",")[0].trim()}?`:"Como orar?"],act:"hoje"}); } }
     { const e=askEty(T); if(e) return A(e); }
+    if(/ (contexto|quem escreveu|quem escreveu o livro|autor d|quando foi escrit|historia do livro|sobre o livro|epoca d|para quem foi escrit)/.test(T)&&!findRefs(q).length){
+      let bk=null,bl=0; BOOKS.forEach(([cd,nmB,al])=>{ [fold(nmB)].concat(String(al).split(" ").filter(x=>x.length>=5)).forEach(x=>{ const k=" "+x.replace(/^(\d) /,"$1")+" "; const k2=" "+x+" "; if((T.includes(k)||T.includes(k2))&&x.length>bl){ bl=x.length; bk=cd; } }); });
+      if(bk&&BOOK_CTX[bk]){ const B=BOOK_CTX[bk]; const chs=Object.keys(CH_CTX).filter(k=>k.startsWith(bk+" ")).slice(0,2);
+        return A({tag:"Contexto histórico",txt:[`${NAME[bk]}: ${B.p}`,`Autoria: ${B.a}.`,`Época: ${B.d.replace(/\.$/,"")}.`].concat(chs.length?[`Capítulos com contexto especial: ${chs.join(", ")}.`]:[]),refs:[`${bk} 1,1-3`],chips:chs.map(k=>`Explique o contexto de ${k.replace(" ",(bk==="Sl"?" ":" "))}`).concat(["Explique a leitura de hoje"]).slice(0,3),
+          how:"Como respondi: reconheci o livro na sua pergunta e usei o resumo histórico preparado para o app (autoria, época e situação). Datas e autorias seguem a tradição e, quando diferem, o que dizem muitos estudiosos. Não usei IA."}); } }
     const refs=findRefs(q);
     if(refs.length){ const ctx=["explic","contexto","significa","quer dizer","entender"].some(k=>has(T,k)); const txt=[]; const r0=(srParseRefs(refs[0])||[])[0];
       if(r0){ const d=chDay(r0.b,r0.c); const P=d?dayPeriods(d).map(i=>PERIODS[i])[0]:null;
         txt.push(refs.length>1?"Aqui estão os trechos que você pediu:":`Aqui está ${srRefTxt(r0)}${d?`, que está no dia ${d} do seu plano`:""}.`);
-        if((ctx||refs.length===1)&&P) txt.push(`Contexto: ${P.k}. ${P.txt}`); }
+        const L=ctxLines(r0.b,r0.c); if(L){ if(L.cap) txt.push(`Contexto deste capítulo: ${L.cap}`); txt.push(`Sobre o livro: ${L.livro} Autoria: ${L.autor}. Época: ${L.epoca}.`); }
+        if((ctx||refs.length===1)&&P) txt.push(`No seu plano, este trecho está na época “${P.k}” (${P.when}). ${P.txt}`); }
       return A({tag:"Passagem",txt,refs:refs.slice(0,4),chips:r0?[`Explique o contexto de ${srRefTxt(r0)}`,"Me dê outro versículo parecido"]:[]}); }
     if(["duvidas frequentes","duvidas de fe","lista de perguntas","quais perguntas","o que posso perguntar","perguntas frequentes"].some(k=>has(T,k)))
       return A({tag:"Dúvidas de fé",txt:[`Estas são as dúvidas de fé que eu sei responder${n?", "+n:""}, mostrando o que católicos e evangélicos têm em comum e onde pensam diferente. Toque em uma:`],chips:ASK_F.map(f=>f.q),how:"Como respondi: listei as perguntas preparadas para o app. Não usei IA."});
@@ -7284,7 +7410,8 @@ window.LLM={ready:false,loading:false,pct:0,msg:"",engine:null,id:null,err:""};
   async function verseCard(rs,host){ const c=document.createElement("div"); c.className="askv"; c.innerHTML='<i class="srspin"></i>'; host.appendChild(c);
     const D=await refData(rs); if(!D){ c.remove(); return; }
     c.innerHTML=`<div class="askvh"><b>${esc(D.lbl)}</b><small>${esc(D.id?srTrName(D.id):"")}</small></div>${D.vs.length?D.vs.map(([vn,vt])=>`<p><sup>${esc(vn)}</sup> ${esc(vt)}</p>`).join(""):'<p class="small">Carregue a Bíblia para ver o texto aqui.</p>'}${D.more?'<p class="small">…</p>':""}
-      <div class="askva"><button type="button" data-a="rd">📖 Ler</button><button type="button" data-a="cp">📋 Copiar</button></div>`;
+      <div class="askva"><button type="button" data-a="rd">📖 Ler</button><button type="button" data-a="cp">📋 Copiar</button>${BOOK_CTX[D.r.b]?'<button type="button" data-a="cx">📜 Contexto</button>':""}</div>`;
+    { const cx=c.querySelector('[data-a="cx"]'); if(cx) cx.onclick=()=>{ const o=c.querySelector(".askctx"); if(o){ o.remove(); cx.classList.remove("on"); return; } let ch=D.r.c; if(D.r.b==="Sl"&&D.id&&D.id!=="am") ch=SR_HEB2AM[ch]||ch; c.querySelector(".askva").insertAdjacentHTML("beforebegin",ctxBoxHTML(D.r.b,ch)); cx.classList.add("on"); scroll(); }; }
     c.querySelector('[data-a="rd"]').onclick=()=>{ frOpen(D.r.b,D.r.c,D.r.v1); };
     c.querySelector('[data-a="cp"]').onclick=async()=>{ try{ await navigator.clipboard.writeText(D.vs.map(x=>x[1]).join(" ")+` (${D.lbl})`); toast("Copiado ✓"); }catch(e){ toast("Não consegui copiar"); } }; scroll(); }
   async function renderAns(a,anim){ const b=bub("bot",""); if(a.tag) b.insertAdjacentHTML("beforeend",`<span class="askt">${esc(a.tag)}</span>`);
@@ -7346,7 +7473,7 @@ window.LLM={ready:false,loading:false,pct:0,msg:"",engine:null,id:null,err:""};
 }
 // ---------- servidor de IA próprio (Cloudflare Worker ou compatível com OpenAI) + servidor do app com limite diário ----------
 const B90_AI_URL="https://biblia90-ia.lexluiz1.workers.dev/"; // endereço do servidor de IA do app (Cloudflare Worker); vazio = opção escondida
-const B90_AI_LIMIT=15; window.B90_VER="2026-12-08g · teologia e fontes"; // perguntas por aparelho por dia no servidor do app
+const B90_AI_LIMIT=15; window.B90_VER="2026-12-08h · contexto histórico"; // perguntas por aparelho por dia no servidor do app
 const WORKER_SRC="// =====================================================================\n//  Servidor de IA do app \"B\u00edblia em 90 dias\" (Cloudflare Worker)\n//  - Recebe a pergunta do app, pede a resposta ao Workers AI e devolve.\n//  - N\u00c3O guarda perguntas nem respostas.\n//  - Se voc\u00ea vincular um KV chamado CONTAGEM, conta s\u00f3 QUANTAS perguntas\n//    cada aparelho fez no dia (um c\u00f3digo an\u00f4nimo), para aplicar o limite.\n//  Vari\u00e1veis opcionais (Configura\u00e7\u00f5es > Vari\u00e1veis):\n//    SENHA   -> se definida, s\u00f3 quem souber a senha consegue usar\n//    LIMITE  -> perguntas por aparelho por dia (padr\u00e3o 15)\n//    MODELO  -> modelo do Workers AI (padr\u00e3o abaixo)\n//    LIMITE_FORA -> perguntas fora do tema recusadas por aparelho por dia (padr\u00e3o 50)\n//  Economia: antes de responder, uma triagem curtinha (cerca de 1 neuron) confere se\n//  a pergunta \u00e9 sobre a B\u00edblia ou a f\u00e9. Se n\u00e3o for, recusa sem gastar a resposta\n//  completa e sem descontar do limite di\u00e1rio da pessoa.\n// =====================================================================\nconst VERSAO = \"2026-12-08 triagem\";\nconst MODELO_PADRAO = \"@cf/google/gemma-4-26b-a4b-it\";\nconst LIMITE_POR_PESSOA = 15;\nconst LIMITE_FORA = 50;\nconst RECUSA = \"Desculpe, eu s\u00f3 ajudo com perguntas sobre a B\u00edblia e a f\u00e9. Pergunte, por exemplo, sobre um sentimento, um personagem ou um vers\u00edculo.\";\nconst TRIAGEM = \"Voc\u00ea faz a triagem de perguntas de um aplicativo da B\u00edblia. Responda s\u00f3 SIM ou NAO. Responda SIM se a pergunta tiver qualquer rela\u00e7\u00e3o com B\u00edblia, Deus, f\u00e9, religi\u00e3o, ora\u00e7\u00e3o, moral, sentimentos, fam\u00edlia, trabalho, sofrimento ou vida pessoal. Responda NAO s\u00f3 se for claramente sobre outro assunto, como esporte, receitas, pol\u00edtica, not\u00edcias, tecnologia, compras, jogos, piadas, tarefas escolares ou contas.\";\n// Regras fixas do servidor: o app n\u00e3o consegue troc\u00e1-las (evita uso do servidor para outros fins\n// e reduz respostas inventadas). A IA s\u00f3 pode usar o resumo e as passagens que o app envia.\nconst REGRAS = \"Voc\u00ea \u00e9 um assistente de estudo b\u00edblico de um aplicativo de leitura da B\u00edblia. Responda sempre em portugu\u00eas do Brasil, com tom acolhedor e simples, em no m\u00e1ximo 4 frases curtas. N\u00e3o tome partido entre igrejas. Use SOMENTE o resumo e as passagens que vierem na mensagem: n\u00e3o cite nenhuma outra refer\u00eancia b\u00edblica, n\u00e3o invente vers\u00edculos, nomes, datas ou fatos, e n\u00e3o escreva cita\u00e7\u00f5es entre aspas. Mencione apenas as refer\u00eancias recebidas, entre par\u00eanteses. Se o material recebido n\u00e3o responder \u00e0 pergunta, diga com honestidade que n\u00e3o encontrou isso nas passagens e sugira ler o cap\u00edtulo ou conversar com um padre ou pastor. Se a pergunta n\u00e3o tiver rela\u00e7\u00e3o com a B\u00edblia ou a f\u00e9, diga gentilmente que s\u00f3 ajuda com a B\u00edblia.\";\n\nexport default {\n  async fetch(req, env) {\n    const cors = {\n      \"Access-Control-Allow-Origin\": \"*\",\n      \"Access-Control-Allow-Methods\": \"GET, POST, OPTIONS\",\n      \"Access-Control-Allow-Headers\": \"Content-Type, Authorization, X-Cliente\",\n    };\n    const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...cors, \"Content-Type\": \"application/json; charset=utf-8\" } });\n    if (req.method === \"OPTIONS\") return new Response(null, { headers: cors });\n    const lim = Number(env.LIMITE || LIMITE_POR_PESSOA);\n    const modelo = env.MODELO || MODELO_PADRAO;\n    if (req.method === \"GET\") return J({ ok: true, app: \"biblia90\", versao: VERSAO, modelo, limite: lim, senha: !!env.SENHA, contagem: !!env.CONTAGEM });\n    if (req.method !== \"POST\") return J({ erro: \"metodo\" }, 405);\n    if (env.SENHA && (req.headers.get(\"Authorization\") || \"\") !== \"Bearer \" + env.SENHA) return J({ erro: \"senha\" }, 401);\n    if (!env.AI) return J({ erro: \"sem_ai\", detalhe: \"Vincule o Workers AI com o nome AI.\" }, 500);\n\n    let body;\n    try { body = await req.json(); } catch (e) { return J({ erro: \"json\" }, 400); }\n    // s\u00f3 a \u00faltima mensagem do usu\u00e1rio \u00e9 usada; as regras s\u00e3o sempre as do servidor\n    const ult = (Array.isArray(body.messages) ? body.messages : []).filter(m => m && m.role === \"user\" && typeof m.content === \"string\").pop();\n    if (!ult) return J({ erro: \"vazio\" }, 400);\n    const msgs = [{ role: \"system\", content: REGRAS }, { role: \"user\", content: ult.content.slice(0, 3000) }];\n\n    // limite por aparelho (s\u00f3 se o KV CONTAGEM estiver vinculado)\n    const dia = new Date().toISOString().slice(0, 10);\n    const quem = (req.headers.get(\"X-Cliente\") || \"\").replace(/[^a-z0-9-]/gi, \"\").slice(0, 40) || (\"ip-\" + (req.headers.get(\"CF-Connecting-IP\") || \"?\"));\n    let usados = 0, chave = \"\", foraN = 0;\n    const limFora = Number(env.LIMITE_FORA || LIMITE_FORA);\n    if (env.CONTAGEM) {\n      chave = dia + \":\" + await hash(quem);\n      try { usados = Number(await env.CONTAGEM.get(chave) || 0); foraN = Number(await env.CONTAGEM.get(chave + \":fora\") || 0); } catch (e) {}\n      if (usados >= lim) return J({ erro: \"limite\", limite: lim, restantes: 0 }, 429);\n    }\n    const restantes = env.CONTAGEM ? Math.max(0, lim - usados) : null;\n\n    // triagem barata: s\u00f3 a pergunta, sem as passagens, e resposta de 1 palavra\n    const pergunta = ((ult.content.match(/^Pergunta[^:\\n]*:\\s*(.+)$/m) || [])[1] || ult.content).slice(0, 300);\n    // se a pessoa insistiu em usar a IA (bot\u00e3o no app), pula a triagem; a pergunta conta no limite normal\n    if (!body.forcar && foraN < limFora) {\n      try {\n        const t = await env.AI.run(modelo, { messages: [{ role: \"system\", content: TRIAGEM }, { role: \"user\", content: pergunta }], max_tokens: 4, temperature: 0 });\n        const v = String(lerTexto(t)).trim().toUpperCase();\n        if (/^N[A\u00c3]O\\b/.test(v)) {\n          if (env.CONTAGEM) { try { await env.CONTAGEM.put(chave + \":fora\", String(foraN + 1), { expirationTtl: 172800 }); } catch (e) {} }\n          return J({ choices: [{ message: { role: \"assistant\", content: RECUSA } }], modelo, limite: lim, restantes, fora: true });\n        }\n      } catch (e) { /* se a triagem falhar, segue para a resposta normal */ }\n    }\n\n    try {\n      const r = await env.AI.run(modelo, {\n        messages: msgs,\n        max_tokens: 200,\n        temperature: 0.2,\n      });\n      const txt = lerTexto(r);\n      // se a cota gr\u00e1tis de grava\u00e7\u00f5es do KV (1.000 por dia) acabar, a resposta continua sendo entregue\n      if (env.CONTAGEM) { try { await env.CONTAGEM.put(chave, String(usados + 1), { expirationTtl: 172800 }); } catch (e) {} }\n      return J({ choices: [{ message: { role: \"assistant\", content: String(txt) } }], modelo, limite: lim, restantes: env.CONTAGEM ? Math.max(0, lim - usados - 1) : null });\n    } catch (e) {\n      const m = String((e && e.message) || e);\n      const cota = /neuron|quota|limit|4006|429/i.test(m);\n      return J({ erro: cota ? \"cota\" : \"ia\", detalhe: m.slice(0, 200) }, cota ? 429 : 502);\n    }\n  },\n};\n\nfunction lerTexto(r) {\n  return (r && (r.response || (r.choices && r.choices[0] && r.choices[0].message && r.choices[0].message.content) || (r.result && r.result.response))) || \"\";\n}\n\nasync function hash(s) {\n  const d = await crypto.subtle.digest(\"SHA-256\", new TextEncoder().encode(s));\n  return [...new Uint8Array(d)].slice(0, 12).map(b => b.toString(16).padStart(2, \"0\")).join(\"\");\n}\n";
 { const cid=()=>{ let c=LS.get("aiCid",""); if(!c){ c=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2)); LS.set("aiCid",c); } return c; };
   const today=()=>new Date().toISOString().slice(0,10);
