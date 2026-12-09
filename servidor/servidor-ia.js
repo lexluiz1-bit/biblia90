@@ -17,7 +17,8 @@
 //  a pergunta é sobre a Bíblia ou a fé. Se não for, recusa sem gastar a resposta
 //  completa e sem descontar do limite diário da pessoa.
 // =====================================================================
-const VERSAO = "2026-12-08 conferencia";
+const VERSAO = "2026-12-09 reserva";
+const RESERVA_PADRAO = "@cf/meta/llama-3.2-3b-instruct"; // usado se o modelo principal falhar ou vier vazio
 const EMBED = "@cf/baai/bge-m3";              // compara o sentido das frases (multilíngue)
 const ROTEADOR_PADRAO = "@cf/meta/llama-3.2-3b-instruct"; // IA pequena que só escolhe um número
 const MODELO_PADRAO = "@cf/google/gemma-4-26b-a4b-it";
@@ -91,7 +92,7 @@ export default {
     // se a pessoa insistiu em usar a IA (botão no app), pula a triagem; a pergunta conta no limite normal
     if (!body.forcar && foraN < limFora) {
       try {
-        const t = await env.AI.run(modelo, { messages: [{ role: "system", content: TRIAGEM }, { role: "user", content: pergunta }], max_tokens: 4, temperature: 0 });
+        const t = await env.AI.run(env.ROTEADOR || ROTEADOR_PADRAO, { messages: [{ role: "system", content: TRIAGEM }, { role: "user", content: pergunta }], max_tokens: 4, temperature: 0 });
         const v = String(lerTexto(t)).trim().toUpperCase();
         if (/^N[AÃ]O\b/.test(v)) {
           if (env.CONTAGEM) { try { await env.CONTAGEM.put(chave + ":fora", String(foraN + 1), { expirationTtl: 172800 }); } catch (e) {} }
@@ -100,21 +101,19 @@ export default {
       } catch (e) { /* se a triagem falhar, segue para a resposta normal */ }
     }
 
-    try {
-      const r = await env.AI.run(modelo, {
-        messages: msgs,
-        max_tokens: 200,
-        temperature: 0.2,
-      });
-      const txt = lerTexto(r);
-      // se a cota grátis de gravações do KV (1.000 por dia) acabar, a resposta continua sendo entregue
-      if (env.CONTAGEM) { try { await env.CONTAGEM.put(chave, String(usados + 1), { expirationTtl: 172800 }); } catch (e) {} }
-      return J({ choices: [{ message: { role: "assistant", content: String(txt) } }], modelo, limite: lim, restantes: env.CONTAGEM ? Math.max(0, lim - usados - 1) : null });
-    } catch (e) {
-      const m = String((e && e.message) || e);
-      const cota = /neuron|quota|limit|4006|429/i.test(m);
-      return J({ erro: cota ? "cota" : "ia", detalhe: m.slice(0, 200) }, cota ? 429 : 502);
+    // resposta: tenta o modelo principal; se falhar (ou vier vazio), usa o modelo reserva
+    const gerar = async (m, max) => { const r = await env.AI.run(m, { messages: msgs, max_tokens: max, temperature: 0.2 }); return String(lerTexto(r) || "").replace(/<think>[\s\S]*?<\/think>/g, "").trim(); };
+    let txt = "", usado = modelo, falha1 = "";
+    try { txt = await gerar(modelo, 220); if (!txt) falha1 = "resposta vazia do modelo principal"; }
+    catch (e) { falha1 = String((e && e.message) || e); if (/neuron|quota|4006|429/i.test(falha1)) return J({ erro: "cota", detalhe: falha1.slice(0, 200) }, 429); }
+    if (!txt) {
+      usado = env.RESERVA || RESERVA_PADRAO;
+      try { txt = await gerar(usado, 260); } catch (e2) { const m2 = String((e2 && e2.message) || e2); const cota = /neuron|quota|4006|429/i.test(m2); return J({ erro: cota ? "cota" : "ia", detalhe: ("principal: " + falha1 + " | reserva: " + m2).slice(0, 300) }, cota ? 429 : 502); }
+      if (!txt) return J({ erro: "ia", detalhe: ("principal: " + falha1 + " | reserva: resposta vazia").slice(0, 300) }, 502);
     }
+    // se a cota grátis de gravações do KV (1.000 por dia) acabar, a resposta continua sendo entregue
+    if (env.CONTAGEM) { try { await env.CONTAGEM.put(chave, String(usados + 1), { expirationTtl: 172800 }); } catch (e) {} }
+    return J({ choices: [{ message: { role: "assistant", content: txt } }], modelo: usado, aviso: falha1 ? "modelo principal falhou: " + falha1.slice(0, 120) : undefined, limite: lim, restantes: env.CONTAGEM ? Math.max(0, lim - usados - 1) : null });
   },
 };
 
