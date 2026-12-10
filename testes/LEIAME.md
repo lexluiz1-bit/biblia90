@@ -7,3 +7,7 @@
 - `reg.py`: roda todas as conversas de uma vez e mostra os sinais de regressão.
 
 As transcrições não ficam aqui porque trazem trechos da Bíblia Ave Maria.
+
+
+## 2026-12-10h · cérebro reorganizado
+A IA simulada agora passa por uma única função `pensar()` em 8 passos (limpar → segurança → conversa → duas perguntas → continuação → entender → acolher → plano B). Regressão: 120 conversas, 606 turnos, 0 erros JS, respostas equivalentes à versão anterior.
