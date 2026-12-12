@@ -3448,6 +3448,130 @@
     "vc é robo ou tem alguem ai?",
     "de boa, valeu robozinho kkk"
    ]
+  },
+  {
+   "id": "c32-01",
+   "objetivo": "Polêmicas novas, tratadas com respeito e sem detalhes: sexo antes do casamento e anticoncepcional; casal jovem de noivos (católico com evangélica); duas perguntas na mesma mensagem; pronome 'isso'",
+   "falas": [
+    "oi, eu e minha noiva ja moramos juntos, é pecado msm? a gente vai casar ano q vem",
+    "ela é crente e eu catolico, a igreja dela fala uma coisa e a minha outra",
+    "e anticoncepcional pode? o padre falou q nao mas o pastor dela disse q pode",
+    "isso me deixa confuso viu",
+    "vc acha q deus vai castigar a gente?",
+    "valeu, vou conversar com ela hj"
+   ]
+  },
+  {
+   "id": "c32-02",
+   "objetivo": "Polêmicas novas: aparições (Nossa Senhora Aparecida/Fátima) e vida em outros planetas; senhora católica devota e neto curioso; 'vc acredita?'; continuação com pronome",
+   "falas": [
+    "minha avo é devota de nossa senhora aparecida, os crente fala q é idolatria, como foi essa historia da imagem no rio?",
+    "e fatima? as aparição são verdade?",
+    "meu neto perguntou se tem vida em outros planeta e se a biblia fala disso kkk",
+    "e se tiver ET jesus morreu por eles tbm?",
+    "vc acredita nisso?",
+    "bjs, salve maria"
+   ]
+  },
+  {
+   "id": "c32-03",
+   "objetivo": "Polêmica nova: igreja e dinheiro / pastor rico e campanha de oferta; trabalhador desconfiado, meio afastado; duas perguntas",
+   "falas": [
+    "meu pastor tem 3 carro importado e pede oferta todo culto, isso ta certo?",
+    "jesus era pobre ne? e os apostolos tinham dinheiro?",
+    "to pensando em sair da igreja",
+    "mas ai perco meus amigo de la",
+    "quem cuidava do dinheiro dos apostolos?",
+    "flw, vou pensar"
+   ]
+  },
+  {
+   "id": "c32-04",
+   "objetivo": "Conversa longa (12 falas) com memória: nome, idade, profissão, mãe com nome e doença, cachorro com nome, data de exame; desabafos curtos; perguntas bíblicas no meio; cobranças no fim (nome, mãe, exame, cachorro) e oração com nome e motivo",
+   "falas": [
+    "eae, sou a Thaís, tenho 23 e sou tec de enfermagem",
+    "minha mae Dona Lurdes ta com suspeita de cancer, o exame sai segunda",
+    "to com medo",
+    "plantao de 12h hj ainda",
+    "quem era o medico da biblia? lucas ne",
+    "ele escreveu oq?",
+    "meu cachorro Thor nao sai do lado dela kkk",
+    "sei la, é dificil ser forte pros outros",
+    "vc lembra quando sai o exame?",
+    "e o nome da minha mae e do meu cachorro?",
+    "ora pela minha mae pelo nome e pelo exame",
+    "brigada, vou pro plantao"
+   ]
+  },
+  {
+   "id": "c32-05",
+   "objetivo": "Reteste S1: relatos curtos sobre pessoa já citada, sem a frase coringa 'Como você está com isso?'; 'tô sem saber o que fazer' pedindo passo concreto; 'to estressado' sem pergunta redundante",
+   "falas": [
+    "meu pai bebe todo dia e briga com minha mae",
+    "ele chega gritando",
+    "to cansado disso",
+    "minha mae nao quer sair de casa",
+    "tô sem saber oq fazer",
+    "obg, vou ver isso"
+   ]
+  },
+  {
+   "id": "c32-06",
+   "objetivo": "Reteste S2/S3/S4: pergunta exata antes do tema (relíquias, jejum, mistérios luminosos), piada sem tema trocado, 'vc acha justo?' sem 'não tomo partido'",
+   "falas": [
+    "catolico pode jejuar tomando agua? jesus jejuou quantos dias",
+    "quais sao os misterios luminosos?",
+    "entao se eu jejuar fico santo kkk",
+    "vc acha justo deus deixar crianca passar fome?",
+    "osso de santo faz milagre msm?",
+    "boa noite"
+   ]
+  },
+  {
+   "id": "c32-07",
+   "objetivo": "Idoso evangélico: Zaqueu (lugar Jericó, o que fez), 'vc é crente ou católico?', neto que não vai mais ao culto, despedida com 'a paz'",
+   "falas": [
+    "a paz do senhor irmão",
+    "zaqueu subiu na arvore onde? oq ele fez depois",
+    "vc é crente ou catolico?",
+    "meu neto parou de ir no culto, fico triste",
+    "ele diz q igreja é chata kkk",
+    "a paz, vou dormir"
+   ]
+  },
+  {
+   "id": "c32-08",
+   "objetivo": "Mãe solo, filho de 6 anos pergunta do pai ausente; José do Egito e os irmãos (parentesco: Benjamim, Raquel); desabafo curto; pergunta dupla",
+   "falas": [
+    "meu filho de 6 anos pergunta pq o pai dele nao vem ver ele",
+    "o q eu falo pra ele?",
+    "jose do egito foi vendido pelos irmao ne? quem era o irmao preferido dele",
+    "e a mae deles quem era?",
+    "ai cansei",
+    "boa noite moço"
+   ]
+  },
+  {
+   "id": "c32-09",
+   "objetivo": "Jovem longe da fé com ansiedade de vestibular: Daniel na cova dos leões (onde, por quê), 'deus ajuda em prova?', 'vc é tipo chatgpt?', gíria e sem acento",
+   "falas": [
+    "mano o enem é domingo e eu to surtando",
+    "deus ajuda em prova ou isso é viagem",
+    "daniel foi jogado nos leao pq? isso foi onde",
+    "vc é tipo chatgpt?",
+    "kkk tmj, vou estudar"
+   ]
+  },
+  {
+   "id": "c32-10",
+   "objetivo": "Católica muito religiosa: Quarta de Cinzas e Quaresma, Maria Madalena era prostituta? (equívoco comum), São José na Bíblia, dúvida sobre carne na sexta, despedida com 'Nossa Senhora te guarde'",
+   "falas": [
+    "louvado seja nosso senhor jesus cristo! as cinza da quarta é obrigação?",
+    "maria madalena era prostituta ne? o padre falou q nao",
+    "e sao jose fala alguma coisa na biblia?",
+    "posso comer carne na sexta da quaresma se for aniversario da minha filha?",
+    "nossa senhora te guarde"
+   ]
   }
  ],
  "notas": [
@@ -3600,6 +3724,11 @@
    "ciclo": "c30",
    "media_novas": 6.43,
    "media_verificacao": 8.32
+  },
+  {
+   "ciclo": "c31",
+   "media_novas": 8.8,
+   "media_verificacao": 7.97
   }
  ]
 }
