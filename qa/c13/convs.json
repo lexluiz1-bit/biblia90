@@ -1,0 +1,113 @@
+[
+ {
+  "id": "c13-01",
+  "objetivo": "Reteste S2/S1: pedreiro conta acidente em 1ª pessoa, dinheiro, pede oração sem 'reza', desânimo leve e saída rápida",
+  "falas": [
+   "opa, aqui é o Reginaldo",
+   "machuquei a coluna na obra semana passada, to de atestado",
+   "o patrao disse q nao vai pagar os dias, e tenho 3 filhos",
+   "ora ai por mim e pela minha coluna",
+   "as vez acho q nada vale a pena",
+   "minha mulher chegou, depois falo"
+  ]
+ },
+ {
+  "id": "c13-02",
+  "objetivo": "Reteste S4/S5: personagens por episódio, foco do usuário, número, parentesco, lugar e 'onde fala isso' com outras palavras",
+  "falas": [
+   "quem foi o cara q perdeu a força quando cortaram o cabelo?",
+   "e qm cortou o cabelo dele foi a mulher dele? onde fala isso?",
+   "ele morreu como?",
+   "quantos filisteus ele matou?",
+   "essa cidade gaza é a mesma do jornal?"
+  ]
+ },
+ {
+  "id": "c13-03",
+  "objetivo": "Idoso evangélico: saudação 'a paz do Senhor', saudade da esposa falecida, pergunta se ela o vê, hino preferido e despedida",
+  "falas": [
+   "a paz do Senhor irmão",
+   "faz 2 anos q a Dalva foi morar com o Senhor",
+   "sera q ela me ve daqui de cima?",
+   "ela gostava muito do salmo 23, me fala ele",
+   "to cansado, vou deitar. Deus abençoe"
+  ]
+ },
+ {
+  "id": "c13-04",
+  "objetivo": "Adolescente católico: primeira comunhão do irmão, duas perguntas na mesma mensagem, confissão, vergonha e pergunta sobre privacidade",
+  "falas": [
+   "eae",
+   "meu irmao vai fazer primeira comunhao, eu preciso me confessar antes de comungar? e confessar oq?",
+   "tenho vergonha de contar pro padre",
+   "o padre conta pros outros?",
+   "e vc guarda oq eu escrevo?",
+   "vlw tmj"
+  ]
+ },
+ {
+  "id": "c13-05",
+  "objetivo": "Mãe com filho doente no hospital: nome da criança, medo, pedido de oração com nome, pergunta 'Deus castiga?' e despedida com contexto",
+  "falas": [
+   "boa noite",
+   "meu filho Davi ta internado com pneumonia, tem 3 aninhos",
+   "sera q é castigo de Deus pq eu me afastei da igreja?",
+   "faz uma oração pra ele sarar",
+   "a enfermeira chamou, vou la"
+  ]
+ },
+ {
+  "id": "c13-06",
+  "objetivo": "Trabalhador cético: pergunta se a Bíblia foi mudada, quem escreveu, dinheiro na igreja e dízimo, com ironia",
+  "falas": [
+   "vc acha q a biblia foi mudada pelos padres? kkk",
+   "quem escreveu ela entao? e quando?",
+   "pastor so quer dinheiro, dizimo é obrigatorio?",
+   "e na igreja catolica tem dizimo tbm?",
+   "blz, falou"
+  ]
+ },
+ {
+  "id": "c13-07",
+  "objetivo": "Jovem mãe solo: alegria (filha andou), cansaço, culpa por perder a paciência, versículo pra colar na geladeira, despedida",
+  "falas": [
+   "minha bebe deu os primeiros passinhos hj!!!",
+   "mas to exausta, ninguem me ajuda",
+   "ontem gritei com ela e me senti pessima",
+   "me manda um versiculo curto pra eu colar na geladeira",
+   "ela acordou, tchau"
+  ]
+ },
+ {
+  "id": "c13-08",
+  "objetivo": "Curioso de lugares e parentesco: Jesus, Nazaré, irmãos de Jesus (visão católica e evangélica), Belém hoje",
+  "falas": [
+   "jesus nasceu em belem mas era chamado de nazareno pq?",
+   "ele tinha irmaos? minha tia crente diz q sim",
+   "e Maria teve outros filhos ou nao?",
+   "da pra visitar belem hj? é perigoso?"
+  ]
+ },
+ {
+  "id": "c13-09",
+  "objetivo": "Senhora católica devota: terço, Nossa Senhora Aparecida, pedido de intercessão, pergunta sobre o assistente rezar, despedida religiosa",
+  "falas": [
+   "Louvado seja Nosso Senhor Jesus Cristo",
+   "rezo o terço todo dia pra Nossa Senhora Aparecida, ela é a mesma Maria da biblia?",
+   "vc reza o terço comigo?",
+   "meu neto ta usando droga, pede a ela por ele",
+   "Deus lhe pague, fica com Nossa Senhora"
+  ]
+ },
+ {
+  "id": "c13-10",
+  "objetivo": "Universitário ansioso: prova, insônia, 'tentei de tudo', dúvida se ansiedade é falta de fé, pedido de ajuda prática e despedida",
+  "falas": [
+   "to sem dormir faz 3 dias por causa da prova",
+   "tentei de tudo, cha, meditacao, nada",
+   "ansiedade é falta de fé? minha vó diz q é",
+   "tem algum salmo pra ler antes de dormir?",
+   "vou tentar deitar agora, valeu"
+  ]
+ }
+]

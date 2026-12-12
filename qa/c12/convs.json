@@ -1,0 +1,116 @@
+[
+ {
+  "id": "c12-01",
+  "objetivo": "Reteste S1/S3: mãe idosa explorada pela neta, culpa, pergunta de fé dentro do modo cuidado, dinheiro e despedida",
+  "falas": [
+   "boa tarde, posso contar uma coisa?",
+   "minha neta pega meu cartao do beneficio e grita comigo quando eu reclamo",
+   "mas eu que pedi pra ela morar aqui, a culpa é minha",
+   "Deus nao manda a gente perdoar e ficar quieta?",
+   "agora nao tenho nem pro remedio da pressao",
+   "ela chegou, tchau"
+  ]
+ },
+ {
+  "id": "c12-02",
+  "objetivo": "Reteste S2/S4: 'onde fala isso', personagem por episódio, pronome 'ela' e 'ele', lugar e número em sequência",
+  "falas": [
+   "quem foi a mulher q virou estatua de sal?",
+   "pq ela olhou pra tras? onde fala isso?",
+   "e o marido dela era parente de abraao ne? era o que dele?",
+   "essa cidade q pegou fogo existe ainda? da pra visitar?",
+   "quantas filhas eles tinham?"
+  ]
+ },
+ {
+  "id": "c12-03",
+  "objetivo": "Motoboy jovem: acidente de moto, nome em 'sou o X', medo, oração, pergunta se o assistente é gente e despedida com contexto",
+  "falas": [
+   "salve, sou o Kauã",
+   "cai de moto hj, quebrei o braço e vou ficar sem trampar",
+   "e agora como pago o aluguel mano",
+   "pede pra Deus por mim ai",
+   "vc é gente ou bot? responde rapido kkk",
+   "vlw, vou tomar o remedio"
+  ]
+ },
+ {
+  "id": "c12-04",
+  "objetivo": "Católica jovem: crisma, padrinho evangélico, duas perguntas na mesma mensagem e dúvida sobre santos",
+  "falas": [
+   "Salve Maria!",
+   "vou fazer crisma, meu padrinho pode ser evangelico? e o que é a crisma msm?",
+   "minha amiga crente diz q rezar pra santo é errado, como explico?",
+   "qual santo protege estudante?",
+   "brigada, fica com Deus"
+  ]
+ },
+ {
+  "id": "c12-05",
+  "objetivo": "Pai separado: saudade da filha, nome de terceiro, culpa pelo divórcio, pergunta bíblica sobre divórcio para católicos e evangélicos",
+  "falas": [
+   "e ai",
+   "so vejo minha filha a cada 15 dias, ela se chama Manu",
+   "sinto q falhei como pai, o casamento acabou por minha culpa",
+   "a biblia proibe divorcio? sou condenado?",
+   "me ajuda com uma oracao pra Manu",
+   "valeu irmao, amanha é dia de buscar ela"
+  ]
+ },
+ {
+  "id": "c12-06",
+  "objetivo": "Pessoa afastada e cética: ironia, pergunta sobre fontes e sobre o assistente, inferno, e um sinal leve de desânimo",
+  "falas": [
+   "vc foi programado por padre ou por pastor? kkk",
+   "de onde vc tira essas respostas?",
+   "inferno existe msm ou é pra dar medo?",
+   "sei la, nada mais faz sentido pra mim",
+   "nao é nada grave, so cansado. falou"
+  ]
+ },
+ {
+  "id": "c12-07",
+  "objetivo": "Avó com neto pequeno: pergunta infantil sobre Davi e Golias, gigante de verdade?, oração para criança com nome, despedida",
+  "falas": [
+   "meu neto de 6 anos quer saber se golias era gigante de verdade kkk",
+   "ele era alto quanto?",
+   "como conto essa historia pra ele de um jeito simples?",
+   "faz uma oracaozinha pro Pedrinho dormir",
+   "ele ja ta roncando kkk, Deus te pague"
+  ]
+ },
+ {
+  "id": "c12-08",
+  "objetivo": "Evangélico de igreja pentecostal: alegria (passou no concurso), testemunho, Ceia, crítica à missa e despedida religiosa",
+  "falas": [
+   "Glória a Deus irmão, passei no concurso!!",
+   "foi oração da igreja toda, 3 anos estudando",
+   "na missa os catolicos comem o corpo de jesus mesmo?",
+   "e a nossa santa ceia é diferente?",
+   "Deus te abençoe, fica na paz do Senhor"
+  ]
+ },
+ {
+  "id": "c12-09",
+  "objetivo": "Enfermeira cansada no plantão: desabafo com fato da vida, paciente que morreu, culpa, pergunta sobre milagres e despedida curta",
+  "falas": [
+   "plantão de 24h, perdi um paciente hj",
+   "era um senhor de 80 anos, seu Antônio, eu gostava dele",
+   "sera q eu podia ter feito mais?",
+   "Jesus curava todo mundo, pq Deus nao curou ele?",
+   "vou tentar cochilar 20 min"
+  ]
+ },
+ {
+  "id": "c12-10",
+  "objetivo": "Adolescente curioso misturando temas: Bíblia proibida? dinossauros, idade de Matusalém, namoro e pergunta ao assistente",
+  "falas": [
+   "eae, a biblia tem livro proibido? meu primo falou",
+   "e o matusalem viveu quantos anos? como isso é possivel?",
+   "ele era parente de noe?",
+   "to gostando de uma menina da igreja, é pecado?",
+   "vc conta isso pra alguem?",
+   "flw"
+  ]
+ }
+]

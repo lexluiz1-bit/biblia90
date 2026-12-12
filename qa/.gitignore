@@ -1,0 +1,7 @@
+reg/
+mem/ultimo.*
+mem/critica.json
+c*/antes.*
+c*/depois.*
+c*/critica.json
+*.html

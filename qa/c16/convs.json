@@ -1,0 +1,111 @@
+[
+ {
+  "id": "c16-01",
+  "objetivo": "Reteste S1/S5: viúva católica com nora evangélica; 'marido' e 'missa de 30 dias' não podem virar Casamento; rezar pela alma; saudade de neto vivo",
+  "falas": [
+   "boa noite, amanha é a missa de 30 dias do meu marido",
+   "pode rezar pela alma dele? minha nora é crente e diz q nao precisa",
+   "meu neto mora em portugal, nem veio no enterro, to com saudade dele",
+   "reza pelo Zé (meu marido) e pelo Pedrinho",
+   "vou deitar, fica com Deus"
+  ]
+ },
+ {
+  "id": "c16-02",
+  "objetivo": "Reteste S2/S3: tia cuidando de sobrinha que fala em sumir; gênero, pergunta concreta no modo Cuidado; depois personagem por episódio invertido",
+  "falas": [
+   "minha sobrinha Carol de 16 anos disse q queria sumir e nao acordar mais",
+   "sera q é so pra chamar atencao? levo no psicologo ou na igreja?",
+   "ora por ela pf",
+   "quem foi o rei q mandou matar os bebes quando jesus nasceu?",
+   "ela ta me chamando, depois volto"
+  ]
+ },
+ {
+  "id": "c16-03",
+  "objetivo": "Jovem evangélico zoeiro: pergunta se o bot é crente ou católico, Sansão x Golias quem é mais forte, Elias no carro de fogo, despedida 'fui'",
+  "falas": [
+   "eae bot kkk vc é catolico ou crente?",
+   "quem era mais forte, sansao ou golias? kkkk",
+   "e aquele q subiu num carro de fogo, morreu?",
+   "fui"
+  ]
+ },
+ {
+  "id": "c16-04",
+  "objetivo": "Mãe solo desempregada: desabafo, duas perguntas (dízimo sem dinheiro e se Deus está castigando), filho doente, oração com nome",
+  "falas": [
+   "to sem trabalho e sozinha com 2 filhos",
+   "se eu nao dizimar Deus vai me castigar? e sera q isso ja é castigo?",
+   "o mais novo, o Davi, ta com febre desde ontem",
+   "pede pra Deus curar ele",
+   "vou no posto, obg"
+  ]
+ },
+ {
+  "id": "c16-05",
+  "objetivo": "Idoso católico muito devoto: Pai Nosso diferente dos crentes, Nossa Senhora de Fátima, os pastorinhos, Salmo 51 pela numeração popular, despedida com 'Deus lhe pague'",
+  "falas": [
+   "Louvado seja N.S. Jesus Cristo",
+   "pq no pai nosso dos crente tem 'pois teu é o reino' e no nosso nao?",
+   "nossa senhora de fatima apareceu pra quem mesmo?",
+   "me manda o salmo 51 pra eu rezar na quaresma",
+   "Deus lhe pague meu filho"
+  ]
+ },
+ {
+  "id": "c16-06",
+  "objetivo": "Estudante: geografia e parentesco — Moisés, Egito/Sinai hoje, irmãos (Arão e Miriã), sogro Jetro, continuação com pronomes",
+  "falas": [
+   "moises nasceu onde? e o monte sinai fica em q pais hj?",
+   "ele tinha irmaos?",
+   "e o sogro dele era quem?",
+   "quantos anos ele viveu? onde fala isso?",
+   "valeu, tenho prova amanha"
+  ]
+ },
+ {
+  "id": "c16-07",
+  "objetivo": "Homem longe da fé com vício em apostas: vergonha, pergunta se é pecado, quer contar pra esposa, pede ajuda prática",
+  "falas": [
+   "perdi 3 mil no tigrinho, minha mulher nao sabe",
+   "aposta é pecado?",
+   "tenho vergonha de contar pra ela, como eu falo?",
+   "tem algum lugar q ajuda viciado em aposta?",
+   "obrigado, vou tentar falar hj"
+  ]
+ },
+ {
+  "id": "c16-08",
+  "objetivo": "Noiva evangélica casando com católico: notícia feliz, padrinhos, versículo curto pro convite, Rute 'teu povo será meu povo', pergunta sobre o assistente ser pessoa",
+  "falas": [
+   "vou casar mes q vem!!!!",
+   "meu noivo é catolico, a gente precisa de padrinho dos dois lados?",
+   "me da um versiculo curtinho pro convite",
+   "aquele de rute 'teu povo sera meu povo' serve? ela falou isso pra quem?",
+   "vc é uma pessoa mesmo? kkk"
+  ]
+ },
+ {
+  "id": "c16-09",
+  "objetivo": "Enfermeira cansada no plantão: tristeza, paciente que morreu, pergunta sobre céu para quem não crê, Lázaro e Marta/Maria parentesco, saída rápida",
+  "falas": [
+   "plantao de 24h, perdi um paciente hj",
+   "ele nao era de igreja, sera q foi pro ceu?",
+   "lazaro era irmao de quem mesmo? e jesus chorou por ele ne",
+   "to exausta",
+   "me chamaram, tchau"
+  ]
+ },
+ {
+  "id": "c16-10",
+  "objetivo": "Adolescente católica com dúvida: crisma obrigatória, namorado evangélico, anjo da guarda existe, privacidade da conversa e despedida com gíria",
+  "falas": [
+   "oii, minha mae quer q eu faca crisma, é obrigado?",
+   "meu namorado é crente e diz q anjo da guarda nao existe, existe ou nao?",
+   "e onde fala isso na biblia?",
+   "minha mae pode ver oq eu escrevo aqui?",
+   "blz vlw"
+  ]
+ }
+]

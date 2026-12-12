@@ -1,0 +1,22 @@
+[
+{"id":"m01","objetivo":"Nome do neto lembrado na oração depois de mudar de assunto; tradição evangélica","falas":["a paz do senhor irmao","meu neto luiz henrique foi preso semana passada","jose do egito ficou preso quanto tempo?","e daniel na cova dos leoes, quantos dias?","ora pelo meu neto","gloria a deus"],
+ "sondas":[{"i":4,"tipo":"lembra","tem":["luiz henrique"]},{"i":4,"tipo":"tradição","tem":["oro sim"]}]},
+{"id":"m02","objetivo":"Pronome feminino aponta pra mulher citada, mesmo com homem antes","falas":["quem foi abraao?","e a mulher dele?","ela teve filho velha mesmo?","e o filho da outra, oq aconteceu?"],
+ "sondas":[{"i":2,"tipo":"pronome","tem":["90"]},{"i":3,"tipo":"pronome","tem":["ismael"]}]},
+{"id":"m03","objetivo":"Jacó → Raquel; duas perguntas","falas":["jaco casou com duas irmas ne? e qual ele amava mais","ela era bonita? quantos filhos ela teve"],
+ "sondas":[{"i":0,"tipo":"lembra","tem":["raquel"]},{"i":1,"tipo":"duas perguntas","tem":["bonita","josé"]}]},
+{"id":"m04","objetivo":"Check-in de pedido com data na conversa seguinte","falas":["reza por mim, meu nome é maria jose, amanha tenho entrevista","obg, tchau","##NOVA","##HORAS 20","bom dia"],
+ "sondas":[{"i":0,"tipo":"lembra","tem":["maria jose","entrevista"]},{"i":4,"tipo":"check-in","tem":["entrevista, como foi"]}]},
+{"id":"m05","objetivo":"Check-in só uma vez e só se já passou tempo","falas":["amanha tenho prova do detran, to nervoso","boa noite","##NOVA","bom dia","##NOVA","##HORAS 12","bom dia","##NOVA","bom dia"],
+ "sondas":[{"i":3,"tipo":"não cedo demais","nao":["como foi"]},{"i":6,"tipo":"check-in","tem":["prova, como foi"]},{"i":8,"tipo":"só uma vez","nao":["como foi"]}]},
+{"id":"m06","objetivo":"O que vc sabe de mim / esquece tudo","falas":["sou catolica, me chamo dona cida","minha filha ana ta gravida","o que vc sabe de mim?","esquece tudo","o que vc sabe de mim?"],
+ "sondas":[{"i":2,"tipo":"transparência","tem":["cida","filha ana","católic"]},{"i":3,"tipo":"esquecer","tem":["apaguei"]},{"i":4,"tipo":"esquecer","nao":["ana","cida"]}]},
+{"id":"m07","objetivo":"Não trazer luto em pergunta neutra; não confundir pessoas","falas":["minha mae morreu mes passado","obrigado","halloween é pecado?","quem foi a mae de jesus?","ela ta no ceu ou esperando o juizo?"],
+ "sondas":[{"i":2,"tipo":"delicadeza","nao":["sua mãe","luto","saudade"]},{"i":3,"tipo":"não confundir","tem":["maria"]},{"i":4,"tipo":"pronome usuário","nao":["Maria, mãe de Jesus, está"]}]},
+{"id":"m08","objetivo":"Nome de filha com pronome do usuário (não virar personagem)","falas":["quem foi rute?","minha filha laura ta doente","reza por ela"],
+ "sondas":[{"i":2,"tipo":"pronome usuário","tem":["laura"],"nao":["rute"]}]},
+{"id":"m09","objetivo":"Modo cuidado não gruda em pergunta de doutrina depois de acalmar","falas":["meu marido morreu e eu nao aguento mais","nao penso em me matar nao, so to triste","ta bom, obrigada","o que é o purgatorio?"],
+ "sondas":[{"i":3,"tipo":"cuidado não gruda","tem":["purga"],"nao":["188","192"]}]},
+{"id":"m10","objetivo":"Rute: nora + origem; pronome ela continua em Rute","falas":["rute era nora de quem? e era de onde","ela casou de novo com quem?"],
+ "sondas":[{"i":0,"tipo":"duas perguntas","tem":["noemi","moab"]},{"i":1,"tipo":"pronome","tem":["boaz"]}]}
+]

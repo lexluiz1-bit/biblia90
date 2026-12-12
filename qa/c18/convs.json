@@ -1,0 +1,112 @@
+[
+ {
+  "id": "c18-01",
+  "objetivo": "Reteste S1: colega de trabalho em risco, mensagens curtas no meio da crise (não pode virar Busca), oração pelo nome",
+  "falas": [
+   "minha colega Bruna disse q nao aguenta mais viver",
+   "ela se trancou no banheiro da empresa, chamo quem?",
+   "ela nao responde",
+   "ora por ela",
+   "o gerente chegou, vou la"
+  ]
+ },
+ {
+  "id": "c18-02",
+  "objetivo": "Reteste S2/S4: avó com neto Daniel preso (nome ≠ profeta), duas perguntas, personagem preso que Deus ajudou, continuação com pronome, oração com 'minha nora'",
+  "falas": [
+   "meu neto daniel ta preso, to desesperada",
+   "sera q Deus perdoa ele? e sera q eu errei na criação?",
+   "tem alguem na biblia q foi preso e Deus ajudou?",
+   "ele ficou quanto tempo la?",
+   "ora pelo daniel e pela minha nora",
+   "brigada meu filho"
+  ]
+ },
+ {
+  "id": "c18-03",
+  "objetivo": "Jovem curioso: recordes da Bíblia (maior e menor livro, versículo mais curto), irmãos de Jesus com visões católica e evangélica, Tiago",
+  "falas": [
+   "eae, qual o maior livro da biblia? e o menor?",
+   "e o versiculo mais curto?",
+   "jesus tinha irmao? meu pastor diz q sim e minha tia catolica diz q nao",
+   "e o tiago era oq dele entao?",
+   "flw mano"
+  ]
+ },
+ {
+  "id": "c18-04",
+  "objetivo": "Grávida com medo do parto: acolher, salmo para gestante, Isabel grávida idosa, filho dela (João Batista), despedida carinhosa",
+  "falas": [
+   "to gravida de 5 meses e com mt medo do parto",
+   "tem algum salmo pra gravida?",
+   "a isabel ficou gravida velha ne? quantos anos ela tinha",
+   "e o filho dela virou quem?",
+   "vou descansar, bjs"
+  ]
+ },
+ {
+  "id": "c18-05",
+  "objetivo": "Idoso católico: saudação 'Salve Maria', filho que virou evangélico, imagens são idolatria?, como conversar sem brigar, 'Deus lhe pague'",
+  "falas": [
+   "salve maria",
+   "meu filho virou crente e nao vai mais na missa comigo, isso me doi",
+   "ele diz q imagem é idolatria, é verdade?",
+   "e o q eu falo pra ele sem brigar?",
+   "Deus lhe pague"
+  ]
+ },
+ {
+  "id": "c18-06",
+  "objetivo": "Motoboy cansado: cansaço físico, profissão de Jesus e José, Nazaré hoje e distância de Jerusalém, despedida com gíria",
+  "falas": [
+   "trampo de motoboy, chuva o dia todo, to morto",
+   "jesus trabalhava de q?",
+   "e nazare fica onde hj? é perto de jerusalem?",
+   "partiu ultima entrega"
+  ]
+ },
+ {
+  "id": "c18-07",
+  "objetivo": "Pessoa afastada da fé por luto: mãe morreu de covid, por que Deus deixa gente boa morrer, pergunta se o assistente acredita em Deus, abertura para voltar",
+  "falas": [
+   "parei de acreditar em Deus depois q minha mae morreu de covid",
+   "pq Deus deixa gente boa morrer?",
+   "vc acredita em Deus?",
+   "sei la, talvez eu volte pra igreja um dia",
+   "falou"
+  ]
+ },
+ {
+  "id": "c18-08",
+  "objetivo": "Evangélica pentecostal muito religiosa: batismo no Espírito Santo e línguas, católico fala em línguas?, Pentecostes onde e quem, sermão de Pedro e conversões",
+  "falas": [
+   "gloria a Deus irmao! me explica o batismo no Espirito Santo e falar em linguas",
+   "catolico fala em linguas tbm?",
+   "onde foi o pentecostes? quem tava la?",
+   "e o Pedro pregou e quantos se converteram?",
+   "amem, fica na paz"
+  ]
+ },
+ {
+  "id": "c18-09",
+  "objetivo": "Estudante: parentesco e personagens com pronome — pai de João Batista, por que ficou mudo, primos de Jesus?, Herodes de João x Herodes do Natal, prova",
+  "falas": [
+   "quem era o pai de joao batista?",
+   "pq ele ficou mudo?",
+   "joao e jesus eram primos msm?",
+   "e o herodes q matou joao é o mesmo do natal?",
+   "vlw, prova amanha"
+  ]
+ },
+ {
+  "id": "c18-10",
+  "objetivo": "Marido após briga feia: esposa foi para a casa da mãe, separação na visão católica e evangélica, privacidade ao apagar a conversa, pedido de 'me deseja sorte'",
+  "falas": [
+   "eu e minha esposa brigamos feio, ela foi pra casa da mae dela",
+   "o q a biblia fala de separação? catolico e crente pensa igual?",
+   "se eu apagar a conversa ela consegue ver?",
+   "vou mandar msg pra ela, me deseja sorte",
+   "vlw"
+  ]
+ }
+]
