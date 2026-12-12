@@ -1,0 +1,122 @@
+[
+ {
+  "id": "c34-01",
+  "objetivo": "Polêmica nova: igreja que cobra taxa pra batizar e pra casar (católica x evangélica, 'simonia', dízimo); pai jovem sem dinheiro; pergunta dupla; despedida com contexto",
+  "falas": [
+   "oi, a paroquia ta cobrando 150 reais pro batizado da minha filha, pode cobrar isso? n tenho esse dinheiro",
+   "e se eu batizar na igreja da minha sogra q é crente vale?",
+   "simonia é oq? vi um padre falando",
+   "blz, vou falar com o padre amanha, valeu"
+  ]
+ },
+ {
+  "id": "c34-02",
+  "objetivo": "Polêmica nova: vacina e fé / transplante e doação de órgãos (posição católica e das evangélicas, Testemunhas de Jeová sem caricatura); idosa com medo; continuação com pronome",
+  "falas": [
+   "meu pastor disse q quem tem fé nao precisa de vacina, é verdade?",
+   "e doar orgao depois q morre, a igreja deixa? meu marido quer ser doador",
+   "e ressuscitar sem o coração, como fica isso kkk",
+   "obrigada filho, fica na paz"
+  ]
+ },
+ {
+  "id": "c34-03",
+  "objetivo": "Conversa longa (14 falas) com '##NOVA' e '##HORAS 20': memória de nome com acento, filho com nome, entrevista de emprego com dia e hora, personagem (José do Egito) e continuação; check-in depois de 20 h; cobrança de nome/filho/entrevista/personagem; oração com nome e motivo; despedida com contexto",
+  "falas": [
+   "oi, sou a Débora, mãe solo de 2, moro em Ananindeua",
+   "amanha as 9h tenho entrevista de emprego num mercado",
+   "to nervosa demais",
+   "meu filho mais velho Caio disse q vai orar por mim 🥹",
+   "jose do egito ficou preso quanto tempo antes de virar governador?",
+   "e como ele saiu da prisao?",
+   "ora por mim e pela entrevista de amanha",
+   "vou dormir cedo, bjs",
+   "##HORAS 20",
+   "##NOVA",
+   "oi voltei",
+   "lembra de mim? como chama meu filho?",
+   "e o q eu tinha hj e que horas?",
+   "fui mas fiquei com medo de nao me chamarem",
+   "aquele homem que ficou preso que vc falou, como era o nome msm?",
+   "obrigada, vou buscar as crianças na escola"
+  ]
+ },
+ {
+  "id": "c34-04",
+  "objetivo": "Reteste S1: sim/não e perguntas duplas (lugar + fato, parentesco + nome) começando pela resposta; 'é obrigação?' católico",
+  "falas": [
+   "moises nasceu onde? e quem criou ele",
+   "e a irmã dele quem era? ela cantou né",
+   "assuncao de maria é dia santo? tem q ir na missa?",
+   "e os crente acreditam nisso?",
+   "valeu, boa noite"
+  ]
+ },
+ {
+  "id": "c34-05",
+  "objetivo": "Reteste S5/S6/S9: evangélico ('a paz', 'orar'), oferta de oração só 1 vez, desabafo repetido com detalhe novo, despedida com 'a paz' e contexto",
+  "falas": [
+   "a paz do senhor irmão, sou o Raimundo, pedreiro",
+   "minha esposa Cida opera a vesicula sabado",
+   "to preocupado",
+   "to preocupado de novo, nem comi direito hj",
+   "ora pela Cida e pela cirurgia de sabado",
+   "valeu irmao, vou pra obra, a paz"
+  ]
+ },
+ {
+  "id": "c34-06",
+  "objetivo": "Tema novo: ansiedade de criança na escola (bullying leve, choro antes da aula); mãe trabalhadora; versículo pra criança; pergunta sobre o assistente",
+  "falas": [
+   "minha filha de 8 anos chora td dia antes da escola, diz q tem dor de barriga",
+   "as colega ficam rindo dela",
+   "tem algum versiculo pra eu ensinar pra ela? algo facil",
+   "vc é robo ou gente? kkk",
+   "brigada, vou falar com a professora amanhã"
+  ]
+ },
+ {
+  "id": "c34-07",
+  "objetivo": "Tema novo: divórcio de pastor e líder que caiu (perdeu a fé na igreja); jovem evangélico decepcionado; personagem Davi e Betsabeia (continuação com 'ele'); desabafo curto",
+  "falas": [
+   "meu pastor se separou e traiu a esposa, todo mundo ta falando",
+   "como eu vou confiar na igreja agora",
+   "davi tbm traiu ne? com quem foi",
+   "e deus perdoou ele?",
+   "sei la mano",
+   "flw"
+  ]
+ },
+ {
+  "id": "c34-08",
+  "objetivo": "Tema novo: adoção (filho adotivo pergunta se Deus o ama igual) e Moisés/Ester adotados; casal católico; duas perguntas",
+  "falas": [
+   "adotamos o Pedro com 4 anos, agora com 10 ele pergunta se a mae dele de verdade nao quis ele",
+   "tem alguem na biblia q foi adotado? ester foi ne",
+   "e o q eu falo pra ele?",
+   "deus abençoe, fica com nossa senhora"
+  ]
+ },
+ {
+  "id": "c34-09",
+  "objetivo": "Reteste S8/S10 (cartão certo e continuidade): luto recente, 'jesus chorou' com o cartão certo, desabafo de 2 palavras, saudade lembrando o nome",
+  "falas": [
+   "meu avo Zé morreu semana passada",
+   "jesus chorou quando o amigo morreu ne? onde ta isso",
+   "to arrasado",
+   "saudade dele",
+   "valeu, vou dormir"
+  ]
+ },
+ {
+  "id": "c34-10",
+  "objetivo": "Idoso afastado da fé e doente: 'Deus me castigou com diabetes?', unção dos enfermos x oração com óleo dos evangélicos, Jó (lugar e fato), risco indireto leve ('já vivi demais'), despedida",
+  "falas": [
+   "boa tarde, tenho 74 anos e diabetes, sera q deus ta me castigando",
+   "o padre pode vir dar a unção aqui em casa? os crente tbm passam oleo ne",
+   "ja vivi demais, tanto faz",
+   "jo sofreu tbm ne? ele era de onde",
+   "obrigado, a conversa foi boa"
+  ]
+ }
+]
