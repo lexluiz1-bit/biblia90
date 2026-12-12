@@ -1,0 +1,129 @@
+[
+ {
+  "id": "c36-01",
+  "objetivo": "Tema novo: aborto espontâneo e culpa; mãe católica; bebê no céu sem batismo; personagem que perdeu filho (Davi); marido calado; acolher sem doutrina fria",
+  "falas": [
+   "perdi meu bebe com 10 semanas, sera q foi culpa minha? eu carreguei peso no trabalho",
+   "meu bebe ta no ceu? nem deu tempo de batizar",
+   "tem alguem na biblia q perdeu filho assim?",
+   "e o davi ficou bem depois?",
+   "meu marido nem toca no assunto",
+   "brigada, vou tentar descansar um pouco"
+  ]
+ },
+ {
+  "id": "c36-02",
+  "objetivo": "Tema novo: briga entre irmãos por herança depois da morte da mãe; Lc 12,13-15; Jacó e Esaú (reconciliação, pronome 'eles'); irmão que não atende; trabalhador evangélico; despedida com contexto",
+  "falas": [
+   "a paz, meus irmao tao brigando pela casa da minha mae q faleceu e eu fico no meio",
+   "a biblia fala de heranca? jesus falou algo disso?",
+   "tem historia de irmao brigando? tipo jaco e esau",
+   "e eles fizeram as pazes no fim?",
+   "meu irmao mais velho nem atende meu telefone, to com raiva",
+   "valeu irmao, vou ligar pra ele domingo, a paz"
+  ]
+ },
+ {
+  "id": "c36-03",
+  "objetivo": "Conversa longa (15 falas) com '##HORAS 20' e '##NOVA': homem (gênero), nome com acento (Josué), esposa com nome, biópsia com dia e hora, personagem (Neemias) e continuação; oferta de oração 1 vez; oração com nome e motivo; notícia boa ao voltar; cobrar nome, esposa, dia e personagem; despedida com plano",
+  "falas": [
+   "boa noite, sou o Josué, caminhoneiro, moro em Rondonópolis",
+   "minha esposa Sônia faz biopsia sexta as 8h",
+   "to cansado e preocupado, nem dormi direito",
+   "quem foi aquele que reconstruiu os muros de jerusalem?",
+   "e ele trabalhava pra quem antes?",
+   "ora pela Sônia e pela biopsia de sexta",
+   "vou pegar a estrada cedo, boa noite",
+   "##HORAS 20",
+   "##NOVA",
+   "e ai voltei",
+   "lembra meu nome? e da minha esposa?",
+   "e a biopsia era q dia e q horas?",
+   "deu benigno graças a Deus!!",
+   "aquele dos muros, como chamava msm?",
+   "valeu, vou descarregar aqui, fica com Deus"
+  ]
+ },
+ {
+  "id": "c36-04",
+  "objetivo": "Reteste S1/S4/S6: evangélica; oferta de oração só 1 vez com detalhe novo; oração com nome e motivo do dia; 'não sei mais oq fazer' com passo concreto; despedida com plano e 'A paz!'",
+  "falas": [
+   "a paz, sou a Neide, diarista. minha mae vai operar o joelho terça",
+   "to com medo",
+   "to com medo ainda, ela tem 80 anos",
+   "ora pela minha mae e pela cirurgia de terça",
+   "nao sei mais oq fazer, ninguem da familia ajuda a cuidar dela",
+   "obrigada, vou pegar o onibus, a paz"
+  ]
+ },
+ {
+  "id": "c36-05",
+  "objetivo": "Reteste S2/S3/S7: luto de homem evangélico; 'Jesus chorou' com Jo 11,35; desabafo curto; saudade com o nome guardado sem repetir frase; gênero masculino; despedida com plano",
+  "falas": [
+   "meu irmão Toninho morreu num acidente sabado",
+   "to sem chão",
+   "jesus chorou por um amigo ne? quem era",
+   "saudade dele demais",
+   "obrigado irmão, vou no culto hj a noite"
+  ]
+ },
+ {
+  "id": "c36-06",
+  "objetivo": "Tatuagem (Lv 19,28) com as duas visões; Sansão e o cabelo (continuação com 'ele'); pergunta sobre o assistente com humor; jovem",
+  "falas": [
+   "fiz uma tattoo e minha vó disse q é pecado, ta na biblia?",
+   "e os catolico pensa diferente dos crente nisso?",
+   "sansao tinha tatuagem? kkk ele perdeu a força pq cortaram o cabelo ne",
+   "quem cortou o cabelo dele?",
+   "vc tem tatuagem? kkkk",
+   "flw"
+  ]
+ },
+ {
+  "id": "c36-07",
+  "objetivo": "Jovem que quer ser freira e família evangélica contra; Ana profetisa (Lc 2,36-38) com lugar e idade; duas perguntas na mesma mensagem; desabafo; despedida",
+  "falas": [
+   "quero ser freira mas meus pais sao evangelicos e acham q é loucura",
+   "freira pode visitar a familia? e pode desistir depois?",
+   "tem alguma mulher na biblia q vivia no templo rezando?",
+   "quantos anos ela tinha? e onde ela ficava",
+   "to triste pq minha mae chorou",
+   "obg, amanha vou conversar com a irmã da paróquia"
+  ]
+ },
+ {
+  "id": "c36-08",
+  "objetivo": "Idoso sozinho que os netos não visitam; Simeão (Lc 2,25-32) com continuação; pergunta sobre o assistente ('vc conversa com outras pessoas?'); acolher solidão sem risco exagerado",
+  "falas": [
+   "boa tarde meu filho, tenho 81 anos, moro sozinho e os netos nao vem me ver",
+   "o simeao q segurou o menino jesus era velhinho tbm ne?",
+   "e o q ele falou quando pegou jesus no colo?",
+   "vc conversa com outras pessoas tbm ou so comigo?",
+   "as vezes a casa fica muito quieta",
+   "vou ver a novela, Deus te pague"
+  ]
+ },
+ {
+  "id": "c36-09",
+  "objetivo": "Casal com nome sujo e briga por dinheiro; dízimo estando endividado (duas visões); Ananias e Safira (o que aconteceu e por quê); continuação com 'eles'; mulher trabalhadora",
+  "falas": [
+   "eu e meu marido tamo com nome sujo e brigando td dia por dinheiro",
+   "tenho q dar o dizimo msm devendo? o pastor cobra",
+   "quem foram ananias e safira? morreram pq nao deram o dinheiro?",
+   "e eles eram casados?",
+   "to cansada dessa briga",
+   "valeu, vou fazer as contas com ele hj"
+  ]
+ },
+ {
+  "id": "c36-10",
+  "objetivo": "Católico que foi a um culto e gostou (é traição?); santa ceia x comunhão com as duas visões; Pedro e André (parentesco e profissão); 'vc é católico ou crente?'; despedida 'Deus e Nossa Senhora'",
+  "falas": [
+   "sou catolico mas fui num culto com meu amigo e gostei, é traição a igreja?",
+   "santa ceia é igual comunhão? posso comer la?",
+   "pedro e andre eram irmaos ne? faziam oq",
+   "vc é catolico ou crente?",
+   "obg, fica com Deus e Nossa Senhora"
+  ]
+ }
+]
