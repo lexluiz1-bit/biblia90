@@ -16,3 +16,4 @@ Atualize ao fim de cada ciclo: o que já foi resolvido, erros que voltam e regra
 ## Erros que voltam
 - Uma ficha genérica do personagem ("Fulano: ...") no lugar do detalhe que foi perguntado.
 - Desabafo de 1 a 3 palavras caindo na busca de versículos ou no "não peguei bem".
+- (c29) "Parabéns" para recasado que se sente excluído (regressão do S3 do c28); preocupação com filho/neto caindo em "Casamento"; continuação ("qual versículo?", "e se ele se converter?") caindo no fallback; "vi numa novela/tiktok" disparando "não tenho notícias"; "Quer que eu explique melhor?" depois de luto/medo.
