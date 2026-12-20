@@ -9246,7 +9246,7 @@ window.LLM={ready:false,loading:false,pct:0,msg:"",engine:null,id:null,err:""};
 }
 // ---------- servidor de IA próprio (Cloudflare Worker ou compatível com OpenAI) + servidor do app com limite diário ----------
 const B90_AI_URL="https://biblia90-ia.lexluiz1.workers.dev/"; // endereço do servidor de IA do app (Cloudflare Worker); vazio = opção escondida
-const B90_AI_LIMIT=15; window.B90_VER="2026-12-20b · novidades e tutorial"; // perguntas por aparelho por dia no servidor do app
+const B90_AI_LIMIT=15; window.B90_VER="2.0 Vitral · 2026-12-20c"; // perguntas por aparelho por dia no servidor do app
 const WORKER_SRC="// =====================================================================\n//  Servidor de IA do app \"B\u00edblia em 90 dias\" (Cloudflare Worker)\n//  - Recebe a pergunta do app, pede a resposta ao Workers AI e devolve.\n//  - N\u00c3O guarda perguntas nem respostas.\n//  - Se voc\u00ea vincular um KV chamado CONTAGEM, conta s\u00f3 QUANTAS perguntas\n//    cada aparelho fez no dia (um c\u00f3digo an\u00f4nimo), para aplicar o limite.\n//  Vari\u00e1veis opcionais (Configura\u00e7\u00f5es > Vari\u00e1veis):\n//    SENHA   -> se definida, s\u00f3 quem souber a senha consegue usar\n//    LIMITE  -> perguntas por aparelho por dia (padr\u00e3o 15)\n//    MODELO  -> modelo do Workers AI (padr\u00e3o abaixo)\n//    LIMITE_FORA -> perguntas fora do tema recusadas por aparelho por dia (padr\u00e3o 50)\n//    ROTEADOR -> modelo que escolhe a resposta preparada (padr\u00e3o: Llama 3.2 3B)\n//  Busca por significado: o app envia frases curtas (modo \"embed\") e recebe vetores;\n//  o roteador (modo \"rotear\") recebe a pergunta e at\u00e9 8 op\u00e7\u00f5es e devolve s\u00f3 o n\u00famero.\n//  Esses dois modos custam muito pouco e n\u00e3o descontam do limite di\u00e1rio de respostas.\n//  Economia: antes de responder, uma triagem curtinha (cerca de 1 neuron) confere se\n//  a pergunta \u00e9 sobre a B\u00edblia ou a f\u00e9. Se n\u00e3o for, recusa sem gastar a resposta\n//  completa e sem descontar do limite di\u00e1rio da pessoa.\n// =====================================================================\nconst VERSAO = \"2026-12-09 reserva\";\nconst RESERVA_PADRAO = \"@cf/meta/llama-3.2-3b-instruct\"; // usado se o modelo principal falhar ou vier vazio\nconst EMBED = \"@cf/baai/bge-m3\";              // compara o sentido das frases (multil\u00edngue)\nconst ROTEADOR_PADRAO = \"@cf/meta/llama-3.2-3b-instruct\"; // IA pequena que s\u00f3 escolhe um n\u00famero\nconst MODELO_PADRAO = \"@cf/google/gemma-4-26b-a4b-it\";\nconst LIMITE_POR_PESSOA = 15;\nconst LIMITE_FORA = 50;\nconst RECUSA = \"Desculpe, eu s\u00f3 ajudo com perguntas sobre a B\u00edblia e a f\u00e9. Pergunte, por exemplo, sobre um sentimento, um personagem ou um vers\u00edculo.\";\nconst TRIAGEM = \"Voc\u00ea faz a triagem de perguntas de um aplicativo da B\u00edblia. Responda s\u00f3 SIM ou NAO. Responda SIM se a pergunta tiver qualquer rela\u00e7\u00e3o com B\u00edblia, Deus, f\u00e9, religi\u00e3o, ora\u00e7\u00e3o, moral, sentimentos, fam\u00edlia, trabalho, sofrimento ou vida pessoal. Responda NAO s\u00f3 se for claramente sobre outro assunto, como esporte, receitas, pol\u00edtica, not\u00edcias, tecnologia, compras, jogos, piadas, tarefas escolares ou contas.\";\n// Regras fixas do servidor: o app n\u00e3o consegue troc\u00e1-las (evita uso do servidor para outros fins\n// e reduz respostas inventadas). A IA s\u00f3 pode usar o resumo e as passagens que o app envia.\nconst REGRAS = \"Voc\u00ea \u00e9 um assistente de estudo b\u00edblico de um aplicativo de leitura da B\u00edblia. Responda sempre em portugu\u00eas do Brasil, com tom acolhedor e simples, em no m\u00e1ximo 4 frases curtas. N\u00e3o tome partido entre igrejas. Use principalmente o resumo e as passagens que vierem na mensagem e mencione as refer\u00eancias recebidas entre par\u00eanteses. Se quiser indicar outro vers\u00edculo, escreva s\u00f3 a refer\u00eancia entre colchetes duplos, por exemplo [[Jo 3,16]], sem escrever o texto dele: o app mostra o texto da B\u00edblia e confere. Nunca escreva de mem\u00f3ria o texto de um vers\u00edculo entre aspas e n\u00e3o invente nomes, datas, parentescos ou fatos. Se o material recebido n\u00e3o responder \u00e0 pergunta, diga com honestidade que n\u00e3o encontrou isso nas passagens e sugira ler o cap\u00edtulo ou conversar com um padre ou pastor. Se a pergunta n\u00e3o tiver rela\u00e7\u00e3o com a B\u00edblia ou a f\u00e9, diga gentilmente que s\u00f3 ajuda com a B\u00edblia.\";\n\nexport default {\n  async fetch(req, env) {\n    const cors = {\n      \"Access-Control-Allow-Origin\": \"*\",\n      \"Access-Control-Allow-Methods\": \"GET, POST, OPTIONS\",\n      \"Access-Control-Allow-Headers\": \"Content-Type, Authorization, X-Cliente\",\n    };\n    const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...cors, \"Content-Type\": \"application/json; charset=utf-8\" } });\n    if (req.method === \"OPTIONS\") return new Response(null, { headers: cors });\n    const lim = Number(env.LIMITE || LIMITE_POR_PESSOA);\n    const modelo = env.MODELO || MODELO_PADRAO;\n    if (req.method === \"GET\") return J({ ok: true, app: \"biblia90\", versao: VERSAO, recursos: [\"respostas\", \"significado\", \"roteador\"], modelo, limite: lim, senha: !!env.SENHA, contagem: !!env.CONTAGEM });\n    if (req.method !== \"POST\") return J({ erro: \"metodo\" }, 405);\n    if (env.SENHA && (req.headers.get(\"Authorization\") || \"\") !== \"Bearer \" + env.SENHA) return J({ erro: \"senha\" }, 401);\n    if (!env.AI) return J({ erro: \"sem_ai\", detalhe: \"Vincule o Workers AI com o nome AI.\" }, 500);\n\n    let body;\n    try { body = await req.json(); } catch (e) { return J({ erro: \"json\" }, 400); }\n    // busca por significado: vetores das frases (n\u00e3o guarda nada)\n    if (body.modo === \"embed\") {\n      const textos = (Array.isArray(body.textos) ? body.textos : []).slice(0, 32).map(t => String(t).slice(0, 600)).filter(Boolean);\n      if (!textos.length) return J({ erro: \"vazio\" }, 400);\n      try {\n        const r = await env.AI.run(EMBED, { text: textos });\n        return J({ vetores: (r && (r.data || r.response)) || [] });\n      } catch (e) { return erroIA(e, J); }\n    }\n    // roteador: escolhe qual resposta preparada serve (devolve s\u00f3 o n\u00famero; 0 = nenhuma)\n    if (body.modo === \"rotear\") {\n      const pergunta = String(body.pergunta || \"\").slice(0, 300);\n      const ops = (Array.isArray(body.opcoes) ? body.opcoes : []).slice(0, 8).map((o, i) => `${i + 1}) ${String((o && o.t) || \"\").slice(0, 140)}`);\n      if (!pergunta || !ops.length) return J({ erro: \"vazio\" }, 400);\n      const sys = \"Voc\u00ea escolhe qual das perguntas preparadas de um aplicativo da B\u00edblia corresponde ao que o usu\u00e1rio quer saber. Responda apenas com o n\u00famero da op\u00e7\u00e3o. Se nenhuma servir, responda 0.\";\n      try {\n        const r = await env.AI.run(env.ROTEADOR || ROTEADOR_PADRAO, { messages: [{ role: \"system\", content: sys }, { role: \"user\", content: `Pergunta do usu\u00e1rio: ${pergunta}\\nOp\u00e7\u00f5es:\\n${ops.join(\"\\n\")}\\nN\u00famero:` }], max_tokens: 4, temperature: 0 });\n        const m = String(lerTexto(r)).match(/\\d+/);\n        return J({ n: m ? Math.min(Number(m[0]), ops.length) : 0 });\n      } catch (e) { return erroIA(e, J); }\n    }\n\n    // s\u00f3 a \u00faltima mensagem do usu\u00e1rio \u00e9 usada; as regras s\u00e3o sempre as do servidor\n    const ult = (Array.isArray(body.messages) ? body.messages : []).filter(m => m && m.role === \"user\" && typeof m.content === \"string\").pop();\n    if (!ult) return J({ erro: \"vazio\" }, 400);\n    const msgs = [{ role: \"system\", content: REGRAS }, { role: \"user\", content: ult.content.slice(0, 3000) }];\n\n    // limite por aparelho (s\u00f3 se o KV CONTAGEM estiver vinculado)\n    const dia = new Date().toISOString().slice(0, 10);\n    const quem = (req.headers.get(\"X-Cliente\") || \"\").replace(/[^a-z0-9-]/gi, \"\").slice(0, 40) || (\"ip-\" + (req.headers.get(\"CF-Connecting-IP\") || \"?\"));\n    let usados = 0, chave = \"\", foraN = 0;\n    const limFora = Number(env.LIMITE_FORA || LIMITE_FORA);\n    if (env.CONTAGEM) {\n      chave = dia + \":\" + await hash(quem);\n      try { usados = Number(await env.CONTAGEM.get(chave) || 0); foraN = Number(await env.CONTAGEM.get(chave + \":fora\") || 0); } catch (e) {}\n      if (usados >= lim) return J({ erro: \"limite\", limite: lim, restantes: 0 }, 429);\n    }\n    const restantes = env.CONTAGEM ? Math.max(0, lim - usados) : null;\n\n    // triagem barata: s\u00f3 a pergunta, sem as passagens, e resposta de 1 palavra\n    const pergunta = ((ult.content.match(/^Pergunta[^:\\n]*:\\s*(.+)$/m) || [])[1] || ult.content).slice(0, 300);\n    // se a pessoa insistiu em usar a IA (bot\u00e3o no app), pula a triagem; a pergunta conta no limite normal\n    if (!body.forcar && foraN < limFora) {\n      try {\n        const t = await env.AI.run(env.ROTEADOR || ROTEADOR_PADRAO, { messages: [{ role: \"system\", content: TRIAGEM }, { role: \"user\", content: pergunta }], max_tokens: 4, temperature: 0 });\n        const v = String(lerTexto(t)).trim().toUpperCase();\n        if (/^N[A\u00c3]O\\b/.test(v)) {\n          if (env.CONTAGEM) { try { await env.CONTAGEM.put(chave + \":fora\", String(foraN + 1), { expirationTtl: 172800 }); } catch (e) {} }\n          return J({ choices: [{ message: { role: \"assistant\", content: RECUSA } }], modelo, limite: lim, restantes, fora: true });\n        }\n      } catch (e) { /* se a triagem falhar, segue para a resposta normal */ }\n    }\n\n    // resposta: tenta o modelo principal; se falhar (ou vier vazio), usa o modelo reserva\n    const gerar = async (m, max) => { const r = await env.AI.run(m, { messages: msgs, max_tokens: max, temperature: 0.2 }); return String(lerTexto(r) || \"\").replace(/<think>[\\s\\S]*?<\\/think>/g, \"\").trim(); };\n    let txt = \"\", usado = modelo, falha1 = \"\";\n    try { txt = await gerar(modelo, 220); if (!txt) falha1 = \"resposta vazia do modelo principal\"; }\n    catch (e) { falha1 = String((e && e.message) || e); if (/neuron|quota|4006|429/i.test(falha1)) return J({ erro: \"cota\", detalhe: falha1.slice(0, 200) }, 429); }\n    if (!txt) {\n      usado = env.RESERVA || RESERVA_PADRAO;\n      try { txt = await gerar(usado, 260); } catch (e2) { const m2 = String((e2 && e2.message) || e2); const cota = /neuron|quota|4006|429/i.test(m2); return J({ erro: cota ? \"cota\" : \"ia\", detalhe: (\"principal: \" + falha1 + \" | reserva: \" + m2).slice(0, 300) }, cota ? 429 : 502); }\n      if (!txt) return J({ erro: \"ia\", detalhe: (\"principal: \" + falha1 + \" | reserva: resposta vazia\").slice(0, 300) }, 502);\n    }\n    // se a cota gr\u00e1tis de grava\u00e7\u00f5es do KV (1.000 por dia) acabar, a resposta continua sendo entregue\n    if (env.CONTAGEM) { try { await env.CONTAGEM.put(chave, String(usados + 1), { expirationTtl: 172800 }); } catch (e) {} }\n    return J({ choices: [{ message: { role: \"assistant\", content: txt } }], modelo: usado, aviso: falha1 ? \"modelo principal falhou: \" + falha1.slice(0, 120) : undefined, limite: lim, restantes: env.CONTAGEM ? Math.max(0, lim - usados - 1) : null });\n  },\n};\n\nfunction erroIA(e, J) {\n  const m = String((e && e.message) || e);\n  const cota = /neuron|quota|limit|4006|429/i.test(m);\n  return J({ erro: cota ? \"cota\" : \"ia\", detalhe: m.slice(0, 200) }, cota ? 429 : 502);\n}\n\nfunction lerTexto(r) {\n  return (r && (r.response || (r.choices && r.choices[0] && r.choices[0].message && r.choices[0].message.content) || (r.result && r.result.response))) || \"\";\n}\n\nasync function hash(s) {\n  const d = await crypto.subtle.digest(\"SHA-256\", new TextEncoder().encode(s));\n  return [...new Uint8Array(d)].slice(0, 12).map(b => b.toString(16).padStart(2, \"0\")).join(\"\");\n}\n";
 { const cid=()=>{ let c=LS.get("aiCid",""); if(!c){ c=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2)); LS.set("aiCid",c); } return c; };
   const today=()=>new Date().toISOString().slice(0,10);
@@ -9921,61 +9921,166 @@ body.eco #newsAsk .panel{background:var(--card)!important}
 #newsAsk .nw{font-size:34px;line-height:1}
 #newsAsk ul{margin:8px 0 4px;padding-left:20px} #newsAsk li{margin:4px 0;font-size:15px}
 #newsAsk .row{display:flex;gap:10px;margin-top:14px} #newsAsk .row .btn{flex:1;min-height:48px}
+/* ---- vídeos do tour de novidades (2.0 Vitral) ---- */
+.nxs{--nxh:30px}
+.nxs .nxh{position:absolute;left:0;right:0;top:0;z-index:2;background:var(--bg);transition:background .5s}
+.nxscroll{position:absolute;inset:0;overflow:hidden}
+.nxtx{padding-top:36px!important;transition:transform 2.6s ease-in-out}
+.nxv.scrl .nxtx{transform:translateY(-120px)}
+.nxb{position:absolute;z-index:2;white-space:nowrap;transition:left .7s cubic-bezier(.3,1.3,.5,1),top .7s cubic-bezier(.3,1.3,.5,1),opacity .4s,transform .4s;background:var(--card)!important}
+#nxMap{left:8px;top:200px}#nxNote{left:204px;top:140px}#nxFoc{left:176px;top:200px}
+.nxdk{position:absolute;left:10px;right:10px;top:197px;height:30px;border-radius:16px;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 80%,transparent);opacity:0;transform:scale(.9);transition:opacity .4s,transform .4s;z-index:1}
+.nxv.dockon .nxdk{opacity:1;transform:none}
+.nxv.dockon #nxMap{left:20px;top:201px}.nxv.dockon #nxNote{left:84px;top:201px}.nxv.dockon #nxFoc{left:120px;top:201px}
+.nxv.dockon.nomap #nxMap{opacity:0;transform:scale(.4)}.nxv.dockon.nomap #nxNote{left:20px}.nxv.dockon.nomap #nxFoc{left:56px}
+.nxs .tvpl{z-index:2;background:var(--bg);transition:bottom .5s,background .5s}
+.nxs .tvdial{transition:opacity .4s,flex .5s,margin .5s}
+.nxtabs{position:absolute;left:0;right:0;bottom:0;height:40px;z-index:3;display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:var(--card);transform:translateY(105%);transition:transform .5s,background .5s;font-size:8.5px;color:var(--muted)}
+.nxtabs span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}.nxtabs b{font-size:13px;font-weight:400;line-height:1}
+.nxtabs span.on{color:var(--accent);font-weight:700}
+.nxv.abason .nxtabs{transform:none}
+.nxv.abason .tvpl{bottom:40px}
+.nxv.abason .tvdial{opacity:0;flex:0 0 0;margin:0}
+.nxv.abason .nxb,.nxv.abason .nxdk{margin-top:-40px}
+.nxv.glasson .nxh,.nxv.glasson .tvpl,.nxv.glasson .nxtabs{background:color-mix(in srgb,var(--card) 45%,transparent);-webkit-backdrop-filter:blur(5px) saturate(1.6);backdrop-filter:blur(5px) saturate(1.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
+.nxv.glasson .nxb,.nxv.glasson .nxdk{background:color-mix(in srgb,var(--card) 45%,transparent)!important;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+.nxsh{position:absolute;left:0;right:0;bottom:0;z-index:4;padding:8px 10px 10px;border-radius:16px 16px 0 0;background:color-mix(in srgb,var(--card) 70%,transparent);-webkit-backdrop-filter:blur(8px) saturate(1.6);backdrop-filter:blur(8px) saturate(1.6);box-shadow:0 -6px 20px rgba(0,0,0,.2);transform:translateY(105%);transition:transform .4s;text-align:left;font-size:10px}
+.nxv.shon .nxsh{transform:none}
+.nxsh small{display:block;font-weight:700;margin-bottom:5px;font-size:10.5px}
+.nxcards{display:flex;gap:6px;margin-bottom:4px}.nxcards span{flex:1;padding:6px 4px;border-radius:10px;border:1.5px solid var(--line);text-align:center;font-size:9.5px}.nxcards span.on{border-color:var(--accent);color:var(--accent);font-weight:700}
+.nxcards b{display:block;font-size:14px;font-weight:400}
+.nxrow{display:flex;align-items:center;gap:6px;padding:4px 0;border-top:1px solid var(--line)}.nxrow span{flex:1}
+.nxsw{width:24px;height:14px;border-radius:8px;background:var(--line);position:relative;transition:background .3s}.nxsw::after{content:"";position:absolute;left:2px;top:2px;width:10px;height:10px;border-radius:50%;background:#fff;transition:left .3s}
+.nxsw.on{background:var(--accent)}.nxsw.on::after{left:12px}
+.nxdr{position:absolute;left:0;top:0;bottom:0;width:72%;z-index:4;padding:10px 8px;background:var(--card);box-shadow:6px 0 20px rgba(0,0,0,.2);transform:translateX(-105%);transition:transform .4s;text-align:left;font-size:10px}
+.nxv.dron .nxdr{transform:none}
+.nxdr div{padding:6px 4px;border-radius:8px}.nxdr div.hl{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);font-weight:700}
+.nxbadge{position:absolute;left:50%;top:44%;z-index:5;transform:translate(-50%,-50%) scale(.6);opacity:0;padding:8px 14px;border-radius:14px;background:rgba(20,16,12,.85);color:#fff;font:700 13px -apple-system,sans-serif;text-align:center;white-space:nowrap;transition:opacity .4s,transform .4s}
+.nxbadge small{display:block;font-weight:400;font-size:10px;opacity:.85}
+.nxv.badge .nxbadge{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.nxver{display:inline-block;margin:0 0 6px;padding:2px 9px;border-radius:10px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);font:700 12px -apple-system,sans-serif}
+.nxhist{text-align:left;font-size:13px;margin:6px 0 0}.nxhist div{padding:6px 0;border-top:1px solid var(--line)}.nxhist b{color:var(--accent)}
 </style>
 <script>
-/* Novidades do app. A CADA ATUALIZAÇÃO: acrescente uma entrada em NEWS (id = data) com o resumo e os passos do tutorial,
-   e acrescente os mesmos assuntos ao tour principal (TOUR_ADD). Quem já usa o app vê um aviso perguntando se quer ver o tutorial;
+/* Novidades do app — veja qa/NOVIDADES.md (regra: toda versão grande ganha nome, entrada em VERSOES/NEWS,
+   tour visual com vídeo e os mesmos passos nos tours fixos). Quem já usa o app vê o aviso uma vez por versão;
    "Não quero ver" faz o aviso daquela versão não voltar. O tutorial fica no menu ☰ → Novidades do app. */
 (function(){
   const $=id=>document.getElementById(id);
   const uix=()=>window.UIX?UIX.get():{};
   const setU=o=>{ if(window.UIX) UIX.set(Object.assign(UIX.get(),o)); };
+  // Histórico com nome. Nomes: objetos e imagens da fé, ligados ao que a versão trouxe.
+  const VERSOES=[
+    {v:"1.0",n:"Gênesis",d:"06/12/2026",o:"O começo: plano de 90 dias, leitura do dia e áudio"},
+    {v:"1.1",n:"Rosa dos Ventos",d:"07/12/2026",o:"Roda de navegação, busca e primeiros passos com o seu nome"},
+    {v:"1.2",n:"Pergaminho",d:"08/12/2026",o:"Pergunte à Bíblia, contexto histórico, devocional e seus dados na planilha"},
+    {v:"1.3",n:"Pastor",d:"12/12/2026",o:"A IA aprende a acolher: conversa leve, como no WhatsApp"},
+    {v:"2.0",n:"Vitral",d:"20/12/2026",o:"Sua tela do seu jeito: barra de abas, botões à escolha e efeito vidro"}
+  ];
+  window.B90_VERSOES=VERSOES;
+  // ---------- vídeo (mesmo estilo dos outros tours) ----------
+  const TX=`<sup>1</sup>No princípio, Deus criou o céu e a terra. <sup>2</sup>A terra estava vazia e escura. <sup>3</sup>Deus disse: “Haja luz”. E houve luz. <sup>4</sup>Deus viu que a luz era boa, e separou a luz das trevas. <sup>5</sup>Chamou a luz de dia e as trevas de noite. Houve uma tarde e uma manhã: o primeiro dia. <sup>6</sup>Deus disse: “Haja um firmamento no meio das águas”.`;
+  const nxMock=k=>`<div class="tvid nxv" id="tv" data-k="${k}"><div class="tvscr nxs">
+    <div class="nxscroll"><div class="tvtx nxtx"><b class="tvd">Dia 3 · Gênesis 1</b><p>${TX}</p></div></div>
+    <div class="tvh nxh" id="nxH"><span id="nxMenu">☰</span> <b>Bíblia 90</b><span>🔍 ⌃</span></div>
+    <i class="nxdk"></i><span class="tvb nxb" id="nxMap">🗺 Mapa</span><span class="tvb nxb" id="nxNote">📝</span><span class="tvb nxb" id="nxFoc">⤢ Foco</span>
+    <div class="tvpl"><i>⏮</i><i class="m">▶</i><i>⏭</i><span class="tvdial" id="nxDial"></span><i>1×</i></div>
+    <div class="nxtabs"><span><b>🗓</b>Plano</span><span class="on" id="nxTH"><b>📖</b>Hoje</span><span id="nxTE"><b>🖍</b>Estudo</span><span><b>💬</b>Pergunte</span><span><b>☰</b>Menu</span></div>
+    <div class="nxsh" id="nxSh"></div>
+    <div class="nxdr"><div><b>Bíblia 90</b></div><div>📖 Leitura de hoje</div><div>💬 Pergunte à Bíblia</div><div id="nxDrU">🎛 Personalizar a tela</div><div>✨ Novidades do app</div></div>
+    <div class="nxbadge" id="nxBadge"></div>
+    <div class="tvcap" id="tvCap"></div>
+   </div><i class="tvf" id="tvF"></i><button class="tpvp tvpp" id="tvPP" aria-label="Pausar o vídeo">⏸</button></div>`;
+  const SH={
+    nav:`<small>Navegação</small><div class="nxcards"><span class="on" id="nxCR"><b>◠</b>Roda no player</span><span id="nxCA"><b>▭</b>Barra de abas</span></div>`,
+    dock:`<small>Botões na tela</small><div class="nxrow"><span>Barra de atalhos</span><i class="nxsw" id="nxSD"></i></div><div class="nxrow"><span>🗺 Mapa</span><i class="nxsw on" id="nxSM"></i></div><div class="nxrow"><span>⤢ Foco</span><i class="nxsw on"></i></div><div class="nxrow"><span>📝 Nota</span><i class="nxsw on"></i></div>`,
+    glass:`<small>Aparência</small><div class="nxrow"><span>🪟 Efeito vidro</span><i class="nxsw" id="nxSG"></i></div>`
+  };
+  function nxPlay(k){
+    tvClear(); const V=$("tv"); if(!V) return; let on=true;
+    const q=s=>V.querySelector(s), F=q("#tvF");
+    const at=(sel,dx=.5,dy=.5)=>{ const e=q(sel); if(!e) return; const r=e.getBoundingClientRect(), b=V.getBoundingClientRect(); F.style.left=(r.left-b.left+r.width*dx)+"px"; F.style.top=(r.top-b.top+r.height*dy)+"px"; F.classList.add("show"); };
+    const tap=()=>{ F.classList.remove("tap"); void F.offsetWidth; F.classList.add("tap"); };
+    const hide=()=>F.classList.remove("show");
+    const cap=t=>{ const c=q("#tvCap"); c.textContent=t; c.classList.toggle("show",!!t); };
+    const add=(...c)=>V.classList.add(...c), rem=(...c)=>V.classList.remove(...c);
+    const sheet=s=>{ q("#nxSh").innerHTML=SH[s]||""; add("shon"); };
+    const sw=id=>{ const e=q(id); if(e) e.classList.toggle("on"); };
+    const badge=(t,s)=>{ q("#nxBadge").innerHTML=`${t}<small>${s||""}</small>`; add("badge"); };
+    const reset=()=>{ V.className="tvid nxv"; F.className="tvf"; cap(""); q("#nxSh").innerHTML=""; ["#nxTH","#nxTE","#nxDrU"].forEach(s=>q(s).classList.remove("on","hl")); q("#nxTH").classList.add("on"); };
+    const S={
+      intro:[[500,()=>badge("Versão 2.0 · Vitral","sua tela, do seu jeito")],[1700,()=>rem("badge")],
+        [300,()=>{ add("abason"); cap("Barra de abas, se você preferir"); }],[1700,()=>{ add("dockon"); cap("Seus botões juntos, numa barra só"); }],
+        [1700,()=>{ add("glasson","scrl"); cap("E o efeito vidro"); }],[2600,()=>cap("Tudo opcional: você escolhe")],[1800,null]],
+      nav:[[500,()=>{ at("#nxDial"); cap("Hoje: a roda fica no player"); }],[1300,()=>{ hide(); sheet("nav"); cap("Em Personalizar a tela…"); }],
+        [1000,()=>at("#nxCA")],[700,tap],[250,()=>{ q("#nxCR").classList.remove("on"); q("#nxCA").classList.add("on"); cap("…escolha Barra de abas"); }],
+        [1000,()=>{ hide(); rem("shon"); add("abason"); cap("A roda sai e a barra fica embaixo"); }],
+        [1500,()=>{ at("#nxTE"); cap("Um toque troca de aba"); }],[700,tap],[200,()=>{ q("#nxTH").classList.remove("on"); q("#nxTE").classList.add("on"); }],
+        [1300,()=>{ hide(); cap("Pode voltar para a roda quando quiser"); }],[1800,null]],
+      dock:[[500,()=>cap("Antes: botões espalhados pela tela")],[1300,()=>{ ["#nxMap","#nxNote","#nxFoc"].forEach(s=>{ const e=q(s); e.style.boxShadow="0 0 0 2px var(--accent)"; TVT.push(setTimeout(()=>e.style.boxShadow="",900)); }); }],
+        [1200,()=>{ sheet("dock"); cap("Ligue a Barra de atalhos"); }],[700,()=>at("#nxSD")],[700,tap],[200,()=>sw("#nxSD")],
+        [500,()=>{ hide(); rem("shon"); add("dockon"); cap("Eles se juntam acima do player"); }],
+        [1900,()=>{ sheet("dock"); sw("#nxSD"); cap("Desligue o que não usa"); }],[700,()=>at("#nxSM")],[700,tap],[200,()=>sw("#nxSM")],
+        [500,()=>{ hide(); rem("shon"); add("nomap"); cap("O Mapa sai; os outros se ajeitam"); }],[2000,null]],
+      glass:[[500,()=>{ add("scrl"); cap("Sem vidro: barras sólidas"); }],[2700,()=>{ rem("scrl"); sheet("glass"); cap("Ligue o Efeito vidro"); }],
+        [700,()=>at("#nxSG")],[700,tap],[200,()=>sw("#nxSG")],[500,()=>{ hide(); rem("shon"); add("glasson"); cap("O texto aparece por trás, translúcido"); }],
+        [600,()=>add("scrl")],[2800,()=>cap("No modo econômico ele desliga sozinho")],[1800,null]],
+      onde:[[500,()=>{ at("#nxMenu"); cap("Toque no ☰"); }],[700,tap],[250,()=>{ hide(); add("dron"); }],
+        [800,()=>at("#nxDrU")],[700,tap],[200,()=>q("#nxDrU").classList.add("hl")],
+        [500,()=>{ hide(); rem("dron"); sheet("dock"); cap("Tudo num lugar só"); }],
+        [2200,()=>cap("Também em Ajustes ⚙")],[1700,null]]
+    }[k];
+    const run=()=>{ reset(); let acc=0; S.forEach(([d,f])=>{ acc+=d; TVT.push(setTimeout(()=>{ if(on&&f) f(); },acc)); }); TVT.push(setTimeout(()=>{ if(on) run(); },acc+200)); };
+    const pp=q("#tvPP"); pp.onclick=()=>{ on=!on; pp.textContent=on?"⏸":"▶"; pp.setAttribute("aria-label",on?"Pausar o vídeo":"Tocar o vídeo"); TVT.forEach(clearTimeout); TVT=[]; if(on) run(); };
+    TVSTOP.push(()=>{ on=false; }); setTimeout(run,250);
+  }
+  const tog=(id,t,d,c)=>`<label class="ttog"><span><b>${t}</b><small>${d}</small></span><input type="checkbox" id="${id}" ${c?"checked":""}><i></i></label>`;
+  const V=VERSOES[VERSOES.length-1];
   const NEWS=[
-    {id:"2026-12-20",t:"Sua tela, do seu jeito",
+    {id:"2026-12-20",v:V.v,n:V.n,t:"Sua tela, do seu jeito",
      resumo:["Escolha entre a roda no player ou uma barra de abas embaixo","Escolha quais botões aparecem e em que ordem","Junte os botões numa barra de atalhos que não cobre o texto","Efeito vidro, como no iPhone"],
      steps:[
-      ()=>({i:"✨",h:"Novidades: sua tela, do seu jeito",p:"Agora você escolhe como o app fica: a navegação, os botões que aparecem e até um efeito de vidro. Vamos ver em 4 passos rápidos — dá para mudar tudo depois."}),
-      ()=>({i:"🧭",h:"Roda ou barra de abas",p:"A roda no player continua do mesmo jeito. Se preferir, troque por uma barra de abas fixa embaixo: Plano, Hoje, Estudo, Pergunte e Menu. Toque para experimentar.",
-        html:`<div class="tact"><button class="btn${uix().nav==="abas"?"":" ghost"}" id="nwAbas">Usar a barra de abas</button><button class="btn${uix().nav==="abas"?" ghost":""}" id="nwRoda">Manter a roda</button></div>`,
-        after:()=>{ $("nwAbas").onclick=()=>{ setU({nav:"abas"}); drawTour(); }; $("nwRoda").onclick=()=>{ setU({nav:"roda"}); drawTour(); }; }}),
-      ()=>({i:"🔘",h:"Escolha seus botões",p:"Mapa, modo foco, legenda, nota, voltar ao topo, Pergunte, Buscar e Aparência: ligue só os que você usa e mude a ordem. Juntando numa barra de atalhos, eles ficam lado a lado acima do player, sem cobrir a leitura.",
-        html:`<div class="tact"><label class="ttog"><span><b>Barra de atalhos</b><small>Botões juntos acima do player</small></span><input type="checkbox" id="nwDock" ${uix().dock?"checked":""}><i></i></label></div>`,
-        after:()=>{ $("nwDock").onchange=e=>setU({dock:e.target.checked}); }}),
-      ()=>({i:"🪟",h:"Efeito vidro",p:"Deixa as barras e o player translúcidos, como no iPhone. Em celular mais simples pode pesar um pouco; no modo econômico ele desliga sozinho.",
-        html:`<div class="tact"><label class="ttog"><span><b>Efeito vidro</b><small>Barras translúcidas</small></span><input type="checkbox" id="nwGlass" ${uix().glass?"checked":""}><i></i></label></div>`,
-        after:()=>{ $("nwGlass").onchange=e=>setU({glass:e.target.checked}); }}),
-      ()=>({i:"🎛",h:"Tudo isso fica em Personalizar a tela",p:"No menu ☰ ou em Ajustes, em “Personalizar a tela”. Lá você também esconde botões do topo e volta ao padrão com um toque. E as dicas do app agora aparecem no alto da tela, sem cobrir os botões.",
-        html:`<div class="tact"><button class="btn ghost" id="nwOpen">Abrir Personalizar a tela agora</button></div>`,
-        after:()=>{ $("nwOpen").onclick=()=>{ endNews(); setTimeout(()=>{ if(window.uixOpen) uixOpen(); },250); }; }})
+      ()=>({i:"✨",h:`Versão ${V.v} · ${V.n}`,p:"Agora você escolhe como o app fica: a navegação, os botões que aparecem e até um efeito de vidro, como num vitral. São 4 passos rápidos, e dá para mudar tudo depois.",
+        html:nxMock("intro"),after:()=>nxPlay("intro")}),
+      ()=>({i:"🧭",h:"Roda ou barra de abas",p:"A roda no player continua do mesmo jeito. Se preferir, troque por uma barra de abas fixa embaixo: Plano, Hoje, Estudo, Pergunte e Menu.",
+        html:nxMock("nav")+`<div class="tact"><button class="btn${uix().nav==="abas"?"":" ghost"}" id="nwAbas">Usar a barra de abas</button><button class="btn${uix().nav==="abas"?" ghost":""}" id="nwRoda">Manter a roda</button></div>`,
+        after:()=>{ nxPlay("nav"); $("nwAbas").onclick=()=>{ setU({nav:"abas"}); drawTour(); }; $("nwRoda").onclick=()=>{ setU({nav:"roda"}); drawTour(); }; }}),
+      ()=>({i:"🔘",h:"Escolha seus botões",p:"Mapa, foco, legenda, nota, voltar ao topo, Pergunte, Buscar e Aparência: ligue só os que você usa e mude a ordem. Na barra de atalhos eles ficam lado a lado, sem cobrir a leitura.",
+        html:nxMock("dock")+`<div class="tact">${tog("nwDock","Barra de atalhos","Botões juntos acima do player",uix().dock)}</div>`,
+        after:()=>{ nxPlay("dock"); $("nwDock").onchange=e=>setU({dock:e.target.checked}); }}),
+      ()=>({i:"🪟",h:"Efeito vidro",p:"Deixa as barras e o player translúcidos: o texto aparece por trás, como num vitral. Em celular mais simples pode pesar um pouco; no modo econômico ele desliga sozinho.",
+        html:nxMock("glass")+`<div class="tact">${tog("nwGlass","Efeito vidro","Barras translúcidas",uix().glass)}</div>`,
+        after:()=>{ nxPlay("glass"); $("nwGlass").onchange=e=>setU({glass:e.target.checked}); }}),
+      ()=>({i:"🎛",h:"Tudo fica em Personalizar a tela",p:"No menu ☰ ou em Ajustes. Lá você também esconde botões do topo e volta ao padrão com um toque. As dicas do app agora aparecem no alto da tela, sem cobrir os botões.",
+        html:nxMock("onde")+`<div class="tact"><button class="btn ghost" id="nwOpen">Abrir Personalizar a tela agora</button></div><div class="nxhist"><b>Versões do app</b>${VERSOES.slice().reverse().map(x=>`<div><b>${x.v} · ${x.n}</b> <small class="muted">${x.d}</small><br><small>${x.o}</small></div>`).join("")}</div>`,
+        after:()=>{ nxPlay("onde"); $("nwOpen").onclick=()=>{ try{ endTour(); }catch(e){} setTimeout(()=>{ if(window.uixOpen) uixOpen(); },250); }; }})
      ]}
   ];
   window.NEWS=NEWS;
   // os mesmos assuntos entram no tour principal, antes de "Tudo pronto!"
-  const TOUR_ADD=[NEWS[0].steps[1],NEWS[0].steps[2],NEWS[0].steps[3]];
+  const TOUR_ADD=NEWS[0].steps.slice(1,4);
   try{ const k=TOUR.findIndex(f=>{ try{ return f().h==="Tudo pronto!"; }catch(e){ return false; } }); if(k>=0) TOUR.splice(k,0,...TOUR_ADD); }catch(e){}
   const latest=NEWS[NEWS.length-1].id;
   if(!LS.get("toured",false)) LS.set("newsSeen",latest); // quem é novo faz o tour completo, que já inclui isto
   function startNews(){ LS.set("newsSeen",latest); if(window.tourRun) tourRun("novidades"); }
-  function endNews(){ try{ endTour(); }catch(e){} }
   const tr=$("tour");
   window.newsTour=()=>startNews();
   // aviso de atualização (vidro): uma vez por versão; "Não quero ver" faz não voltar
   const sh=document.createElement("div"); sh.className="sheet"; sh.id="newsAsk"; document.body.appendChild(sh);
   function ask(){ const n=NEWS[NEWS.length-1];
-    sh.innerHTML=`<div class="panel" role="dialog" aria-labelledby="nwT"><div class="nw" aria-hidden="true">✨</div><h3 id="nwT">O app foi atualizado: ${n.t}</h3>
+    sh.innerHTML=`<div class="panel" role="dialog" aria-labelledby="nwT"><div class="nw" aria-hidden="true">✨</div><span class="nxver">Versão ${n.v} · ${n.n}</span><h3 id="nwT">O app foi atualizado: ${n.t}</h3>
       <ul>${n.resumo.map(x=>`<li>${x}</li>`).join("")}</ul><p class="small">Quer ver um tutorial rápido do que tem de novo?</p>
       <div class="row"><button type="button" class="btn ghost" id="nwNo">Não quero ver</button><button type="button" class="btn" id="nwYes">Ver o tutorial</button></div></div>`;
     openSheet("newsAsk");
-    $("nwYes").onclick=()=>{ sh.classList.remove("open"); startNews(n); };
+    $("nwYes").onclick=()=>{ sh.classList.remove("open"); startNews(); };
     $("nwNo").onclick=()=>{ LS.set("newsSeen",n.id); sh.classList.remove("open"); }; }
   sh.addEventListener("click",e=>{ if(e.target===sh) sh.classList.remove("open"); });
   function maybeAsk(){ if(!LS.get("toured",false)) return; if((LS.get("newsSeen","")||"")>=latest) return;
     const sp=$("splash"); if((sp&&!sp.hidden&&!sp.classList.contains("out"))||document.querySelector(".sheet.open")||(tr&&tr.classList.contains("open"))) return setTimeout(maybeAsk,1500);
     ask(); }
   setTimeout(maybeAsk,2500);
-  // menu ☰ → Novidades do app (para ver de novo quando quiser)
   function addItem(){ if(document.querySelector('.ditem[data-act="news"]')) return true; const ref=document.querySelector('.ditem[data-act="uix"]'); if(!ref) return false;
-    ref.insertAdjacentHTML("afterend",'<button class="ditem" data-act="news"><i>✨</i><span><b>Novidades do app</b><em>Tutorial do que mudou</em></span></button>'); return true; }
+    ref.insertAdjacentHTML("afterend",`<button class="ditem" data-act="news"><i>✨</i><span><b>Novidades do app</b><em>Versão ${V.v} · ${V.n}</em></span></button>`); return true; }
   if(!addItem()) setTimeout(addItem,1500);
   document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="news"]'); if(!b) return; e.stopPropagation(); e.preventDefault(); const bg=$("drawerBg"); if(bg) bg.click(); startNews(); },true);
 })();
