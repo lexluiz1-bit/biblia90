@@ -1431,7 +1431,7 @@ window.Splash=(function(){
       <button class="iconbtn" id="openSearch" aria-label="Buscar na Bíblia" title="Buscar">🔍</button>
       <button class="iconbtn hb" id="openNotes" aria-label="Anotações">✎</button>
       <button class="iconbtn" id="openVoices" aria-label="Voz e áudio" title="Voz">🔊</button>
-      <button class="iconbtn hb" id="openPrefs" aria-label="Personalizar a tela e aparência">🎨</button>
+      <button class="iconbtn hb" id="openPrefs" aria-label="Preferências e personalização">🎨</button>
       <button class="iconbtn hb" id="openSettings" aria-label="Ajustes">⚙</button>
       <button class="iconbtn kebab" id="openDrawer" aria-label="Abrir menu" title="Menu">⋮</button>
     </div>
@@ -1567,7 +1567,7 @@ window.Splash=(function(){
   </div>
   <div class="field">
     <label>Aparência e modos de leitura</label>
-    <button class="btn ghost" id="gotoPrefs">🎨 Personalizar a tela e aparência</button>
+    <button class="btn ghost" id="gotoPrefs">🎨 Preferências e personalização</button>
   </div>
   <div class="field">
     <label>Tamanho da letra</label>
@@ -1760,7 +1760,7 @@ window.Splash=(function(){
     <button class="lnk" id="dClose" aria-label="Fechar menu">✕</button>
   </div>
   <div class="dsec">Leitura</div>
-  <button class="ditem" data-act="prefs"><i>🎨</i><span><b>Preferências de leitura</b><em id="dPrefs"></em></span></button>
+  <button class="ditem" data-act="prefs"><i>🎨</i><span><b>Preferências e personalização</b><em id="dPrefs"></em></span></button>
   <button class="ditem" data-act="voice"><i>🔊</i><span><b>Voz e áudio</b><em id="dVoice"></em></span></button>
   <button class="ditem" data-act="focus"><i>⤢</i><span><b>Modo foco</b><em>Só o texto, em tela cheia</em></span></button>
   <div class="dsec">Plano</div>
@@ -4010,7 +4010,7 @@ const TOUR=[
   ()=>({i:"🔊",h:"Escolha uma voz",p:"Ouça e escolha quem vai ler para você. Dá para trocar a qualquer momento em Voz e áudio.",html:`<div class="tact"><button class="btn" id="tVoice">🔊 Escolher a voz</button></div>`,after:()=>{ $("tVoice").onclick=()=>{ $("openVoices").click(); }; }}),
   ()=>({i:"📊",h:"Progresso na planilha",p:"Seus dias lidos, anotações e estudos ficam também na planilha do Google, para usar em outro aparelho. O Claude pode pedir permissão na primeira vez.",html:`<div class="tact"><button class="btn ghost" id="tSync">Conectar agora</button><span class="small" id="tSyncInfo"></span></div>`,after:()=>{ $("tSync").onclick=async()=>{ $("tSyncInfo").textContent="Conectando…"; await pullSheet(); $("tSyncInfo").textContent=$("syncTxt").textContent.replace("Abrir planilha",""); }; }}),
   // ---- preferências, explicadas e escolhidas aqui mesmo ----
-  ()=>({i:"🎨",h:"A cara do app",p:"O tema muda as cores do app inteiro: fundo, letra e destaques. Toque para experimentar — você vê na hora. E dá para montar o seu próprio tema: escolha a cor do fundo e da letra aqui embaixo ou, quando quiser, no menu ☰ → Personalizar a tela → Aparência da leitura.",
+  ()=>({i:"🎨",h:"A cara do app",p:"O tema muda as cores do app inteiro: fundo, letra e destaques. Toque para experimentar — você vê na hora. E dá para montar o seu próprio tema: escolha a cor do fundo e da letra aqui embaixo ou, quando quiser, no menu ☰ → Preferências e personalização.",
     html:`${typeof uvHTML==="function"?uvHTML():""}<div class="tthemes">${["auto","claro","sepia","kindle","papel","verde","escuro","noturno","ambar","matrix","contrasteC","oled"].map(id=>{ const t=THEMES[id], tv=id==="auto"?{v:{bg:"#f6f1e7",ink:"#2b2520"}}:themeVars(id); return `<button data-th="${id}" class="${prefs.theme===id?"on":""}" style="background:${id==="auto"?"linear-gradient(225deg,#1a1714 0 30%,#f6f1e7 30%)":tv.v.bg};color:${id==="auto"?"#2b2520":tv.v.ink}"><b>Aa</b><span>${t.n}</span></button>`; }).join("")}</div>
       <div class="tmeu"><b>🎨 Montar meu tema</b><label>Fundo <input type="color" id="tBg"></label><label>Letra <input type="color" id="tInk"></label></div>
       ${tourToggle("pfMinimal","Visualização minimalista","sem bordas nem cartões, só o fundo do app")}`,
@@ -4032,7 +4032,7 @@ const TOUR=[
       const s=$("tBs"), sv=v=>+v?v+"%":"sem sombra"; s.value=prefs.bsi||0; $("tBsV").textContent=sv(s.value); s.oninput=()=>{ $("pfBsi").value=s.value; $("pfBsi").dispatchEvent(new Event("input",{bubbles:true})); $("tBsV").textContent=sv(s.value); };
       tourToggles(); }}),
   ()=>({i:"🔤",h:"Tamanho da leitura",p:"Deixe a letra do jeito que fica confortável para os seus olhos: escolha a fonte, o tamanho e os espaços. O exemplo abaixo mostra como vai ficar.",
-    html:`${tpvHTML()}<p class="tnote" style="margin:2px 0 6px">💡 Você também pode importar suas próprias fontes em <b>☰ → Personalizar a tela</b>.</p>
+    html:`${tpvHTML()}<p class="tnote" style="margin:2px 0 6px">💡 Você também pode importar suas próprias fontes em <b>☰ → Preferências e personalização</b>.</p>
       <label class="trng">Fonte<select id="tFont"></select></label>
       <label class="trng">Tamanho da letra <b id="tFsV"></b><input type="range" id="tFs" min="14" max="34" step="1"></label>
       <label class="trng">Espaço entre as linhas <b id="tLhV"></b><input type="range" id="tLh" min="1.3" max="2.4" step="0.05"></label>
@@ -4099,7 +4099,7 @@ const TOUR=[
     html:`<label class="trng">Brilho do app <b id="tBrV"></b><input type="range" id="tBr" min="30" max="100" step="5"></label>
       ${tourToggle("pfEco","Super economia de bateria","sem animações nem transparências, fundo preto")}
       ${matchMedia("(pointer:coarse)").matches?tourToggle("pfAppFS","Tela cheia no celular","o app ocupa a tela toda, como um aplicativo"):""}
-      <p class="tnote">Tudo isso fica em <b>☰ → Personalizar a tela</b>, e lá você tem ainda mais ferramentas de personalização: <b>importar uma fonte sua</b>, montar o seu tema com as cores que quiser, ajustar a espessura e os espaços da letra, a velocidade da rolagem e o botão <b>Restaurar padrão</b>.</p>`,
+      <p class="tnote">Tudo isso fica em <b>☰ → Preferências e personalização</b>, e lá você tem ainda mais ferramentas de personalização: <b>importar uma fonte sua</b>, montar o seu tema com as cores que quiser, ajustar a espessura e os espaços da letra, a velocidade da rolagem e o botão <b>Restaurar padrão</b>.</p>`,
     after:()=>{ const r=$("tBr"); r.value=$("pfBright").value; $("tBrV").textContent=r.value+"%"; r.oninput=()=>{ $("pfBright").value=r.value; $("pfBright").dispatchEvent(new Event("input",{bubbles:true})); $("tBrV").textContent=r.value+"%"; }; tourToggles(); }}),
   ()=>({i:"✨",h:"Tudo pronto!",p:"Na roda do player você troca entre Plano, Hoje e Estudo. O ☰ no topo abre as configurações e as Preferências — e você pode rever este tour por lá quando quiser."})
 ];
@@ -9246,7 +9246,7 @@ window.LLM={ready:false,loading:false,pct:0,msg:"",engine:null,id:null,err:""};
 }
 // ---------- servidor de IA próprio (Cloudflare Worker ou compatível com OpenAI) + servidor do app com limite diário ----------
 const B90_AI_URL="https://biblia90-ia.lexluiz1.workers.dev/"; // endereço do servidor de IA do app (Cloudflare Worker); vazio = opção escondida
-const B90_AI_LIMIT=15; window.B90_VER="2.0 Vitral · 2026-12-21b"; // perguntas por aparelho por dia no servidor do app
+const B90_AI_LIMIT=15; window.B90_VER="2.0 Vitral · 2026-12-21c"; // perguntas por aparelho por dia no servidor do app
 const WORKER_SRC="// =====================================================================\n//  Servidor de IA do app \"B\u00edblia em 90 dias\" (Cloudflare Worker)\n//  - Recebe a pergunta do app, pede a resposta ao Workers AI e devolve.\n//  - N\u00c3O guarda perguntas nem respostas.\n//  - Se voc\u00ea vincular um KV chamado CONTAGEM, conta s\u00f3 QUANTAS perguntas\n//    cada aparelho fez no dia (um c\u00f3digo an\u00f4nimo), para aplicar o limite.\n//  Vari\u00e1veis opcionais (Configura\u00e7\u00f5es > Vari\u00e1veis):\n//    SENHA   -> se definida, s\u00f3 quem souber a senha consegue usar\n//    LIMITE  -> perguntas por aparelho por dia (padr\u00e3o 15)\n//    MODELO  -> modelo do Workers AI (padr\u00e3o abaixo)\n//    LIMITE_FORA -> perguntas fora do tema recusadas por aparelho por dia (padr\u00e3o 50)\n//    ROTEADOR -> modelo que escolhe a resposta preparada (padr\u00e3o: Llama 3.2 3B)\n//  Busca por significado: o app envia frases curtas (modo \"embed\") e recebe vetores;\n//  o roteador (modo \"rotear\") recebe a pergunta e at\u00e9 8 op\u00e7\u00f5es e devolve s\u00f3 o n\u00famero.\n//  Esses dois modos custam muito pouco e n\u00e3o descontam do limite di\u00e1rio de respostas.\n//  Economia: antes de responder, uma triagem curtinha (cerca de 1 neuron) confere se\n//  a pergunta \u00e9 sobre a B\u00edblia ou a f\u00e9. Se n\u00e3o for, recusa sem gastar a resposta\n//  completa e sem descontar do limite di\u00e1rio da pessoa.\n// =====================================================================\nconst VERSAO = \"2026-12-09 reserva\";\nconst RESERVA_PADRAO = \"@cf/meta/llama-3.2-3b-instruct\"; // usado se o modelo principal falhar ou vier vazio\nconst EMBED = \"@cf/baai/bge-m3\";              // compara o sentido das frases (multil\u00edngue)\nconst ROTEADOR_PADRAO = \"@cf/meta/llama-3.2-3b-instruct\"; // IA pequena que s\u00f3 escolhe um n\u00famero\nconst MODELO_PADRAO = \"@cf/google/gemma-4-26b-a4b-it\";\nconst LIMITE_POR_PESSOA = 15;\nconst LIMITE_FORA = 50;\nconst RECUSA = \"Desculpe, eu s\u00f3 ajudo com perguntas sobre a B\u00edblia e a f\u00e9. Pergunte, por exemplo, sobre um sentimento, um personagem ou um vers\u00edculo.\";\nconst TRIAGEM = \"Voc\u00ea faz a triagem de perguntas de um aplicativo da B\u00edblia. Responda s\u00f3 SIM ou NAO. Responda SIM se a pergunta tiver qualquer rela\u00e7\u00e3o com B\u00edblia, Deus, f\u00e9, religi\u00e3o, ora\u00e7\u00e3o, moral, sentimentos, fam\u00edlia, trabalho, sofrimento ou vida pessoal. Responda NAO s\u00f3 se for claramente sobre outro assunto, como esporte, receitas, pol\u00edtica, not\u00edcias, tecnologia, compras, jogos, piadas, tarefas escolares ou contas.\";\n// Regras fixas do servidor: o app n\u00e3o consegue troc\u00e1-las (evita uso do servidor para outros fins\n// e reduz respostas inventadas). A IA s\u00f3 pode usar o resumo e as passagens que o app envia.\nconst REGRAS = \"Voc\u00ea \u00e9 um assistente de estudo b\u00edblico de um aplicativo de leitura da B\u00edblia. Responda sempre em portugu\u00eas do Brasil, com tom acolhedor e simples, em no m\u00e1ximo 4 frases curtas. N\u00e3o tome partido entre igrejas. Use principalmente o resumo e as passagens que vierem na mensagem e mencione as refer\u00eancias recebidas entre par\u00eanteses. Se quiser indicar outro vers\u00edculo, escreva s\u00f3 a refer\u00eancia entre colchetes duplos, por exemplo [[Jo 3,16]], sem escrever o texto dele: o app mostra o texto da B\u00edblia e confere. Nunca escreva de mem\u00f3ria o texto de um vers\u00edculo entre aspas e n\u00e3o invente nomes, datas, parentescos ou fatos. Se o material recebido n\u00e3o responder \u00e0 pergunta, diga com honestidade que n\u00e3o encontrou isso nas passagens e sugira ler o cap\u00edtulo ou conversar com um padre ou pastor. Se a pergunta n\u00e3o tiver rela\u00e7\u00e3o com a B\u00edblia ou a f\u00e9, diga gentilmente que s\u00f3 ajuda com a B\u00edblia.\";\n\nexport default {\n  async fetch(req, env) {\n    const cors = {\n      \"Access-Control-Allow-Origin\": \"*\",\n      \"Access-Control-Allow-Methods\": \"GET, POST, OPTIONS\",\n      \"Access-Control-Allow-Headers\": \"Content-Type, Authorization, X-Cliente\",\n    };\n    const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...cors, \"Content-Type\": \"application/json; charset=utf-8\" } });\n    if (req.method === \"OPTIONS\") return new Response(null, { headers: cors });\n    const lim = Number(env.LIMITE || LIMITE_POR_PESSOA);\n    const modelo = env.MODELO || MODELO_PADRAO;\n    if (req.method === \"GET\") return J({ ok: true, app: \"biblia90\", versao: VERSAO, recursos: [\"respostas\", \"significado\", \"roteador\"], modelo, limite: lim, senha: !!env.SENHA, contagem: !!env.CONTAGEM });\n    if (req.method !== \"POST\") return J({ erro: \"metodo\" }, 405);\n    if (env.SENHA && (req.headers.get(\"Authorization\") || \"\") !== \"Bearer \" + env.SENHA) return J({ erro: \"senha\" }, 401);\n    if (!env.AI) return J({ erro: \"sem_ai\", detalhe: \"Vincule o Workers AI com o nome AI.\" }, 500);\n\n    let body;\n    try { body = await req.json(); } catch (e) { return J({ erro: \"json\" }, 400); }\n    // busca por significado: vetores das frases (n\u00e3o guarda nada)\n    if (body.modo === \"embed\") {\n      const textos = (Array.isArray(body.textos) ? body.textos : []).slice(0, 32).map(t => String(t).slice(0, 600)).filter(Boolean);\n      if (!textos.length) return J({ erro: \"vazio\" }, 400);\n      try {\n        const r = await env.AI.run(EMBED, { text: textos });\n        return J({ vetores: (r && (r.data || r.response)) || [] });\n      } catch (e) { return erroIA(e, J); }\n    }\n    // roteador: escolhe qual resposta preparada serve (devolve s\u00f3 o n\u00famero; 0 = nenhuma)\n    if (body.modo === \"rotear\") {\n      const pergunta = String(body.pergunta || \"\").slice(0, 300);\n      const ops = (Array.isArray(body.opcoes) ? body.opcoes : []).slice(0, 8).map((o, i) => `${i + 1}) ${String((o && o.t) || \"\").slice(0, 140)}`);\n      if (!pergunta || !ops.length) return J({ erro: \"vazio\" }, 400);\n      const sys = \"Voc\u00ea escolhe qual das perguntas preparadas de um aplicativo da B\u00edblia corresponde ao que o usu\u00e1rio quer saber. Responda apenas com o n\u00famero da op\u00e7\u00e3o. Se nenhuma servir, responda 0.\";\n      try {\n        const r = await env.AI.run(env.ROTEADOR || ROTEADOR_PADRAO, { messages: [{ role: \"system\", content: sys }, { role: \"user\", content: `Pergunta do usu\u00e1rio: ${pergunta}\\nOp\u00e7\u00f5es:\\n${ops.join(\"\\n\")}\\nN\u00famero:` }], max_tokens: 4, temperature: 0 });\n        const m = String(lerTexto(r)).match(/\\d+/);\n        return J({ n: m ? Math.min(Number(m[0]), ops.length) : 0 });\n      } catch (e) { return erroIA(e, J); }\n    }\n\n    // s\u00f3 a \u00faltima mensagem do usu\u00e1rio \u00e9 usada; as regras s\u00e3o sempre as do servidor\n    const ult = (Array.isArray(body.messages) ? body.messages : []).filter(m => m && m.role === \"user\" && typeof m.content === \"string\").pop();\n    if (!ult) return J({ erro: \"vazio\" }, 400);\n    const msgs = [{ role: \"system\", content: REGRAS }, { role: \"user\", content: ult.content.slice(0, 3000) }];\n\n    // limite por aparelho (s\u00f3 se o KV CONTAGEM estiver vinculado)\n    const dia = new Date().toISOString().slice(0, 10);\n    const quem = (req.headers.get(\"X-Cliente\") || \"\").replace(/[^a-z0-9-]/gi, \"\").slice(0, 40) || (\"ip-\" + (req.headers.get(\"CF-Connecting-IP\") || \"?\"));\n    let usados = 0, chave = \"\", foraN = 0;\n    const limFora = Number(env.LIMITE_FORA || LIMITE_FORA);\n    if (env.CONTAGEM) {\n      chave = dia + \":\" + await hash(quem);\n      try { usados = Number(await env.CONTAGEM.get(chave) || 0); foraN = Number(await env.CONTAGEM.get(chave + \":fora\") || 0); } catch (e) {}\n      if (usados >= lim) return J({ erro: \"limite\", limite: lim, restantes: 0 }, 429);\n    }\n    const restantes = env.CONTAGEM ? Math.max(0, lim - usados) : null;\n\n    // triagem barata: s\u00f3 a pergunta, sem as passagens, e resposta de 1 palavra\n    const pergunta = ((ult.content.match(/^Pergunta[^:\\n]*:\\s*(.+)$/m) || [])[1] || ult.content).slice(0, 300);\n    // se a pessoa insistiu em usar a IA (bot\u00e3o no app), pula a triagem; a pergunta conta no limite normal\n    if (!body.forcar && foraN < limFora) {\n      try {\n        const t = await env.AI.run(env.ROTEADOR || ROTEADOR_PADRAO, { messages: [{ role: \"system\", content: TRIAGEM }, { role: \"user\", content: pergunta }], max_tokens: 4, temperature: 0 });\n        const v = String(lerTexto(t)).trim().toUpperCase();\n        if (/^N[A\u00c3]O\\b/.test(v)) {\n          if (env.CONTAGEM) { try { await env.CONTAGEM.put(chave + \":fora\", String(foraN + 1), { expirationTtl: 172800 }); } catch (e) {} }\n          return J({ choices: [{ message: { role: \"assistant\", content: RECUSA } }], modelo, limite: lim, restantes, fora: true });\n        }\n      } catch (e) { /* se a triagem falhar, segue para a resposta normal */ }\n    }\n\n    // resposta: tenta o modelo principal; se falhar (ou vier vazio), usa o modelo reserva\n    const gerar = async (m, max) => { const r = await env.AI.run(m, { messages: msgs, max_tokens: max, temperature: 0.2 }); return String(lerTexto(r) || \"\").replace(/<think>[\\s\\S]*?<\\/think>/g, \"\").trim(); };\n    let txt = \"\", usado = modelo, falha1 = \"\";\n    try { txt = await gerar(modelo, 220); if (!txt) falha1 = \"resposta vazia do modelo principal\"; }\n    catch (e) { falha1 = String((e && e.message) || e); if (/neuron|quota|4006|429/i.test(falha1)) return J({ erro: \"cota\", detalhe: falha1.slice(0, 200) }, 429); }\n    if (!txt) {\n      usado = env.RESERVA || RESERVA_PADRAO;\n      try { txt = await gerar(usado, 260); } catch (e2) { const m2 = String((e2 && e2.message) || e2); const cota = /neuron|quota|4006|429/i.test(m2); return J({ erro: cota ? \"cota\" : \"ia\", detalhe: (\"principal: \" + falha1 + \" | reserva: \" + m2).slice(0, 300) }, cota ? 429 : 502); }\n      if (!txt) return J({ erro: \"ia\", detalhe: (\"principal: \" + falha1 + \" | reserva: resposta vazia\").slice(0, 300) }, 502);\n    }\n    // se a cota gr\u00e1tis de grava\u00e7\u00f5es do KV (1.000 por dia) acabar, a resposta continua sendo entregue\n    if (env.CONTAGEM) { try { await env.CONTAGEM.put(chave, String(usados + 1), { expirationTtl: 172800 }); } catch (e) {} }\n    return J({ choices: [{ message: { role: \"assistant\", content: txt } }], modelo: usado, aviso: falha1 ? \"modelo principal falhou: \" + falha1.slice(0, 120) : undefined, limite: lim, restantes: env.CONTAGEM ? Math.max(0, lim - usados - 1) : null });\n  },\n};\n\nfunction erroIA(e, J) {\n  const m = String((e && e.message) || e);\n  const cota = /neuron|quota|limit|4006|429/i.test(m);\n  return J({ erro: cota ? \"cota\" : \"ia\", detalhe: m.slice(0, 200) }, cota ? 429 : 502);\n}\n\nfunction lerTexto(r) {\n  return (r && (r.response || (r.choices && r.choices[0] && r.choices[0].message && r.choices[0].message.content) || (r.result && r.result.response))) || \"\";\n}\n\nasync function hash(s) {\n  const d = await crypto.subtle.digest(\"SHA-256\", new TextEncoder().encode(s));\n  return [...new Uint8Array(d)].slice(0, 12).map(b => b.toString(16).padStart(2, \"0\")).join(\"\");\n}\n";
 { const cid=()=>{ let c=LS.get("aiCid",""); if(!c){ c=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2)); LS.set("aiCid",c); } return c; };
   const today=()=>new Date().toISOString().slice(0,10);
@@ -9811,16 +9811,22 @@ body.eco #qdock,body.eco #nbar,body.eco #player,body.eco #uixSheet .panel{backgr
 /* prévia ao vivo em Personalizar a tela */
 .uxpv{position:sticky;top:-18px;z-index:3;display:flex;gap:12px;align-items:center;margin:6px -6px 4px;padding:10px 8px;border-radius:18px;background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);box-shadow:0 6px 18px rgba(0,0,0,.12)}
 body.eco .uxpv{background:var(--card)}
-.pvph{position:relative;flex:0 0 112px;height:150px;border-radius:16px;border:4px solid #2b2520;background:var(--bg);overflow:hidden;font:8px -apple-system,BlinkMacSystemFont,sans-serif;color:var(--ink)}
+.pvph{position:relative;flex:0 0 112px;height:150px;zoom:1.7;border-radius:16px;border:4px solid #2b2520;background:var(--bg);overflow:hidden;font:8px -apple-system,BlinkMacSystemFont,sans-serif;color:var(--ink)}
 .pvh{position:absolute;left:0;right:0;top:0;height:17px;display:flex;align-items:center;gap:3px;padding:0 4px;border-bottom:1px solid var(--line);background:var(--bg);z-index:2}
 .pvh b{flex:1;font-size:7.5px}.pvh i{font-style:normal;font-size:7px}
 .pvtx{position:absolute;left:6px;right:6px;top:21px;font-family:var(--rfont,Georgia,serif);line-height:var(--rlh,1.65);color:var(--ink);text-align:left;overflow:hidden;bottom:0}.pvtx b{display:block;font:600 6px -apple-system,sans-serif;color:var(--muted);margin-bottom:1px}
+.pvbg{position:absolute;inset:-4px;background-size:cover;background-position:center;z-index:0}.pvbg i{position:absolute;inset:0;background:var(--bg)}
+.pvph.hasbg .pvtx{z-index:1}
+.pvph.hasbg .pvh,.pvph.hasbg .pvpl,.pvph.hasbg .pvtabs{background:color-mix(in srgb,var(--bg) 72%,transparent)}
+.pvinfo small{font-size:12px}
 .pvdim{position:absolute;inset:0;z-index:4;background:#000;pointer-events:none}
+.uxsec{margin:26px 0 4px!important;padding-top:14px;border-top:2px solid var(--line);font-size:15px!important;letter-spacing:0!important;text-transform:none!important;color:var(--ink)!important}
 .uxjump{display:flex;gap:6px;margin:8px 0 2px}.uxjump button{flex:1;min-height:40px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 70%,transparent);color:var(--ink);font:600 13px -apple-system,sans-serif}
 #uxLook{margin-top:10px}#pfPanel{max-width:none;padding:0;margin:0;background:none!important;box-shadow:none!important;border:0!important;max-height:none!important;overflow:visible!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 #pfPanel .uxh4{margin:18px 0 8px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
 #pfPanel input[type=range]{accent-color:var(--accent)}
-.ditem[data-act="prefs"]{display:none!important}
+.ditem[data-act="uix"],#uixGo{display:none!important}
+#pfPanel #pfPreview{display:none}
 #pfPanel label.opt:has(#pfMap),#pfPanel label.opt:has(#pfFoc){display:none}
 .pvb{position:absolute;z-index:2;min-width:14px;height:13px;padding:0 3px;border-radius:7px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;font-size:7px;line-height:1;font-style:normal}
 .pvdock{position:absolute;left:5px;right:5px;bottom:32px;z-index:2;display:flex;gap:2px;justify-content:center;padding:2px;border-radius:9px;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 85%,transparent)}
@@ -9905,7 +9911,7 @@ body.eco .uxpv{background:var(--card)}
   setInterval(()=>{ if(!document.hidden) measure(); },1200); addEventListener("resize",measure);
 
   // tela de personalização (com vidro)
-  const sh=document.createElement("div"); sh.className="sheet"; sh.id="uixSheet"; sh.innerHTML='<div class="panel" role="dialog" aria-label="Personalizar a tela" id="uixPanel"></div>'; document.body.appendChild(sh);
+  const sh=document.createElement("div"); sh.className="sheet"; sh.id="uixSheet"; sh.innerHTML='<div class="panel" role="dialog" aria-label="Preferências e personalização" id="uixPanel"></div>'; document.body.appendChild(sh);
   sh.addEventListener("click",e=>{ if(e.target===sh) sh.classList.remove("open"); });
   const isVis=id=>{ const e=$(id); return !!e&&getComputedStyle(e).display!=="none"; };
 
@@ -9914,15 +9920,15 @@ body.eco .uxpv{background:var(--card)}
   const PVH={openList:"📅",openSearch:"🔍",openNotes:"📝",openVoices:"🔊",openPrefs:"Aa",openSettings:"⚙"};
   const PVPOS={mapBtn:"left:5px;bottom:33px",focusBtn:"right:5px;bottom:33px",noteBtn:"right:5px;top:46px",legBtn:"right:5px;top:24px",toTop:"right:5px;bottom:50px"};
   let pvPrev=null, pvMsg="";
-  function jump(id){ const P=$("uixPanel"), el=$(id), pv=$("uxPv"); if(!P||!el) return; P.scrollTo({top:el.offsetTop-(pv?pv.offsetHeight+8:0)-8,behavior:"smooth"}); }
+  function jump(id){ if(id==="uxDyn") id="uxDynH"; const P=$("uixPanel"), el=$(id), pv=$("uxPv"); if(!P||!el) return; P.scrollTo({top:el.offsetTop-(pv?pv.offsetHeight+8:0)-8,behavior:"smooth"}); }
   const headOn=id=>!U.hoff.includes(id)&&(U.hon.includes(id)||isVis(id));
   function pvHTML(fl){ const ord=U.order.filter(id=>TOOLS.some(t=>t.id===id)&&!U.off.includes(id));
     const F=k=>fl.includes(k)?" pvfl":"";
     const btns=U.dock?`<div class="pvdock${F("b")}">${ord.map(id=>`<i class="pvb">${PVG[id]}</i>`).join("")}</div>`
       :ord.filter(id=>PVPOS[id]).map(id=>`<i class="pvb fl${F("b")}" style="${PVPOS[id]}">${PVG[id]}</i>`).join("");
-    return `<div class="pvph ${U.nav}${U.glass?" g":""}${F("g")}" aria-hidden="true">
+    return `<div class="pvph ${U.nav}${U.glass?" g":""}${F("g")}${document.documentElement.classList.contains("hasbg")?" hasbg":""}" aria-hidden="true">
       <div class="pvh${F("h")}"><i>☰</i><b>Bíblia 90</b>${HEAD.filter(h=>$(h.id)&&headOn(h.id)).map(h=>`<i>${PVH[h.id]}</i>`).join("")}</div>
-      <div class="pvtx${pvFlashLook?" pvfl":""}" style="${pvTxStyle()}"><b>Gênesis 1</b><span>No princípio, Deus criou o céu e a terra. A terra estava vazia e escura. Deus disse: “Haja luz”. E houve luz. Deus viu que a luz era boa e separou a luz das trevas. Chamou a luz de dia e as trevas de noite.</span></div><i class="pvdim" style="opacity:${(()=>{ const d=$("dimmer"); return d?getComputedStyle(d).opacity:0; })()}"></i>${btns}
+      ${pvBg()}<div class="pvtx${pvFlashLook?" pvfl":""}" style="${pvTxStyle()}"><b>Gênesis 1</b><span>No princípio, Deus criou o céu e a terra. A terra estava vazia e escura. Deus disse: “Haja luz”. E houve luz. Deus viu que a luz era boa e separou a luz das trevas. Chamou a luz de dia e as trevas de noite.</span></div><i class="pvdim" style="opacity:${(()=>{ const d=$("dimmer"); return d?getComputedStyle(d).opacity:0; })()}"></i>${btns}
       <div class="pvpl${F("n")}"><i>⏮</i><i class="m">▶</i><i>⏭</i>${U.nav==="roda"?'<span class="dl"></span>':'<span class="sp"></span>'}<i>1×</i></div>
       ${U.nav==="abas"?`<div class="pvtabs${F("n")}"><i>🗓</i><i class="on">📖</i><i>🖍</i><i>💬</i><i>☰</i></div>`:""}</div>
       <div class="pvinfo"><b>Prévia ao vivo</b><small>Ela acompanha você enquanto rola e mostra cada mudança na hora.</small><div class="pvlast" aria-live="polite">${pvMsg}</div></div>`; }
@@ -9935,24 +9941,27 @@ body.eco .uxpv{background:var(--card)}
     if(a.order.join()!==b.order.join()){ fl.push("b"); m="Ordem dos botões mudou"+(b.dock?"":" (vale na barra de atalhos)"); }
     if(a.hon.join()+a.hoff.join()!==b.hon.join()+b.hoff.join()){ fl.push("h"); const h=HEAD.find(h=>(a.hoff.includes(h.id)!==b.hoff.includes(h.id))||(a.hon.includes(h.id)!==b.hon.includes(h.id))); if(h) m=`${h.n} no topo: ${b.hoff.includes(h.id)?"escondido":"aparece"}`; }
     return {fl,m}; }
+  function pvBg(){ const r=document.documentElement; if(!r.classList.contains("hasbg")) return ""; const el=$("bgPhoto"); if(!el) return ""; const cs=getComputedStyle(el), img=el.style.backgroundImage||cs.backgroundImage; if(!img||img==="none") return "";
+    const bl=parseFloat(getComputedStyle(r).getPropertyValue("--bgBlur"))||0, dim=getComputedStyle(r).getPropertyValue("--bgDim").trim()||".55";
+    return `<div class="pvbg" style="background-image:${img.replace(/"/g,"'")};filter:blur(${(bl*.3).toFixed(1)}px)"><i style="opacity:${dim}"></i></div>`; }
   function pvTxStyle(){ let fs=19,fw=400; try{ fs=state.fs||19; fw=prefs.fw||400; }catch(e){} return `font-size:${(fs*.36).toFixed(1)}px;font-weight:${fw};word-spacing:calc(var(--ws,0px) * .36)`; }
   function pvRender(){ const el=$("uxPv"); if(!el) return; const d=pvDiff(pvPrev,U); if(d.m) pvMsg=d.m; el.innerHTML=pvHTML(d.fl); pvPrev=JSON.parse(JSON.stringify(U)); pvFlashLook=false; }
 
   // estrutura fixa: prévia, atalhos, opções da tela (redesenhadas), aparência da leitura (movida do antigo painel) e rodapé
   function skel(){ const P=$("uixPanel"); if($("uxDyn")) return;
-    P.innerHTML=`<h3>Personalizar a tela</h3><p class="small">Navegação, botões, aparência da leitura e efeito vidro, tudo aqui. Fica salvo só neste aparelho, e dá para voltar ao padrão quando quiser.</p><div class="uxpv" id="uxPv"></div>
-      <div class="uxjump"><button type="button" data-jump="uxDyn">🧭 Navegação e botões</button><button type="button" data-jump="uxLook">🎨 Aparência da leitura</button></div>
-      <div id="uxDyn"></div><div id="uxLook"></div>
+    P.innerHTML=`<h3>Preferências e personalização</h3><p class="small">Aparência da leitura e ajuste da tela (navegação, botões e vidro), tudo aqui. Fica salvo só neste aparelho, e dá para voltar ao padrão quando quiser.</p><div class="uxpv" id="uxPv"></div>
+      <div class="uxjump"><button type="button" data-jump="uxLook">🎨 Aparência</button><button type="button" data-jump="uxDyn">🧭 Ajuste da tela</button></div>
+      <div id="uxLook"></div><h4 class="uxsec" id="uxDynH">Ajuste da tela</h4><div id="uxDyn"></div>
       <div class="uxfoot"><button type="button" class="btn ghost" id="uxReset">Restaurar navegação e botões</button><button type="button" class="btn" id="uxOk">Pronto</button></div>`;
     const pp=document.querySelector("#prefsSheet .panel"); if(pp){ pp.id="pfPanel"; $("uxLook").appendChild(pp);
       const h=pp.querySelector("h3"); if(h){ h.textContent="Aparência da leitura"; h.className="uxh4"; }
       const r=$("pfReset"); if(r){ r.textContent="Restaurar a aparência"; const row=r.closest(".row"); if(row){ row.querySelectorAll("[data-close]").forEach(b=>b.remove()); row.classList.add("uxlookfoot"); } } }
-    $("uxLook").addEventListener("input",lookChanged); $("uxLook").addEventListener("change",lookChanged); $("uxLook").addEventListener("click",e=>{ const s=e.target.closest&&e.target.closest("#themeGrid .sw"); if(!s) return; const n=(s.querySelector(".nm")||{}).textContent||""; setTimeout(()=>{ pvMsg="Tema: "+n; pvFlashLook=true; pvRender(); },30); },true); }
+    $("uxLook").addEventListener("input",lookChanged); $("uxLook").addEventListener("change",lookChanged); $("uxLook").addEventListener("click",e=>{ const wp=e.target.closest&&e.target.closest("#wpGrid button,#bgDel"); if(wp){ setTimeout(()=>{ pvMsg=($("bgState")||{}).textContent||"Fundo mudou"; pvFlashLook=true; pvRender(); },120); return; } const s=e.target.closest&&e.target.closest("#themeGrid .sw"); if(!s) return; const n=(s.querySelector(".nm")||{}).textContent||""; setTimeout(()=>{ pvMsg="Tema: "+n; pvFlashLook=true; pvRender(); },30); },true); }
   function lookChanged(e){ const t=e.target; let m="";
     const f=t.closest&&t.closest(".field,.opt"); const lb=f&&(f.querySelector("label")||f);
     if(t.closest&&t.closest("#themeGrid")){ const b=t.closest(".sw"); m="Tema: "+((b&&b.querySelector(".nm")||{}).textContent||""); }
     else if(lb){ m=(lb.textContent||"").replace(/\s+/g," ").trim().split(/ · |\(|:/)[0].slice(0,46); if(t.type==="range"){ const v=f.querySelector("span[id$='V']"); m=m.replace(/\s*\S+$/, "")+(v?": "+v.textContent:""); } else if(t.type==="checkbox") m+=t.checked?" ligado":" desligado"; }
-    pvMsg=m||"Aparência mudou"; pvFlashLook=true; pvRender(); }
+    pvMsg=m||"Aparência mudou"; pvFlashLook=true; pvRender(); setTimeout(()=>{ const s=pvMsg; pvRender(); pvMsg=s; },450); }
   let pvFlashLook=false;
   // o antigo painel de Aparência agora abre aqui
   try{ const _os=openSheet; openSheet=function(id){ if(id==="prefsSheet"){ uixOpen("uxLook"); return; } return _os.apply(this,arguments); }; }catch(e){}
@@ -10066,7 +10075,7 @@ body.eco #newsAsk .panel{background:var(--card)!important}
     <div class="tvpl"><i>⏮</i><i class="m">▶</i><i>⏭</i><span class="tvdial" id="nxDial"></span><i>1×</i></div>
     <div class="nxtabs"><span><b>🗓</b>Plano</span><span class="on" id="nxTH"><b>📖</b>Hoje</span><span id="nxTE"><b>🖍</b>Estudo</span><span><b>💬</b>Pergunte</span><span><b>☰</b>Menu</span></div>
     <div class="nxsh" id="nxSh"></div>
-    <div class="nxdr"><div><b>Bíblia 90</b></div><div>📖 Leitura de hoje</div><div>💬 Pergunte à Bíblia</div><div id="nxDrU">🎛 Personalizar a tela</div><div>✨ Novidades do app</div></div>
+    <div class="nxdr"><div><b>Bíblia 90</b></div><div>📖 Leitura de hoje</div><div>💬 Pergunte à Bíblia</div><div id="nxDrU">🎨 Preferências e personalização</div><div>✨ Novidades do app</div></div>
     <div class="nxbadge" id="nxBadge"></div>
     <div class="tvcap" id="tvCap"></div>
    </div><i class="tvf" id="tvF"></i><button class="tpvp tvpp" id="tvPP" aria-label="Pausar o vídeo">⏸</button></div>`;
@@ -10091,7 +10100,7 @@ body.eco #newsAsk .panel{background:var(--card)!important}
       intro:[[500,()=>badge("Versão 2.0 · Vitral","sua tela, do seu jeito")],[1700,()=>rem("badge")],
         [300,()=>{ add("abason"); cap("Barra de abas, se você preferir"); }],[1700,()=>{ add("dockon"); cap("Seus botões juntos, numa barra só"); }],
         [1700,()=>{ add("glasson","scrl"); cap("E o efeito vidro"); }],[2600,()=>cap("Tudo opcional: você escolhe")],[1800,null]],
-      nav:[[500,()=>{ at("#nxDial"); cap("Hoje: a roda fica no player"); }],[1300,()=>{ hide(); sheet("nav"); cap("Em Personalizar a tela…"); }],
+      nav:[[500,()=>{ at("#nxDial"); cap("Hoje: a roda fica no player"); }],[1300,()=>{ hide(); sheet("nav"); cap("Em Preferências e personalização…"); }],
         [1000,()=>at("#nxCA")],[700,tap],[250,()=>{ q("#nxCR").classList.remove("on"); q("#nxCA").classList.add("on"); cap("…escolha Barra de abas"); }],
         [1000,()=>{ hide(); rem("shon"); add("abason"); cap("A roda sai e a barra fica embaixo"); }],
         [1500,()=>{ at("#nxTE"); cap("Um toque troca de aba"); }],[700,tap],[200,()=>{ q("#nxTH").classList.remove("on"); q("#nxTE").classList.add("on"); }],
@@ -10130,8 +10139,8 @@ body.eco #newsAsk .panel{background:var(--card)!important}
       ()=>({i:"🪟",h:"Efeito vidro",p:"Deixa as barras e o player translúcidos: o texto aparece por trás, como num vitral. Em celular mais simples pode pesar um pouco; no modo econômico ele desliga sozinho.",
         html:nxMock("glass")+`<div class="tact">${tog("nwGlass","Efeito vidro","Barras translúcidas",uix().glass)}</div>`,
         after:()=>{ nxPlay("glass"); $("nwGlass").onchange=e=>setU({glass:e.target.checked}); }}),
-      ()=>({i:"🎛",h:"Tudo fica em Personalizar a tela",p:"No menu ☰ ou em Ajustes. Lá você também esconde botões do topo e volta ao padrão com um toque. As dicas do app agora aparecem no alto da tela, sem cobrir os botões.",
-        html:nxMock("onde")+`<div class="tact"><button class="btn ghost" id="nwOpen">Abrir Personalizar a tela agora</button></div><div class="nxhist"><b>Versões do app</b>${VERSOES.slice().reverse().map(x=>`<div><b>${x.v} · ${x.n}</b> <small class="muted">${x.d}</small><br><small>${x.o}</small></div>`).join("")}</div>`,
+      ()=>({i:"🎛",h:"Tudo fica em Preferências e personalização",p:"No menu ☰, no botão 🎨 do topo ou em Ajustes. Lá ficam a aparência da leitura e o ajuste da tela. Você também esconde botões do topo e volta ao padrão com um toque. As dicas do app agora aparecem no alto da tela, sem cobrir os botões.",
+        html:nxMock("onde")+`<div class="tact"><button class="btn ghost" id="nwOpen">Abrir Preferências e personalização</button></div><div class="nxhist"><b>Versões do app</b>${VERSOES.slice().reverse().map(x=>`<div><b>${x.v} · ${x.n}</b> <small class="muted">${x.d}</small><br><small>${x.o}</small></div>`).join("")}</div>`,
         after:()=>{ nxPlay("onde"); $("nwOpen").onclick=()=>{ try{ endTour(); }catch(e){} setTimeout(()=>{ if(window.uixOpen) uixOpen(); },250); }; }})
      ]}
   ];
