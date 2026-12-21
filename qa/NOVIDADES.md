@@ -18,7 +18,7 @@ Vale para implementações ou melhorias grandes, que a pessoa vai notar na tela.
 
 ## 3b. Se for uma opção de personalização
 - A opção mora na tela Personalizar a tela (menu ☰ ou Ajustes), não espalhada por outros painéis.
-- Ela aparece na prévia ao vivo (mini tela fixa no topo, que acompanha a rolagem): acrescente o desenho em `pvHTML` e a frase da mudança em `pvDiff`.
+- A tela Preferências e personalização ocupa a tela toda, como os tours. A prévia fixa no topo muda conforme a seção (tema e fundo, letras em tamanho real, botões, como o texto aparece com ▶, ajuste da tela): ligue a opção nova a uma seção em `SECF` (ou crie uma em `pvCard`/`pvHTML`) e escreva a frase da mudança em `pvDiff`/`lookChanged`.
 - O passo do tour usa a mesma mini tela em vídeo (`nxMock`/`nxPlay`).
 
 ## 4. Testar

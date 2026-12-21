@@ -9246,7 +9246,7 @@ window.LLM={ready:false,loading:false,pct:0,msg:"",engine:null,id:null,err:""};
 }
 // ---------- servidor de IA próprio (Cloudflare Worker ou compatível com OpenAI) + servidor do app com limite diário ----------
 const B90_AI_URL="https://biblia90-ia.lexluiz1.workers.dev/"; // endereço do servidor de IA do app (Cloudflare Worker); vazio = opção escondida
-const B90_AI_LIMIT=15; window.B90_VER="2.0 Vitral · 2026-12-21c"; // perguntas por aparelho por dia no servidor do app
+const B90_AI_LIMIT=15; window.B90_VER="2.0 Vitral · 2026-12-21e"; // perguntas por aparelho por dia no servidor do app
 const WORKER_SRC="// =====================================================================\n//  Servidor de IA do app \"B\u00edblia em 90 dias\" (Cloudflare Worker)\n//  - Recebe a pergunta do app, pede a resposta ao Workers AI e devolve.\n//  - N\u00c3O guarda perguntas nem respostas.\n//  - Se voc\u00ea vincular um KV chamado CONTAGEM, conta s\u00f3 QUANTAS perguntas\n//    cada aparelho fez no dia (um c\u00f3digo an\u00f4nimo), para aplicar o limite.\n//  Vari\u00e1veis opcionais (Configura\u00e7\u00f5es > Vari\u00e1veis):\n//    SENHA   -> se definida, s\u00f3 quem souber a senha consegue usar\n//    LIMITE  -> perguntas por aparelho por dia (padr\u00e3o 15)\n//    MODELO  -> modelo do Workers AI (padr\u00e3o abaixo)\n//    LIMITE_FORA -> perguntas fora do tema recusadas por aparelho por dia (padr\u00e3o 50)\n//    ROTEADOR -> modelo que escolhe a resposta preparada (padr\u00e3o: Llama 3.2 3B)\n//  Busca por significado: o app envia frases curtas (modo \"embed\") e recebe vetores;\n//  o roteador (modo \"rotear\") recebe a pergunta e at\u00e9 8 op\u00e7\u00f5es e devolve s\u00f3 o n\u00famero.\n//  Esses dois modos custam muito pouco e n\u00e3o descontam do limite di\u00e1rio de respostas.\n//  Economia: antes de responder, uma triagem curtinha (cerca de 1 neuron) confere se\n//  a pergunta \u00e9 sobre a B\u00edblia ou a f\u00e9. Se n\u00e3o for, recusa sem gastar a resposta\n//  completa e sem descontar do limite di\u00e1rio da pessoa.\n// =====================================================================\nconst VERSAO = \"2026-12-09 reserva\";\nconst RESERVA_PADRAO = \"@cf/meta/llama-3.2-3b-instruct\"; // usado se o modelo principal falhar ou vier vazio\nconst EMBED = \"@cf/baai/bge-m3\";              // compara o sentido das frases (multil\u00edngue)\nconst ROTEADOR_PADRAO = \"@cf/meta/llama-3.2-3b-instruct\"; // IA pequena que s\u00f3 escolhe um n\u00famero\nconst MODELO_PADRAO = \"@cf/google/gemma-4-26b-a4b-it\";\nconst LIMITE_POR_PESSOA = 15;\nconst LIMITE_FORA = 50;\nconst RECUSA = \"Desculpe, eu s\u00f3 ajudo com perguntas sobre a B\u00edblia e a f\u00e9. Pergunte, por exemplo, sobre um sentimento, um personagem ou um vers\u00edculo.\";\nconst TRIAGEM = \"Voc\u00ea faz a triagem de perguntas de um aplicativo da B\u00edblia. Responda s\u00f3 SIM ou NAO. Responda SIM se a pergunta tiver qualquer rela\u00e7\u00e3o com B\u00edblia, Deus, f\u00e9, religi\u00e3o, ora\u00e7\u00e3o, moral, sentimentos, fam\u00edlia, trabalho, sofrimento ou vida pessoal. Responda NAO s\u00f3 se for claramente sobre outro assunto, como esporte, receitas, pol\u00edtica, not\u00edcias, tecnologia, compras, jogos, piadas, tarefas escolares ou contas.\";\n// Regras fixas do servidor: o app n\u00e3o consegue troc\u00e1-las (evita uso do servidor para outros fins\n// e reduz respostas inventadas). A IA s\u00f3 pode usar o resumo e as passagens que o app envia.\nconst REGRAS = \"Voc\u00ea \u00e9 um assistente de estudo b\u00edblico de um aplicativo de leitura da B\u00edblia. Responda sempre em portugu\u00eas do Brasil, com tom acolhedor e simples, em no m\u00e1ximo 4 frases curtas. N\u00e3o tome partido entre igrejas. Use principalmente o resumo e as passagens que vierem na mensagem e mencione as refer\u00eancias recebidas entre par\u00eanteses. Se quiser indicar outro vers\u00edculo, escreva s\u00f3 a refer\u00eancia entre colchetes duplos, por exemplo [[Jo 3,16]], sem escrever o texto dele: o app mostra o texto da B\u00edblia e confere. Nunca escreva de mem\u00f3ria o texto de um vers\u00edculo entre aspas e n\u00e3o invente nomes, datas, parentescos ou fatos. Se o material recebido n\u00e3o responder \u00e0 pergunta, diga com honestidade que n\u00e3o encontrou isso nas passagens e sugira ler o cap\u00edtulo ou conversar com um padre ou pastor. Se a pergunta n\u00e3o tiver rela\u00e7\u00e3o com a B\u00edblia ou a f\u00e9, diga gentilmente que s\u00f3 ajuda com a B\u00edblia.\";\n\nexport default {\n  async fetch(req, env) {\n    const cors = {\n      \"Access-Control-Allow-Origin\": \"*\",\n      \"Access-Control-Allow-Methods\": \"GET, POST, OPTIONS\",\n      \"Access-Control-Allow-Headers\": \"Content-Type, Authorization, X-Cliente\",\n    };\n    const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...cors, \"Content-Type\": \"application/json; charset=utf-8\" } });\n    if (req.method === \"OPTIONS\") return new Response(null, { headers: cors });\n    const lim = Number(env.LIMITE || LIMITE_POR_PESSOA);\n    const modelo = env.MODELO || MODELO_PADRAO;\n    if (req.method === \"GET\") return J({ ok: true, app: \"biblia90\", versao: VERSAO, recursos: [\"respostas\", \"significado\", \"roteador\"], modelo, limite: lim, senha: !!env.SENHA, contagem: !!env.CONTAGEM });\n    if (req.method !== \"POST\") return J({ erro: \"metodo\" }, 405);\n    if (env.SENHA && (req.headers.get(\"Authorization\") || \"\") !== \"Bearer \" + env.SENHA) return J({ erro: \"senha\" }, 401);\n    if (!env.AI) return J({ erro: \"sem_ai\", detalhe: \"Vincule o Workers AI com o nome AI.\" }, 500);\n\n    let body;\n    try { body = await req.json(); } catch (e) { return J({ erro: \"json\" }, 400); }\n    // busca por significado: vetores das frases (n\u00e3o guarda nada)\n    if (body.modo === \"embed\") {\n      const textos = (Array.isArray(body.textos) ? body.textos : []).slice(0, 32).map(t => String(t).slice(0, 600)).filter(Boolean);\n      if (!textos.length) return J({ erro: \"vazio\" }, 400);\n      try {\n        const r = await env.AI.run(EMBED, { text: textos });\n        return J({ vetores: (r && (r.data || r.response)) || [] });\n      } catch (e) { return erroIA(e, J); }\n    }\n    // roteador: escolhe qual resposta preparada serve (devolve s\u00f3 o n\u00famero; 0 = nenhuma)\n    if (body.modo === \"rotear\") {\n      const pergunta = String(body.pergunta || \"\").slice(0, 300);\n      const ops = (Array.isArray(body.opcoes) ? body.opcoes : []).slice(0, 8).map((o, i) => `${i + 1}) ${String((o && o.t) || \"\").slice(0, 140)}`);\n      if (!pergunta || !ops.length) return J({ erro: \"vazio\" }, 400);\n      const sys = \"Voc\u00ea escolhe qual das perguntas preparadas de um aplicativo da B\u00edblia corresponde ao que o usu\u00e1rio quer saber. Responda apenas com o n\u00famero da op\u00e7\u00e3o. Se nenhuma servir, responda 0.\";\n      try {\n        const r = await env.AI.run(env.ROTEADOR || ROTEADOR_PADRAO, { messages: [{ role: \"system\", content: sys }, { role: \"user\", content: `Pergunta do usu\u00e1rio: ${pergunta}\\nOp\u00e7\u00f5es:\\n${ops.join(\"\\n\")}\\nN\u00famero:` }], max_tokens: 4, temperature: 0 });\n        const m = String(lerTexto(r)).match(/\\d+/);\n        return J({ n: m ? Math.min(Number(m[0]), ops.length) : 0 });\n      } catch (e) { return erroIA(e, J); }\n    }\n\n    // s\u00f3 a \u00faltima mensagem do usu\u00e1rio \u00e9 usada; as regras s\u00e3o sempre as do servidor\n    const ult = (Array.isArray(body.messages) ? body.messages : []).filter(m => m && m.role === \"user\" && typeof m.content === \"string\").pop();\n    if (!ult) return J({ erro: \"vazio\" }, 400);\n    const msgs = [{ role: \"system\", content: REGRAS }, { role: \"user\", content: ult.content.slice(0, 3000) }];\n\n    // limite por aparelho (s\u00f3 se o KV CONTAGEM estiver vinculado)\n    const dia = new Date().toISOString().slice(0, 10);\n    const quem = (req.headers.get(\"X-Cliente\") || \"\").replace(/[^a-z0-9-]/gi, \"\").slice(0, 40) || (\"ip-\" + (req.headers.get(\"CF-Connecting-IP\") || \"?\"));\n    let usados = 0, chave = \"\", foraN = 0;\n    const limFora = Number(env.LIMITE_FORA || LIMITE_FORA);\n    if (env.CONTAGEM) {\n      chave = dia + \":\" + await hash(quem);\n      try { usados = Number(await env.CONTAGEM.get(chave) || 0); foraN = Number(await env.CONTAGEM.get(chave + \":fora\") || 0); } catch (e) {}\n      if (usados >= lim) return J({ erro: \"limite\", limite: lim, restantes: 0 }, 429);\n    }\n    const restantes = env.CONTAGEM ? Math.max(0, lim - usados) : null;\n\n    // triagem barata: s\u00f3 a pergunta, sem as passagens, e resposta de 1 palavra\n    const pergunta = ((ult.content.match(/^Pergunta[^:\\n]*:\\s*(.+)$/m) || [])[1] || ult.content).slice(0, 300);\n    // se a pessoa insistiu em usar a IA (bot\u00e3o no app), pula a triagem; a pergunta conta no limite normal\n    if (!body.forcar && foraN < limFora) {\n      try {\n        const t = await env.AI.run(env.ROTEADOR || ROTEADOR_PADRAO, { messages: [{ role: \"system\", content: TRIAGEM }, { role: \"user\", content: pergunta }], max_tokens: 4, temperature: 0 });\n        const v = String(lerTexto(t)).trim().toUpperCase();\n        if (/^N[A\u00c3]O\\b/.test(v)) {\n          if (env.CONTAGEM) { try { await env.CONTAGEM.put(chave + \":fora\", String(foraN + 1), { expirationTtl: 172800 }); } catch (e) {} }\n          return J({ choices: [{ message: { role: \"assistant\", content: RECUSA } }], modelo, limite: lim, restantes, fora: true });\n        }\n      } catch (e) { /* se a triagem falhar, segue para a resposta normal */ }\n    }\n\n    // resposta: tenta o modelo principal; se falhar (ou vier vazio), usa o modelo reserva\n    const gerar = async (m, max) => { const r = await env.AI.run(m, { messages: msgs, max_tokens: max, temperature: 0.2 }); return String(lerTexto(r) || \"\").replace(/<think>[\\s\\S]*?<\\/think>/g, \"\").trim(); };\n    let txt = \"\", usado = modelo, falha1 = \"\";\n    try { txt = await gerar(modelo, 220); if (!txt) falha1 = \"resposta vazia do modelo principal\"; }\n    catch (e) { falha1 = String((e && e.message) || e); if (/neuron|quota|4006|429/i.test(falha1)) return J({ erro: \"cota\", detalhe: falha1.slice(0, 200) }, 429); }\n    if (!txt) {\n      usado = env.RESERVA || RESERVA_PADRAO;\n      try { txt = await gerar(usado, 260); } catch (e2) { const m2 = String((e2 && e2.message) || e2); const cota = /neuron|quota|4006|429/i.test(m2); return J({ erro: cota ? \"cota\" : \"ia\", detalhe: (\"principal: \" + falha1 + \" | reserva: \" + m2).slice(0, 300) }, cota ? 429 : 502); }\n      if (!txt) return J({ erro: \"ia\", detalhe: (\"principal: \" + falha1 + \" | reserva: resposta vazia\").slice(0, 300) }, 502);\n    }\n    // se a cota gr\u00e1tis de grava\u00e7\u00f5es do KV (1.000 por dia) acabar, a resposta continua sendo entregue\n    if (env.CONTAGEM) { try { await env.CONTAGEM.put(chave, String(usados + 1), { expirationTtl: 172800 }); } catch (e) {} }\n    return J({ choices: [{ message: { role: \"assistant\", content: txt } }], modelo: usado, aviso: falha1 ? \"modelo principal falhou: \" + falha1.slice(0, 120) : undefined, limite: lim, restantes: env.CONTAGEM ? Math.max(0, lim - usados - 1) : null });\n  },\n};\n\nfunction erroIA(e, J) {\n  const m = String((e && e.message) || e);\n  const cota = /neuron|quota|limit|4006|429/i.test(m);\n  return J({ erro: cota ? \"cota\" : \"ia\", detalhe: m.slice(0, 200) }, cota ? 429 : 502);\n}\n\nfunction lerTexto(r) {\n  return (r && (r.response || (r.choices && r.choices[0] && r.choices[0].message && r.choices[0].message.content) || (r.result && r.result.response))) || \"\";\n}\n\nasync function hash(s) {\n  const d = await crypto.subtle.digest(\"SHA-256\", new TextEncoder().encode(s));\n  return [...new Uint8Array(d)].slice(0, 12).map(b => b.toString(16).padStart(2, \"0\")).join(\"\");\n}\n";
 { const cid=()=>{ let c=LS.get("aiCid",""); if(!c){ c=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2)); LS.set("aiCid",c); } return c; };
   const today=()=>new Date().toISOString().slice(0,10);
@@ -9826,7 +9826,7 @@ body.eco .uxpv{background:var(--card)}
 #pfPanel .uxh4{margin:18px 0 8px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
 #pfPanel input[type=range]{accent-color:var(--accent)}
 .ditem[data-act="uix"],#uixGo{display:none!important}
-#pfPanel #pfPreview{display:none}
+#pfPanel #pfPreview,#pfPanel .pfbtnpv{display:none}
 #pfPanel label.opt:has(#pfMap),#pfPanel label.opt:has(#pfFoc){display:none}
 .pvb{position:absolute;z-index:2;min-width:14px;height:13px;padding:0 3px;border-radius:7px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;font-size:7px;line-height:1;font-style:normal}
 .pvdock{position:absolute;left:5px;right:5px;bottom:32px;z-index:2;display:flex;gap:2px;justify-content:center;padding:2px;border-radius:9px;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 85%,transparent)}
@@ -9839,7 +9839,55 @@ body.eco .uxpv{background:var(--card)}
 .pvtabs i{font-style:normal}.pvtabs i.on{color:var(--accent)}
 .pvph.g .pvh,.pvph.g .pvpl,.pvph.g .pvtabs,.pvph.g .pvdock,.pvph.g .pvb{background:color-mix(in srgb,var(--card) 40%,transparent);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
 .pvph.g .pvtx{top:12px}
-#uixSheet .panel{scroll-padding-top:180px}
+
+/* Preferências e personalização em tela cheia, como os tours */
+#uixSheet.sheet{align-items:stretch;justify-content:stretch;padding:0!important}
+#uixSheet.sheet .panel#uixPanel{position:fixed!important;inset:0!important;width:100%!important;max-width:none!important;height:100%!important;max-height:none!important;margin:0!important;border-radius:0!important;border:0!important;background:var(--bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px calc(env(safe-area-inset-bottom,0px) + 16px)!important;overflow:auto!important;transform:none;opacity:0;transition:opacity .25s}
+#uixSheet.sheet.open .panel#uixPanel{opacity:1}
+@media(min-width:700px){#uixSheet.sheet .panel#uixPanel{padding-left:calc(50% - 320px)!important;padding-right:calc(50% - 320px)!important}}
+.uxtop{display:flex;align-items:center;gap:10px;margin:0 0 4px}.uxtop h3{flex:1;margin:0!important}
+.uxx{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px}
+#uixSheet .uxpv{position:sticky;top:calc(-12px - env(safe-area-inset-top,0px));display:block;margin:8px -16px 6px;padding:10px 16px 10px;border-radius:0 0 20px 20px;background:color-mix(in srgb,var(--bg) 88%,transparent);box-shadow:0 8px 16px -10px rgba(0,0,0,.25)}
+#uixSheet .pvph{flex:none;zoom:1;width:100%;height:235px;border-radius:22px;border-width:5px;font-size:13px}
+#uixSheet .pvph .pvh{height:30px;padding:0 10px;gap:8px}#uixSheet .pvh b{font-size:13px}#uixSheet .pvh i{font-size:13px}
+#uixSheet .pvtx{left:14px;right:14px;top:40px}#uixSheet .pvtx b{font-size:11px;margin-bottom:4px}
+#uixSheet .pvph.g .pvtx{top:24px}
+#uixSheet .pvb{min-width:28px;height:28px;padding:0 7px;border-radius:14px;font-size:13px}
+#uixSheet .pvdock{bottom:60px;left:10px;right:10px;gap:6px;padding:4px;border-radius:18px}
+#uixSheet .pvpl{height:54px;gap:8px;padding:0 10px;font-size:11px}#uixSheet .pvpl i{width:28px;height:28px}#uixSheet .pvpl i.m{width:38px;height:38px}#uixSheet .pvpl .dl{height:26px;border-radius:26px 26px 4px 4px}
+#uixSheet .pvph.abas .pvpl{bottom:42px;height:44px}#uixSheet .pvph.abas .pvdock{bottom:92px}#uixSheet .pvph.abas .pvb.fl{transform:translateY(-34px)}
+#uixSheet .pvtabs{height:42px;font-size:16px}
+#uixSheet .pvinfo{display:flex;align-items:center;gap:8px;margin-top:8px;min-height:22px}#uixSheet .pvinfo b{font-size:12px;padding:3px 9px;border-radius:10px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);white-space:nowrap}
+#uixSheet .pvinfo small{display:none}#uixSheet .pvinfo .pvlast{margin:0;font-size:13px;flex:1}
+#uixSheet .pvph.look .pvb,#uixSheet .pvph.look .pvdock{opacity:.35}
+#uixSheet .pvph.tela .pvtx{opacity:.55}
+
+
+/* prévias por seção (letras, botões, modo), no tamanho real, como no tour */
+#uixSheet .pvcard{position:relative;height:235px;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--bg)}
+#uixSheet .pvcard .pvbg{inset:-6px}
+#uixSheet .pvcin{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;padding:10px 12px}
+#uixSheet .pvcard.hasbg .pvcin{background:color-mix(in srgb,var(--card) 30%,transparent)}
+.pvch{display:flex;align-items:center;justify-content:space-between;min-height:30px;margin-bottom:6px;font:700 11px -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.pvplay{width:38px;height:38px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:15px}
+.pvreal{flex:1;min-height:0;overflow:hidden;font-family:var(--rfont,Georgia,serif);line-height:var(--rlh,1.65);word-spacing:var(--ws,0px);color:var(--ink);text-align:justify}
+.pvreal sup{font-size:.6em;color:var(--muted)}
+.pvs{transition:background .3s,opacity .3s;border-radius:4px}
+body:not(.nohl) .pvs.on{background:var(--hl)}
+.pvreal:has(.pvs.on) .pvs:not(.on){opacity:.55}
+#uixSheet .pvcard.botoes .pvreal{flex:0 1 auto;max-height:78px}
+#uixSheet .pvcard .tbrow{margin-top:6px!important}
+#uixSheet .pvcard .tbrow{display:flex;align-items:center;gap:8px;margin-top:10px}
+/* botões da prévia = mesmos botões da leitura (cor, transparência e sombra das preferências) */
+#uixSheet .pvtx sup{font-size:.6em;color:var(--muted)}
+#uixSheet .pvb,#uixSheet .pvpl i{background:color-mix(in srgb,var(--card) calc(var(--btnA,70) * 1%),transparent)!important;border:1px solid var(--line);color:var(--ink);font:13px -apple-system,BlinkMacSystemFont,sans-serif;font-style:normal}
+#uixSheet .pvb{height:32px;padding:0 11px;border-radius:16px}
+#uixSheet .pvpl i{width:32px;height:32px}
+#uixSheet .pvpl i.m{width:40px;height:40px;background:color-mix(in srgb,var(--accent) calc(var(--btnA2,100) * 1%),transparent)!important;border-color:var(--accent);color:#fff}
+body.bshadow #uixSheet .pvb,body.bshadow #uixSheet .pvpl i{box-shadow:0 calc(var(--bsI,.5) * 8px) calc(var(--bsI,.5) * 24px) rgba(0,0,0,calc(var(--bsI,.5) * .65))}
+#uixSheet .pvdock .pvb{box-shadow:none!important}
+#uixSheet .pvph.hasbg .pvpl{background:transparent;border-top:0}
+#uixSheet .panel{scroll-padding-top:320px}
 .pvfl{animation:pvfl 1.1s ease-out}
 @keyframes pvfl{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 70%,transparent);outline:2px solid var(--accent)}100%{box-shadow:0 0 0 8px transparent;outline:2px solid transparent}}
 .pvinfo{flex:1;min-width:0;text-align:left}.pvinfo b{display:block;font-size:14px}.pvinfo small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35;margin-top:3px}
@@ -9918,20 +9966,35 @@ body.eco .uxpv{background:var(--card)}
   // ---- prévia ao vivo: uma mini tela que acompanha a rolagem e mostra o que mudou ----
   const PVG={mapBtn:"🗺",focusBtn:"⤢",legBtn:"🎨",noteBtn:"📝",toTop:"⇡",qAsk:"💬",qSearch:"🔍",qAa:"Aa"};
   const PVH={openList:"📅",openSearch:"🔍",openNotes:"📝",openVoices:"🔊",openPrefs:"Aa",openSettings:"⚙"};
-  const PVPOS={mapBtn:"left:5px;bottom:33px",focusBtn:"right:5px;bottom:33px",noteBtn:"right:5px;top:46px",legBtn:"right:5px;top:24px",toTop:"right:5px;bottom:50px"};
+  const PVPOS={mapBtn:"left:10px;bottom:66px",focusBtn:"right:10px;bottom:66px",noteBtn:"left:92px;bottom:66px",legBtn:"right:10px;top:40px",toTop:"right:10px;bottom:106px"};
+  const PVL={mapBtn:"🗺 Mapa",focusBtn:"⤢ Foco"};
   let pvPrev=null, pvMsg="";
-  function jump(id){ if(id==="uxDyn") id="uxDynH"; const P=$("uixPanel"), el=$(id), pv=$("uxPv"); if(!P||!el) return; P.scrollTo({top:el.offsetTop-(pv?pv.offsetHeight+8:0)-8,behavior:"smooth"}); }
+  function jump(id){ if(id==="uxDyn") id="uxDynH"; const P=$("uixPanel"), el=$(id), pv=$("uxPv"); if(!P||!el) return; const y=el.getBoundingClientRect().top-P.getBoundingClientRect().top+P.scrollTop-(pv?pv.offsetHeight:0)-10; P.scrollTo({top:Math.max(0,y),behavior:"smooth"}); }
   const headOn=id=>!U.hoff.includes(id)&&(U.hon.includes(id)||isVis(id));
-  function pvHTML(fl){ const ord=U.order.filter(id=>TOOLS.some(t=>t.id===id)&&!U.off.includes(id));
+  const PVS=["No princípio, Deus criou o céu e a terra.","A terra estava vazia e escura, e as trevas cobriam o abismo.","Deus disse: “Haja luz”. E houve luz.","Deus viu que a luz era boa e separou a luz das trevas."];
+  function pvCard(fl){ let fs=19,fw=400,mode="scroll",hl=true; try{ fs=state.fs||19; fw=prefs.fw||400; mode=prefs.mode; hl=prefs.hl; }catch(e){}
+    const MN={scroll:"Contínuo",page:"Páginas",type:"Digitação"};
+    const txt=PVS.map((s,i)=>`<span class="pvs"><sup>${i+1}</sup>${s}</span>`).join(" ");
+    const real=`<div class="pvreal${fl.length||pvFlashLook?" pvfl":""}" style="font-size:${fs}px;font-weight:${fw}">${txt}</div>`;
+    const head=pvSec==="modo"?`<div class="pvch"><span>Prévia · ${MN[mode]||"Contínuo"}${hl?" · com destaque":""}</span><button type="button" class="pvplay" id="pvPlay" aria-label="Tocar a prévia">▶</button></div>`:`<div class="pvch"><span>Prévia · ${pvSec==="botoes"?"botões":"letras"}</span></div>`;
+    const btns=pvSec==="botoes"?`<div class="tbrow"><span class="tbp">🗺 Mapa</span><span class="tbp">📝</span><span class="tbp r">⤢ Foco</span></div><div class="tbrow"><span class="tbp c">⏮</span><span class="tbp main">▶</span><span class="tbp c">⏭</span><span class="tbp r">1×</span></div>`:"";
+    return `<div class="pvcard ${pvSec}${document.documentElement.classList.contains("hasbg")?" hasbg":""}">${pvBg()}<div class="pvcin">${head}${real}${btns}</div></div>
+      <div class="pvinfo"><b>${SECN[pvSec]}</b><div class="pvlast" aria-live="polite">${pvMsg}</div></div>`; }
+  let pvT=null;
+  function pvPlayRun(){ clearInterval(pvT); const sp=[...document.querySelectorAll("#uxPv .pvs")]; if(!sp.length) return; let i=0; const box=document.querySelector("#uxPv .pvreal"); const b=$("pvPlay");
+    if(b&&b.dataset.on==="1"){ b.dataset.on="0"; b.textContent="▶"; sp.forEach(s=>s.classList.remove("on")); return; } if(b){ b.dataset.on="1"; b.textContent="⏸"; }
+    const step=()=>{ sp.forEach((s,k)=>s.classList.toggle("on",k===i)); const s=sp[i]; if(box&&s) box.scrollTo({top:s.offsetTop-box.offsetTop-8,behavior:"smooth"}); i=(i+1)%sp.length; };
+    step(); pvT=setInterval(()=>{ if(!document.body.contains(box)||!$("uixSheet").classList.contains("open")){ clearInterval(pvT); return; } step(); },1700); }
+  function pvHTML(fl){ if(pvSec==="letras"||pvSec==="botoes"||pvSec==="modo") return pvCard(fl); const ord=U.order.filter(id=>TOOLS.some(t=>t.id===id)&&!U.off.includes(id));
     const F=k=>fl.includes(k)?" pvfl":"";
     const btns=U.dock?`<div class="pvdock${F("b")}">${ord.map(id=>`<i class="pvb">${PVG[id]}</i>`).join("")}</div>`
-      :ord.filter(id=>PVPOS[id]).map(id=>`<i class="pvb fl${F("b")}" style="${PVPOS[id]}">${PVG[id]}</i>`).join("");
-    return `<div class="pvph ${U.nav}${U.glass?" g":""}${F("g")}${document.documentElement.classList.contains("hasbg")?" hasbg":""}" aria-hidden="true">
+      :ord.filter(id=>PVPOS[id]).map(id=>`<i class="pvb fl${F("b")}" style="${PVPOS[id]}">${PVL[id]||PVG[id]}</i>`).join("");
+    return `<div class="pvph ${pvSec} ${U.nav}${U.glass?" g":""}${F("g")}${document.documentElement.classList.contains("hasbg")?" hasbg":""}" aria-hidden="true">
       <div class="pvh${F("h")}"><i>☰</i><b>Bíblia 90</b>${HEAD.filter(h=>$(h.id)&&headOn(h.id)).map(h=>`<i>${PVH[h.id]}</i>`).join("")}</div>
-      ${pvBg()}<div class="pvtx${pvFlashLook?" pvfl":""}" style="${pvTxStyle()}"><b>Gênesis 1</b><span>No princípio, Deus criou o céu e a terra. A terra estava vazia e escura. Deus disse: “Haja luz”. E houve luz. Deus viu que a luz era boa e separou a luz das trevas. Chamou a luz de dia e as trevas de noite.</span></div><i class="pvdim" style="opacity:${(()=>{ const d=$("dimmer"); return d?getComputedStyle(d).opacity:0; })()}"></i>${btns}
+      ${pvBg()}<div class="pvtx${pvFlashLook?" pvfl":""}" style="${pvTxStyle()}"><b>Gênesis 1</b><span><sup>1</sup>No princípio, Deus criou o céu e a terra. <sup>2</sup>A terra estava vazia e escura. <sup>3</sup>Deus disse: “Haja luz”. E houve luz. <sup>4</sup>Deus viu que a luz era boa e separou a luz das trevas. <sup>5</sup>Chamou a luz de dia e as trevas de noite.</span></div><i class="pvdim" style="opacity:${(()=>{ const d=$("dimmer"); return d?getComputedStyle(d).opacity:0; })()}"></i>${btns}
       <div class="pvpl${F("n")}"><i>⏮</i><i class="m">▶</i><i>⏭</i>${U.nav==="roda"?'<span class="dl"></span>':'<span class="sp"></span>'}<i>1×</i></div>
       ${U.nav==="abas"?`<div class="pvtabs${F("n")}"><i>🗓</i><i class="on">📖</i><i>🖍</i><i>💬</i><i>☰</i></div>`:""}</div>
-      <div class="pvinfo"><b>Prévia ao vivo</b><small>Ela acompanha você enquanto rola e mostra cada mudança na hora.</small><div class="pvlast" aria-live="polite">${pvMsg}</div></div>`; }
+      <div class="pvinfo"><b>${SECN[pvSec]||"🎨 Aparência"}</b><small>Ela acompanha você enquanto rola e mostra cada mudança na hora.</small><div class="pvlast" aria-live="polite">${pvMsg}</div></div>`; }
   function pvDiff(a,b){ const fl=[]; let m="";
     if(!a) return {fl,m};
     if(a.nav!==b.nav){ fl.push("n"); m=b.nav==="abas"?"Barra de abas embaixo":"Roda de volta no player"; }
@@ -9944,25 +10007,32 @@ body.eco .uxpv{background:var(--card)}
   function pvBg(){ const r=document.documentElement; if(!r.classList.contains("hasbg")) return ""; const el=$("bgPhoto"); if(!el) return ""; const cs=getComputedStyle(el), img=el.style.backgroundImage||cs.backgroundImage; if(!img||img==="none") return "";
     const bl=parseFloat(getComputedStyle(r).getPropertyValue("--bgBlur"))||0, dim=getComputedStyle(r).getPropertyValue("--bgDim").trim()||".55";
     return `<div class="pvbg" style="background-image:${img.replace(/"/g,"'")};filter:blur(${(bl*.3).toFixed(1)}px)"><i style="opacity:${dim}"></i></div>`; }
-  function pvTxStyle(){ let fs=19,fw=400; try{ fs=state.fs||19; fw=prefs.fw||400; }catch(e){} return `font-size:${(fs*.36).toFixed(1)}px;font-weight:${fw};word-spacing:calc(var(--ws,0px) * .36)`; }
-  function pvRender(){ const el=$("uxPv"); if(!el) return; const d=pvDiff(pvPrev,U); if(d.m) pvMsg=d.m; el.innerHTML=pvHTML(d.fl); pvPrev=JSON.parse(JSON.stringify(U)); pvFlashLook=false; }
+  function pvTxStyle(){ let fs=19,fw=400; try{ fs=state.fs||19; fw=prefs.fw||400; }catch(e){} const k=$("uxPv")&&$("uixSheet")?.6:.36; return `font-size:${(fs*k).toFixed(1)}px;font-weight:${fw};word-spacing:calc(var(--ws,0px) * ${k})`; }
+  function pvRender(){ const el=$("uxPv"); if(!el) return; const d=pvDiff(pvPrev,U); if(d.m) pvMsg=d.m; clearInterval(pvT); el.innerHTML=pvHTML(d.fl); const pb=$("pvPlay"); if(pb) pb.onclick=pvPlayRun; pvPrev=JSON.parse(JSON.stringify(U)); pvFlashLook=false; }
 
   // estrutura fixa: prévia, atalhos, opções da tela (redesenhadas), aparência da leitura (movida do antigo painel) e rodapé
   function skel(){ const P=$("uixPanel"); if($("uxDyn")) return;
-    P.innerHTML=`<h3>Preferências e personalização</h3><p class="small">Aparência da leitura e ajuste da tela (navegação, botões e vidro), tudo aqui. Fica salvo só neste aparelho, e dá para voltar ao padrão quando quiser.</p><div class="uxpv" id="uxPv"></div>
+    P.innerHTML=`<div class="uxtop"><h3>Preferências e personalização</h3><button type="button" class="uxx" data-close aria-label="Fechar">✕</button></div><p class="small">Aparência da leitura e ajuste da tela (navegação, botões e vidro), tudo aqui. Fica salvo só neste aparelho, e dá para voltar ao padrão quando quiser.</p><div class="uxpv" id="uxPv"></div>
       <div class="uxjump"><button type="button" data-jump="uxLook">🎨 Aparência</button><button type="button" data-jump="uxDyn">🧭 Ajuste da tela</button></div>
       <div id="uxLook"></div><h4 class="uxsec" id="uxDynH">Ajuste da tela</h4><div id="uxDyn"></div>
       <div class="uxfoot"><button type="button" class="btn ghost" id="uxReset">Restaurar navegação e botões</button><button type="button" class="btn" id="uxOk">Pronto</button></div>`;
+    P.addEventListener("scroll",pvScroll,{passive:true});
     const pp=document.querySelector("#prefsSheet .panel"); if(pp){ pp.id="pfPanel"; $("uxLook").appendChild(pp);
       const h=pp.querySelector("h3"); if(h){ h.textContent="Aparência da leitura"; h.className="uxh4"; }
       const r=$("pfReset"); if(r){ r.textContent="Restaurar a aparência"; const row=r.closest(".row"); if(row){ row.querySelectorAll("[data-close]").forEach(b=>b.remove()); row.classList.add("uxlookfoot"); } } }
     $("uxLook").addEventListener("input",lookChanged); $("uxLook").addEventListener("change",lookChanged); $("uxLook").addEventListener("click",e=>{ const wp=e.target.closest&&e.target.closest("#wpGrid button,#bgDel"); if(wp){ setTimeout(()=>{ pvMsg=($("bgState")||{}).textContent||"Fundo mudou"; pvFlashLook=true; pvRender(); },120); return; } const s=e.target.closest&&e.target.closest("#themeGrid .sw"); if(!s) return; const n=(s.querySelector(".nm")||{}).textContent||""; setTimeout(()=>{ pvMsg="Tema: "+n; pvFlashLook=true; pvRender(); },30); },true); }
-  function lookChanged(e){ const t=e.target; let m="";
+  function lookChanged(e){ const t=e.target; let m=""; { const ff=t.closest&&t.closest("#uxLook .field"); if(ff) pvSec=secOf(ff); }
     const f=t.closest&&t.closest(".field,.opt"); const lb=f&&(f.querySelector("label")||f);
     if(t.closest&&t.closest("#themeGrid")){ const b=t.closest(".sw"); m="Tema: "+((b&&b.querySelector(".nm")||{}).textContent||""); }
     else if(lb){ m=(lb.textContent||"").replace(/\s+/g," ").trim().split(/ · |\(|:/)[0].slice(0,46); if(t.type==="range"){ const v=f.querySelector("span[id$='V']"); m=m.replace(/\s*\S+$/, "")+(v?": "+v.textContent:""); } else if(t.type==="checkbox") m+=t.checked?" ligado":" desligado"; }
     pvMsg=m||"Aparência mudou"; pvFlashLook=true; pvRender(); setTimeout(()=>{ const s=pvMsg; pvRender(); pvMsg=s; },450); }
-  let pvFlashLook=false;
+  let pvFlashLook=false, pvSec="look";
+  const SECF=[["letras","#pfFont,#pfSize,#pfLh,#pfWs,#pfFw,#pfFontImp"],["botoes","#pfBc,#pfBa,#pfBa2,#pfBsi"],["modo","[name=pfMode],#pfHl,#pfScroll"]];
+  const SECN={look:"🎨 Tema e fundo",tela:"🧭 Ajuste da tela",letras:"🔤 Letras",botoes:"🔘 Os botões",modo:"📜 Como o texto aparece"};
+  function secOf(f){ if(!f) return "look"; for(const [k,s] of SECF) if(f.querySelector(s)) return k; return "look"; }
+  function pvScroll(){ const P=$("uixPanel"), h=$("uxDynH"), pv=$("uxPv"); if(!P||!h||!pv) return; const lim=pv.getBoundingClientRect().bottom+40; let s;
+    if(h.getBoundingClientRect().top<lim+80) s="tela"; else { const f=[...document.querySelectorAll("#uxLook .field")].find(x=>x.offsetParent&&x.getBoundingClientRect().bottom>lim); s=secOf(f); }
+    if(s!==pvSec){ pvSec=s; pvMsg=""; pvRender(); } }
   // o antigo painel de Aparência agora abre aqui
   try{ const _os=openSheet; openSheet=function(id){ if(id==="prefsSheet"){ uixOpen("uxLook"); return; } return _os.apply(this,arguments); }; }catch(e){}
   function draw(){ const P=$("uixPanel"); const ord=U.order.filter(id=>TOOLS.some(t=>t.id===id));
@@ -9991,7 +10061,7 @@ body.eco .uxpv{background:var(--card)}
     else if(i.dataset.tool){ U.off=U.off.filter(x=>x!==i.dataset.tool); if(!i.checked) U.off.push(i.dataset.tool); }
     else if(i.dataset.head){ const id=i.dataset.head; U.hon=U.hon.filter(x=>x!==id); U.hoff=U.hoff.filter(x=>x!==id); (i.checked?U.hon:U.hoff).push(id); }
     else return; save(); apply(); const _P=$("uixPanel"), _s=_P.scrollTop; draw(); _P.scrollTop=_s; });
-  window.uixOpen=function(to){ pvPrev=null; pvMsg=""; try{ renderPrefs(); }catch(e){} draw(); const P=$("uixPanel"); P.scrollTop=0; if(to==="uxLook") setTimeout(()=>jump("uxLook"),60); if(typeof openSheet==="function") openSheet("uixSheet"); else sh.classList.add("open"); };
+  window.uixOpen=function(to){ pvPrev=null; pvMsg=""; pvSec="look"; try{ renderPrefs(); }catch(e){} draw(); const P=$("uixPanel"); P.scrollTop=0; if(to==="uxLook") setTimeout(()=>jump("uxLook"),60); if(typeof openSheet==="function") openSheet("uixSheet"); else sh.classList.add("open"); };
 
   // portas de entrada: Ajustes e menu lateral
   const sp=document.querySelector("#settings .panel h3"); if(sp) sp.insertAdjacentHTML("afterend",'<button type="button" class="btn ghost" id="uixGo" style="width:100%;min-height:48px;margin:4px 0 10px">🎛 Personalizar a tela</button>');
