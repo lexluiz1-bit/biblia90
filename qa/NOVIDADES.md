@@ -16,6 +16,11 @@ Vale para implementações ou melhorias grandes, que a pessoa vai notar na tela.
 ## 3. Nos tours fixos
 - Os mesmos passos entram no tour do assunto (lista `h` do item em `TG`) e no tour inicial (`TOUR_ADD`). Assim quem instala do zero vê tudo sem receber o aviso.
 
+## 3b. Se for uma opção de personalização
+- A opção mora na tela Personalizar a tela (menu ☰ ou Ajustes), não espalhada por outros painéis.
+- Ela aparece na prévia ao vivo (mini tela fixa no topo, que acompanha a rolagem): acrescente o desenho em `pvHTML` e a frase da mudança em `pvDiff`.
+- O passo do tour usa a mesma mini tela em vídeo (`nxMock`/`nxPlay`).
+
 ## 4. Testar
 - Aviso aparece para quem já usava (b90_toured = true).
 - "Ver o tutorial" abre o tour Novidades; os vídeos rodam sem erro.
